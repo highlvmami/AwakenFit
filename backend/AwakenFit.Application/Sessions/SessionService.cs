@@ -20,6 +20,8 @@ public interface ISessionService
     Task<int> AdminRevokeAllAsync(Guid userId, CancellationToken ct = default);
     /// <summary>Used by JWT validation so that a revoked session's access token stops working quickly.</summary>
     Task<bool> IsActiveAsync(Guid sessionId, CancellationToken ct = default);
+    /// <summary>Drops the cached "active" answer after a session was revoked elsewhere (logout, token theft).</summary>
+    void Forget(Guid sessionId);
 }
 
 public sealed class SessionService(IAppDbContext db, IClock clock, IMemoryCache cache, IAuditService audit) : ISessionService
@@ -71,6 +73,8 @@ public sealed class SessionService(IAppDbContext db, IClock clock, IMemoryCache 
         cache.Set(CacheKey(sessionId), active, ActiveCacheTtl);
         return active;
     }
+
+    public void Forget(Guid sessionId) => cache.Remove(CacheKey(sessionId));
 
     private async Task<int> RevokeWhereAsync(Guid userId, Guid? exceptSessionId, string reason, CancellationToken ct)
     {

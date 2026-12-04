@@ -20,6 +20,7 @@ public sealed partial class AuthService(
     TokenService tokens,
     IGoogleTokenValidator google,
     IFeatureFlagService features,
+    ISessionService sessions,
     IClock clock,
     ILogger<AuthService> logger) : IAuthService
 {
@@ -142,6 +143,7 @@ public sealed partial class AuthService(
             {
                 reused.Revoke(now, "refresh-token-reuse");
                 await db.SaveChangesAsync(ct);
+                sessions.Forget(reused.Id);
                 logger.LogWarning("Refresh token reuse detected for session {SessionId}", reused.Id);
             }
             throw new UnauthorizedAppException("INVALID_REFRESH_TOKEN", "Refresh token is invalid");
@@ -156,6 +158,7 @@ public sealed partial class AuthService(
         {
             session.Revoke(now, "locked");
             await db.SaveChangesAsync(ct);
+            sessions.Forget(session.Id);
             throw new UnauthorizedAppException("ACCOUNT_LOCKED", "Account is locked");
         }
 
@@ -180,6 +183,7 @@ public sealed partial class AuthService(
         if (session is null) return;
         session.Revoke(clock.UtcNow, "logout");
         await db.SaveChangesAsync(ct);
+        sessions.Forget(session.Id);
     }
 
     public async Task<UserDto> GetCurrentUserAsync(Guid userId, CancellationToken ct = default)
