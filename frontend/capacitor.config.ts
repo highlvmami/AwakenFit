@@ -5,10 +5,11 @@ const app = JSON.parse(readFileSync(new URL('./app.config.json', import.meta.url
 
 /**
  * The APK is a thin shell around the SAME web UI (spec §1, §3).
- * CAP_SERVER_URL (e.g. https://awakenfit.example.com) makes the WebView load the deployed site, so every
- * web release reaches the APK without reinstalling. Without it, the bundled dist/ is used (local testing).
+ * The WebView loads the deployed site (app.config.json "serverUrl", or CAP_SERVER_URL to override), so every
+ * web release reaches the APK without reinstalling. CAP_SERVER_URL=bundled uses the local dist/ instead (testing).
  */
-const serverUrl = process.env.CAP_SERVER_URL?.trim()
+const fromEnv = process.env.CAP_SERVER_URL?.trim()
+const serverUrl = fromEnv === 'bundled' ? undefined : fromEnv || (app.serverUrl as string | undefined)?.trim() || undefined
 
 const config: CapacitorConfig = {
   appId: app.appId,

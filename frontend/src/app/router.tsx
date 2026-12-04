@@ -12,6 +12,12 @@ import { RegisterPage } from '../features/auth/RegisterPage'
 import { RedirectIfAuthenticated, RequireAuth, RequireStaff } from '../features/auth/RequireAuth'
 import { HomePage } from '../features/home/HomePage'
 import { SessionsPage } from '../features/sessions/SessionsPage'
+import { AdminExercises, AdminReviews, AdminRules, AdminSports, AdminTemplates } from '../features/admin/AdminTraining'
+import { HistoryPage, WorkoutDetailPage } from '../features/training/HistoryPages'
+import { ExerciseDetailPage, LibraryPage } from '../features/training/LibraryPages'
+import { LoggerPage } from '../features/training/LoggerPage'
+import { TrainingSettingsPage } from '../features/training/TrainingSettingsPage'
+import { TrainPage } from '../features/training/TrainPage'
 import { SystemNotifications } from '../system-ui/SystemNotifications'
 import { AppLayout } from './AppLayout'
 import { BootGate } from './BootGate'
@@ -37,6 +43,13 @@ export const routes = [
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/settings/sessions', element: <SessionsPage /> },
+          { path: '/settings/training', element: <TrainingSettingsPage /> },
+          { path: '/train', element: <TrainPage /> },
+          { path: '/train/log', element: <LoggerPage /> },
+          { path: '/history', element: <HistoryPage /> },
+          { path: '/history/:id', element: <WorkoutDetailPage /> },
+          { path: '/library', element: <LibraryPage /> },
+          { path: '/library/:id', element: <ExerciseDetailPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -48,6 +61,11 @@ export const routes = [
               { path: 'version', element: <AdminVersion /> },
               { path: 'maintenance', element: <AdminMaintenance /> },
               { path: 'errors', element: <AdminErrors /> },
+              { path: 'reviews', element: <AdminReviews /> },
+              { path: 'sports', element: <AdminSports /> },
+              { path: 'exercises', element: <AdminExercises /> },
+              { path: 'templates', element: <AdminTemplates /> },
+              { path: 'rules', element: <AdminRules /> },
             ],
           },
         ],

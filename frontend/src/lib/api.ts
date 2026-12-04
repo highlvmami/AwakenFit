@@ -45,6 +45,7 @@ export function refreshSession(): Promise<boolean> {
 }
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData
   const send = () => {
     const token = useAuthStore.getState().accessToken
     return fetch(`${API_BASE}${path}`, {
@@ -53,11 +54,11 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       signal: options.signal,
       headers: {
         Accept: 'application/json',
-        ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...deviceHeaders(),
       },
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body: isForm ? (options.body as FormData) : options.body !== undefined ? JSON.stringify(options.body) : undefined,
     })
   }
 
@@ -92,4 +93,16 @@ function safeJson(text: string): unknown {
   } catch {
     return undefined
   }
+}
+
+/** Authorized binary download (e.g. proof photos), returned as a Blob. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const send = () => {
+    const token = useAuthStore.getState().accessToken
+    return fetch(`${API_BASE}${path}`, { credentials: 'include', headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...deviceHeaders() } })
+  }
+  let res = await send()
+  if (res.status === 401 && (await refreshSession())) res = await send()
+  if (!res.ok) throw new ApiError(res.status, `HTTP_${res.status}`, res.statusText)
+  return res.blob()
 }

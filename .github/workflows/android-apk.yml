@@ -6,7 +6,7 @@ name: Android APK
 #    ready to paste into Admin > Version Management (apkUrl + apkSha256).
 #
 # Repository settings used (Settings > Secrets and variables > Actions):
-#  - Variable CAP_SERVER_URL: the deployed site, e.g. https://awakenfit.example.com (the APK loads the web UI from it).
+#  - Variable CAP_SERVER_URL (optional): overrides app.config.json "serverUrl", the site the APK loads.
 #  - Secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD: release signing.
 #    Without them a debug-signed APK is produced (fine for trying it out, but debug builds from different runs
 #    cannot be installed over each other, so the in-app update needs the release key).
@@ -31,8 +31,8 @@ jobs:
       run:
         working-directory: frontend
     env:
+      # Optional override; by default the APK loads app.config.json "serverUrl".
       CAP_SERVER_URL: ${{ vars.CAP_SERVER_URL }}
-      VITE_API_BASE: ${{ vars.CAP_SERVER_URL }}
     steps:
       - uses: actions/checkout@v4
 
