@@ -1,0 +1,33 @@
+import { useTranslation } from 'react-i18next'
+import { NavLink, Outlet } from 'react-router-dom'
+import { hasRole, useAuthStore } from '../auth/authStore'
+
+/** G3 — admin panel shell. Moderators see the subset the API allows them. */
+export function AdminLayout() {
+  const { t } = useTranslation()
+  const isAdmin = hasRole(useAuthStore((s) => s.user), 'Admin')
+  const items = [
+    { to: '/admin', label: t('admin.dashboard'), end: true, staff: true },
+    { to: '/admin/users', label: t('admin.users'), staff: true },
+    { to: '/admin/errors', label: t('admin.errors'), staff: true },
+    { to: '/admin/audit', label: t('admin.audit') },
+    { to: '/admin/flags', label: t('admin.flags') },
+    { to: '/admin/version', label: t('admin.version') },
+    { to: '/admin/maintenance', label: t('admin.maintenance') },
+  ].filter((i) => i.staff || isAdmin)
+
+  return (
+    <div className="flex flex-col gap-4 md:flex-row">
+      <nav aria-label={t('admin.title')} className="system-card flex shrink-0 flex-row flex-wrap gap-1 md:w-52 md:flex-col">
+        <p className="mb-2 hidden text-xs tracking-[0.2em] text-sky-300 uppercase md:block">{t('admin.title')}</p>
+        {items.map((i) => (
+          <NavLink key={i.to} to={i.to} end={i.end}
+            className={({ isActive }) => `rounded-sm px-3 py-1.5 text-sm ${isActive ? 'bg-sky-400/15 text-sky-200' : 'text-slate-300 hover:text-sky-200'}`}>
+            {i.label}
+          </NavLink>
+        ))}
+      </nav>
+      <section className="min-w-0 flex-1"><Outlet /></section>
+    </div>
+  )
+}

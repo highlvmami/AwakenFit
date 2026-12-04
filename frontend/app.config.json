@@ -1,0 +1,8 @@
+{
+  "appName": "AwakenFit",
+  "appId": "com.awakenfit.app",
+  "description": "Antrenmanlarını Solo Leveling tarzı bir RPG'ye dönüştüren spor uygulaması",
+  "themeColor": "#050b1a",
+  "nativeVersion": "0.1.0",
+  "nativeVersionCode": 1
+}

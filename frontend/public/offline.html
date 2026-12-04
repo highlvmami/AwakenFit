@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AwakenFit</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #050b1a; color: #e2e8f0; font-family: system-ui, sans-serif; }
+    .w { border: 1px solid #38bdf8; box-shadow: 0 0 24px #38bdf866; padding: 24px; max-width: 320px; text-align: center; background: #0b1730cc; }
+    h1 { font-size: 16px; color: #7dd3fc; letter-spacing: .08em; }
+    button { margin-top: 16px; background: transparent; color: #7dd3fc; border: 1px solid #38bdf8; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <!-- Shown by the Android shell (Capacitor server.errorPath) when the server cannot be reached. -->
+  <div class="w" role="alert">
+    <h1>[SİSTEM BAĞLANTISI YOK]</h1>
+    <p>Sunucuya ulaşılamadı. İnternet bağlantını kontrol et, Avcı.</p>
+    <p style="opacity:.7;font-size:13px">Could not reach the server. Check your connection.</p>
+    <button onclick="history.length > 1 ? history.back() : location.reload()">Tekrar dene / Retry</button>
+  </div>
+</body>
+</html>
