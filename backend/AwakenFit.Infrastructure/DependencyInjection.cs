@@ -23,8 +23,7 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
         {
             if (configureDb is not null) configureDb(options);
-            else options.UseNpgsql(config.GetConnectionString("Default")
-                                   ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured"),
+            else options.UseNpgsql(ResolveConnectionString(config),
                 // Workouts load exercises + sets; split queries avoid a cartesian explosion.
                 npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
         });
@@ -64,5 +63,33 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         return services;
+    }
+
+    /// <summary>
+    /// ConnectionStrings:Default, or a DATABASE_URL in URI form (postgres://user:pass@host:port/db)
+    /// as provided by hosts such as Render.
+    /// </summary>
+    public static string ResolveConnectionString(IConfiguration config)
+    {
+        var url = config["DATABASE_URL"];
+        if (!string.IsNullOrWhiteSpace(url)) return FromDatabaseUrl(url);
+        return config.GetConnectionString("Default")
+               ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured");
+    }
+
+    public static string FromDatabaseUrl(string url)
+    {
+        var uri = new Uri(url);
+        var userInfo = uri.UserInfo.Split(':', 2);
+        var builder = new Npgsql.NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.Port > 0 ? uri.Port : 5432,
+            Database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/')),
+            Username = Uri.UnescapeDataString(userInfo[0]),
+            Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : null,
+            SslMode = uri.Host.Contains('.') ? Npgsql.SslMode.Prefer : Npgsql.SslMode.Disable,
+        };
+        return builder.ConnectionString;
     }
 }

@@ -1,0 +1,33 @@
+# Render deployment: one Docker web service (API + web UI) and a PostgreSQL database.
+databases:
+  - name: awakenfit-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: awakenfit
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/version
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: awakenfit-db
+          property: connectionString
+      - key: Jwt__SigningKey
+        generateValue: true
+      - key: Seed__AdminEmail
+        value: admin@awakenfit.app
+      - key: Seed__AdminUserName
+        value: admin
+      - key: Seed__AdminPassword
+        generateValue: true
+      - key: Storage__Root
+        value: /tmp/awakenfit-data
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
