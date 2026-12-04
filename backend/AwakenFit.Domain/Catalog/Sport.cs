@@ -19,6 +19,10 @@ public class Sport
     public Dictionary<string, double> StatWeights { get; private set; } = new();
     public int SortOrder { get; private set; }
     public bool IsActive { get; private set; } = true;
+    /// <summary>Muscle groups a session of this sport loads (B6 fatigue, I8 muscle map).</summary>
+    public List<string> Muscles { get; private set; } = new();
+    /// <summary>B7 — average speed above this is impossible for the sport (running: 25 km/h).</summary>
+    public double? MaxSpeedKmh { get; private set; }
 
     private Sport() { }
 
@@ -43,6 +47,13 @@ public class Sport
         StatWeights = Stats.StatWeights.Normalize(weights);
         SortOrder = sortOrder;
         IsActive = isActive;
+    }
+
+    public void SetBodyProfile(IEnumerable<string>? muscles, double? maxSpeedKmh)
+    {
+        if (maxSpeedKmh is <= 0 or > 300) throw new DomainException("Max speed must be 0-300 km/h");
+        Muscles = MuscleGroups.Validate(muscles);
+        MaxSpeedKmh = maxSpeedKmh;
     }
 }
 

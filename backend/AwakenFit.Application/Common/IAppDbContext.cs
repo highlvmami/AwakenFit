@@ -4,6 +4,8 @@ using AwakenFit.Domain.Diagnostics;
 using AwakenFit.Domain.FeatureFlags;
 using AwakenFit.Domain.Operations;
 using AwakenFit.Domain.Photos;
+using AwakenFit.Domain.Profiles;
+using AwakenFit.Domain.Progression;
 using AwakenFit.Domain.Sessions;
 using AwakenFit.Domain.Settings;
 using AwakenFit.Domain.Templates;
@@ -29,6 +31,12 @@ public interface IAppDbContext
     DbSet<WorkoutPhoto> WorkoutPhotos { get; }
     DbSet<UserSettings> UserSettings { get; }
     DbSet<SystemSetting> SystemSettings { get; }
+
+    DbSet<UserProgress> UserProgress { get; }
+    DbSet<WorkoutReward> WorkoutRewards { get; }
+    DbSet<ProgressAdjustment> ProgressAdjustments { get; }
+    DbSet<StatAllocation> StatAllocations { get; }
+    DbSet<UserProfile> UserProfiles { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

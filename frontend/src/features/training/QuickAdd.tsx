@@ -62,6 +62,8 @@ export function TrainingBackground() {
     return startSyncLoop((count) => {
       notify({ title: t('training.syncedTitle'), message: t('training.syncedBody', { count }), variant: 'success' })
       void queryClient.invalidateQueries({ queryKey: ['workouts'] })
+      // Synced workouts may have levelled the user up: the cinematic follows the refreshed progress.
+      void queryClient.invalidateQueries({ queryKey: ['progress'] })
     })
   }, [t, queryClient])
   return <UndoToast />

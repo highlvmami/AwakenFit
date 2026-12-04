@@ -14,6 +14,7 @@ export const MUSCLES = ['chest', 'upper-back', 'lats', 'lower-back', 'shoulders'
 export interface Sport {
   id: string; key: string; name: Localized; icon: string; category: SportCategory; loggingMode: LoggingMode
   tracksDistance: boolean; isOutdoor: boolean; requiresPhoto: boolean; statWeights: StatWeights; sortOrder: number; isActive: boolean
+  muscles?: string[]; maxSpeedKmh?: number | null
 }
 
 export interface Exercise {
@@ -33,6 +34,7 @@ export interface SaveWorkout {
 
 export interface Workout extends SaveWorkout {
   id: string; reviewStatus: ReviewStatus; reviewReason: string | null; createdAt: string; deletedAt: string | null; volumeKg: number
+  reward?: import('../progress/types').RewardSummary | null
 }
 
 export interface TemplateItem {

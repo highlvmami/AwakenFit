@@ -220,3 +220,49 @@ public sealed class AdminReviewsController(Application.Workouts.IReviewService r
     public Task<Application.Workouts.ReviewItemDto> Reject(Guid workoutId, Application.Workouts.ReviewDecisionRequest request, CancellationToken ct) =>
         reviews.RejectAsync(workoutId, request, ct);
 }
+
+/// <summary>Stage 3 — a user's progression: level, XP, stats, free points, temporary password and reset.</summary>
+[Route("api/admin/users/{id:guid}")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminUserProgressController(Application.Progression.IProgressionService progression,
+    Application.Auth.IAccountService accounts) : AdminControllerBase
+{
+    [HttpGet("progress")]
+    public Task<Application.Progression.ProgressDto> Get(Guid id, CancellationToken ct) => progression.GetForUserAsync(id, ct);
+
+    /// <summary>Set total XP, training stat values and bonus points. Stored as an audited ledger adjustment.</summary>
+    [HttpPut("progress")]
+    public Task<Application.Progression.ProgressDto> Update(Guid id, Application.Progression.AdminProgressUpdate request, CancellationToken ct) =>
+        progression.AdminUpdateAsync(id, request, ct);
+
+    /// <summary>Reset the user's game progress (workout history stays). Audited.</summary>
+    [HttpPost("reset-progress")]
+    public async Task<Application.Progression.ProgressDto> Reset(Guid id, CancellationToken ct)
+    {
+        await progression.ResetAsync(id, Application.Progression.ResetMode.GameOnly, byAdmin: true, ct);
+        return await progression.GetForUserAsync(id, ct);
+    }
+
+    /// <summary>Spec §2 — temporary password; the user must change it at next sign-in. Shown once, never logged.</summary>
+    [HttpPost("temporary-password")]
+    public Task<Application.Auth.TemporaryPasswordDto> TemporaryPassword(Guid id, CancellationToken ct) =>
+        accounts.IssueTemporaryPasswordAsync(id, ct);
+}
+
+/// <summary>Stage 3 — every progression number (spec §4): XP curve, stat costs, points, fatigue, bonuses, anti-cheat, derived values.</summary>
+[Route("api/admin/settings/game-balance")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminGameBalanceController(Application.Settings.ISystemSettingsService settings) : AdminControllerBase
+{
+    [HttpGet]
+    public Task<Domain.Progression.GameBalance> Get(CancellationToken ct) => settings.GetGameBalanceAsync(ct);
+
+    /// <summary>Replace the balance (validated ranges). Audited. New values apply to workouts saved from now on.</summary>
+    [HttpPut]
+    public Task<Domain.Progression.GameBalance> Update(Domain.Progression.GameBalance balance, CancellationToken ct) =>
+        settings.UpdateGameBalanceAsync(balance, ct);
+
+    /// <summary>Defaults, for the "reset to defaults" button.</summary>
+    [HttpGet("defaults")]
+    public Domain.Progression.GameBalance Defaults() => new();
+}

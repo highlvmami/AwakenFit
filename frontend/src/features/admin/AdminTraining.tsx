@@ -67,7 +67,7 @@ function useSave<T>(fn: (v: T) => Promise<unknown>, keys: string[][], onDone?: (
   })
 }
 
-const emptySport: SportInput = { key: '', name: { tr: '', en: null }, icon: '🏅', category: 'Cardio', loggingMode: 'Session', tracksDistance: false, isOutdoor: false, requiresPhoto: false, statWeights: {}, sortOrder: 100, isActive: true }
+const emptySport: SportInput = { key: '', name: { tr: '', en: null }, icon: '🏅', category: 'Cardio', loggingMode: 'Session', tracksDistance: false, isOutdoor: false, requiresPhoto: false, statWeights: {}, sortOrder: 100, isActive: true, muscles: [], maxSpeedKmh: null }
 
 export function AdminSports() {
   const { t, i18n } = useTranslation()
@@ -96,6 +96,14 @@ export function AdminSports() {
             <label className="flex items-center gap-1">{t('admin.training.sortOrder')}<input className="system-input w-20" type="number" value={edit.v.sortOrder} onChange={(e) => setEdit({ ...edit, v: { ...edit.v, sortOrder: Number(e.target.value) } })} /></label>
           </div>
           <WeightsInput value={edit.v.statWeights} onChange={(statWeights) => setEdit({ ...edit, v: { ...edit.v, statWeights } })} />
+          <div className="grid gap-2 text-sm sm:grid-cols-[3fr_1fr]">
+            <label>{t('admin.training.sportMuscles')}
+              <input className="system-input" placeholder="quads, calves" value={(edit.v.muscles ?? []).join(', ')}
+                onChange={(e) => setEdit({ ...edit, v: { ...edit.v, muscles: e.target.value.split(',').map((m) => m.trim()).filter(Boolean) } })} /></label>
+            <label>{t('admin.training.maxSpeed')}
+              <input className="system-input" type="number" min={0} step="any" value={edit.v.maxSpeedKmh ?? ''}
+                onChange={(e) => setEdit({ ...edit, v: { ...edit.v, maxSpeedKmh: e.target.value ? Number(e.target.value) : null } })} /></label>
+          </div>
           <ErrorText error={save.error} />
           <div className="flex gap-2"><button type="submit" className="system-button" disabled={save.isPending}>{t('common.save')}</button><button type="button" className="system-button-ghost" onClick={() => setEdit(null)}>{t('common.cancel')}</button></div>
         </form>

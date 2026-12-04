@@ -11,6 +11,8 @@ import { emptySet, newExercise, setsLogged, toSaveWorkout, useDraftStore, type D
 import { compressImage } from './photo'
 import { restFor, useRestTimer } from './restTimer'
 import { submitWorkout } from './sync'
+import { announceReward } from '../progress/LevelUp'
+import { useInvalidateProgress, useSourceName } from '../progress/hooks'
 import { trainingApi } from './trainingApi'
 import { loc, type Exercise, type GroupType, type Intensity, type Sport, type WeightUnit } from './types'
 import { distanceLabel, formatDuration, fromDisplayDistance, pace, toDisplayDistance, toDisplayWeight, weightLabel } from './units'
@@ -38,6 +40,8 @@ export function LoggerPage() {
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
   const finished = useRef(false)
+  const invalidateProgress = useInvalidateProgress()
+  const sourceName = useSourceName()
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
@@ -90,8 +94,10 @@ export function LoggerPage() {
       useRestTimer.getState().stop()
       void queryClient.invalidateQueries({ queryKey: ['workouts'] })
       void queryClient.invalidateQueries({ queryKey: ['quick-start'] })
+      invalidateProgress()
       if (result.status === 'saved') {
-        notify({ title: t('training.savedTitle'), message: result.workout.reviewStatus === 'PendingReview' ? t('training.pendingReview') : t('training.savedBody'), variant: result.workout.reviewStatus === 'PendingReview' ? 'warning' : 'success' })
+        if (result.workout.reward) announceReward(result.workout.reward, t, sourceName)
+        else notify({ title: t('training.savedTitle'), message: result.workout.reviewStatus === 'PendingReview' ? t('training.pendingReview') : t('training.savedBody'), variant: result.workout.reviewStatus === 'PendingReview' ? 'warning' : 'success' })
         navigate(`/history/${result.workout.id}`)
       } else {
         notify({ title: t('training.queuedTitle'), message: t('training.queuedBody'), variant: 'warning' })

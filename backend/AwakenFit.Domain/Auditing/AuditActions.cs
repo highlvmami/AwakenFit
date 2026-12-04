@@ -20,4 +20,8 @@ public static class AuditActions
     public const string SettingsUpdated = "settings.updated";
     public const string WorkoutApproved = "workout.review.approved";
     public const string WorkoutRejected = "workout.review.rejected";
+    public const string ProgressAdjusted = "progress.adjusted";
+    public const string ProgressReset = "progress.reset";
+    public const string TemporaryPasswordIssued = "user.temporary-password";
+    public const string GameBalanceUpdated = "game-balance.updated";
 }

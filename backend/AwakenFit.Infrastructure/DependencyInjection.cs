@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
         services.AddSingleton<IEmailSender, NoOpEmailSender>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IUserDirectory, UserDirectory>();
 

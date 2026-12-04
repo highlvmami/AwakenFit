@@ -1,4 +1,5 @@
 using AwakenFit.Application.Common;
+using AwakenFit.Application.Progression;
 using AwakenFit.Application.Settings;
 using AwakenFit.Domain;
 using AwakenFit.Domain.Catalog;
@@ -22,7 +23,8 @@ public interface IWorkoutService
     Task<QuickStartDto> GetQuickStartAsync(CancellationToken ct = default);
 }
 
-public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock clock, ISystemSettingsService settings) : IWorkoutService
+public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock clock, ISystemSettingsService settings,
+    IProgressionService progression) : IWorkoutService
 {
     public const string ReasonSimilarPhoto = "similar-photo";
     public const string ReasonLongSession = "long-session";
@@ -32,13 +34,15 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var uid = user.RequireUserId();
         var clientId = (r.ClientId ?? string.Empty).Trim();
         var existing = await Full().FirstOrDefaultAsync(w => w.UserId == uid && w.ClientId == clientId, ct);
-        if (existing is not null) return new SaveWorkoutResult(WorkoutDto.From(existing), false);
+        if (existing is not null)
+            return new SaveWorkoutResult(WorkoutDto.From(existing) with { Reward = await progression.GetRewardAsync(existing.Id, ct) }, false);
 
         var rules = await settings.GetWorkoutRulesAsync(ct);
         var (sport, exercises) = await LoadAsync(r, ct);
         var now = clock.UtcNow;
         var workout = Workout.Create(uid, clientId, ToInput(r), sport, exercises, rules, now);
         await ApplyPhotoRulesAsync(workout, sport, rules, ct);
+        await ApplyAntiCheatAsync(workout, sport, exercises, ct);
         db.Workouts.Add(workout);
         try
         {
@@ -50,9 +54,9 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
             db.Workouts.Entry(workout).State = EntityState.Detached;
             var winner = await Full().AsNoTracking().FirstOrDefaultAsync(w => w.UserId == uid && w.ClientId == clientId, ct);
             if (winner is null) throw;
-            return new SaveWorkoutResult(WorkoutDto.From(winner), false);
+            return new SaveWorkoutResult(WorkoutDto.From(winner) with { Reward = await progression.GetRewardAsync(winner.Id, ct) }, false);
         }
-        return new SaveWorkoutResult(WorkoutDto.From(workout), true);
+        return new SaveWorkoutResult(WorkoutDto.From(workout) with { Reward = await RebuildAsync(workout, workout.StartedAt, ct) }, true);
     }
 
     public async Task<WorkoutDto> UpdateAsync(Guid id, SaveWorkoutRequest r, CancellationToken ct = default)
@@ -61,10 +65,13 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var rules = await settings.GetWorkoutRulesAsync(ct);
         var (sport, exercises) = await LoadAsync(r, ct);
         var oldPhoto = workout.PhotoId;
+        var oldStart = workout.StartedAt;
         workout.Update(ToInput(r), sport, exercises, rules, clock.UtcNow);
         if (sport.RequiresPhoto || workout.PhotoId != oldPhoto) await ApplyPhotoRulesAsync(workout, sport, rules, ct);
+        await ApplyAntiCheatAsync(workout, sport, exercises, ct);
         await db.SaveChangesAsync(ct);
-        return WorkoutDto.From(workout);
+        var from = oldStart < workout.StartedAt ? oldStart : workout.StartedAt;
+        return WorkoutDto.From(workout) with { Reward = await RebuildAsync(workout, from, ct) };
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
@@ -72,6 +79,7 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var workout = await OwnedAsync(id, ct, includeDeleted: true);
         workout.SoftDelete(clock.UtcNow);
         await db.SaveChangesAsync(ct);
+        await progression.RebuildAsync(workout.UserId, DayStart(workout, workout.StartedAt), ct);
     }
 
     public async Task<WorkoutDto> RestoreAsync(Guid id, CancellationToken ct = default)
@@ -79,10 +87,11 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var workout = await OwnedAsync(id, ct, includeDeleted: true);
         workout.Restore(clock.UtcNow, await settings.GetWorkoutRulesAsync(ct));
         await db.SaveChangesAsync(ct);
-        return WorkoutDto.From(workout);
+        return WorkoutDto.From(workout) with { Reward = await RebuildAsync(workout, workout.StartedAt, ct) };
     }
 
-    public async Task<WorkoutDto> GetAsync(Guid id, CancellationToken ct = default) => WorkoutDto.From(await OwnedAsync(id, ct));
+    public async Task<WorkoutDto> GetAsync(Guid id, CancellationToken ct = default) =>
+        WorkoutDto.From(await OwnedAsync(id, ct)) with { Reward = await progression.GetRewardAsync(id, ct) };
 
     public async Task<PagedResult<WorkoutDto>> ListAsync(WorkoutQuery query, CancellationToken ct = default)
     {
@@ -177,6 +186,23 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         if (photo?.SimilarToPhotoId is not null) workout.FlagForReview(ReasonSimilarPhoto);
         else if (workout.DurationSeconds > rules.ReviewPhotoWorkoutLongerThanMinutes * 60) workout.FlagForReview(ReasonLongSession);
     }
+
+    /// <summary>B7 — only an approved entry can become suspicious; one already in review keeps its first reason.</summary>
+    private async Task ApplyAntiCheatAsync(Workout workout, Sport sport, IReadOnlyDictionary<Guid, Exercise> exercises, CancellationToken ct)
+    {
+        if (workout.ReviewStatus != ReviewStatus.Approved) return;
+        if (await progression.CheckAntiCheatAsync(workout, sport, exercises, ct) is { } reason) workout.FlagForReview(reason);
+    }
+
+    private async Task<RewardSummaryDto?> RebuildAsync(Workout workout, DateTimeOffset from, CancellationToken ct)
+    {
+        var change = await progression.RebuildAsync(workout.UserId, DayStart(workout, from), ct);
+        var reward = await db.WorkoutRewards.AsNoTracking().FirstOrDefaultAsync(r => r.WorkoutId == workout.Id, ct);
+        return reward is null ? null : RewardSummaryDto.From(reward, change);
+    }
+
+    /// <summary>Rewards are recomputed from the start of the workout's local day (the daily XP cap is per day).</summary>
+    private static DateTimeOffset DayStart(Workout workout, DateTimeOffset instant) => LocalDay(instant, workout.TimeZoneId).Start.AddDays(-1);
 
     public static (DateTimeOffset Start, DateTimeOffset End) LocalDay(DateTimeOffset instant, string? timeZoneId)
     {

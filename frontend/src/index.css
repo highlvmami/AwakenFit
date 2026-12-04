@@ -67,3 +67,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-system-open, .animate-system-toast, .system-scanline::after { animation: none !important; }
 }
+
+/* H3 — level-up cinematic */
+@keyframes levelup-dim { from { background-color: rgb(0 0 0 / 0); } to { background-color: rgb(0 0 0 / 0.9); } }
+@keyframes levelup-burst { 0% { transform: scale(0); opacity: 1; } 60% { opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes levelup-text { 0% { transform: scale(2.2); opacity: 0; letter-spacing: .8em; } 60% { opacity: 1; } 100% { transform: scale(1); } }
+.animate-levelup-dim { animation: levelup-dim 500ms ease-out both; }
+.animate-levelup-burst { animation: levelup-burst 1400ms cubic-bezier(.1,.7,.2,1) both; }
+.animate-levelup-text { animation: levelup-text 900ms cubic-bezier(.2,.8,.2,1) 250ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-levelup-dim, .animate-levelup-burst, .animate-levelup-text { animation: none; }
+}

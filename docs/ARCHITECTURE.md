@@ -154,7 +154,35 @@ sequenceDiagram
    `GET /api/photos/{id}` ile sahibine veya moderatöre sunulur.
 5. Moderatör **İnceleme Kuyruğu**'nda fotoğrafları yan yana görür, onaylar/reddeder (denetim kaydına yazılır).
 
-## 10. Yayın (Render)
+## 10. İlerleme sistemi (Aşama 3)
+
+### Kayıt defteri
+
+* Her antrenmanın ödülü `WorkoutReward` satırında dondurulur (XP, puan, stat ilerlemesi, rekorlar, çarpanlar).
+* Yönetici düzeltmeleri `ProgressAdjustment` satırı olarak eklenir. Toplamlar bu satırlardan türetilir ve hız için
+  `UserProgress` içinde önbelleğe alınır.
+* Antrenman eklendiğinde, düzenlendiğinde, silindiğinde, geri yüklendiğinde veya incelemeden döndüğünde
+  `RebuildAsync(userId, from)` o günün bir gün öncesinden itibaren ödülleri sırayla yeniden hesaplar. Günlük sınır,
+  yorgunluk, rekor ve dinlenme bonusu hep tutarlı kalır.
+* İncelemedeki, reddedilen ve sıfırlamadan önceki antrenmanlar `Counted = false` olarak saklanır, toplamlara girmez.
+
+### Formüller
+
+`AwakenFit.Domain/Progression` saf C#'tır: `Curves` (seviye ve stat maliyeti), `TrainingLoad` (puan ve kas yükü),
+`FatigueModel`, `PersonalRecords`, `AntiCheat`, `RewardCalculator`, `DerivedStats`. Hepsi `GameBalance` ile
+parametrelenir ve birim testleriyle korunur.
+
+### Hesap güvenliği
+
+* Şifre değiştirme diğer oturumları kapatır.
+* Yönetici geçici şifre verdiğinde kullanıcının token'ına bir işaret eklenir. `PasswordChangeMiddleware`, şifre
+  değiştirilene kadar diğer API çağrılarını `403 PASSWORD_CHANGE_REQUIRED` ile durdurur. Geçici şifre denetim kaydına yazılmaz.
+
+### Profil fotoğrafı
+
+ImageSharp ile 256 px JPEG'e yeniden kodlanır (EXIF silinir), `GET /api/users/{id}/avatar` ile sunulur.
+
+## 11. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -163,7 +191,7 @@ sequenceDiagram
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 11. Bağımlılıklar ve nedenleri
+## 12. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|
@@ -181,6 +209,7 @@ sequenceDiagram
 | vite-plugin-pwa (Workbox) | Service worker / PWA |
 | SixLabors.ImageSharp | Saf .NET görsel işleme: EXIF temizleme, yeniden kodlama, aHash (native kütüphane gerektirmez; Six Labors Split License, açık kaynak projelerde ücretsiz) |
 | @capacitor/local-notifications | Ekran kapalıyken dinlenme sayacı bitiş bildirimi (I1) |
+| @capacitor/haptics | Seviye atlama, rekor ve görevde titreşim (M1). Web'de `navigator.vibrate` kullanılır |
 | idb | IndexedDB için ince, tipli sarmalayıcı (çevrimdışı kuyruk) |
 | @capacitor/core, /app, /android, /cli | APK kabuğu, native sürüm okuma, öne gelme olayı |
 | vitest, @testing-library/*, jsdom, fake-indexeddb | Frontend testleri |

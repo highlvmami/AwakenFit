@@ -103,10 +103,63 @@ SaldırıHızı   = 1.0 + AGI×0.005
 
 ## 3. İlerleme (Aşama 3)
 
-* Stat +1 maliyeti: `Maliyet(n) = 10 × 1.08^n` (n = statın mevcut değeri).
-* Seviye için XP: `100 × Seviye^1.5`; günlük XP üst sınırı var (değer Aşama 3'te belirlenecek).
-* Her seviyede +5 serbest stat puanı; antrenman statları ve dağıtılan statlar ayrı tutulur.
-* Yorgunluk çarpanı (B6): `çarpan = 1 − yorgunluk/200`.
+Bütün katsayılar `GameBalance` ayarında durur ve **Yönetim → Oyun dengesi** ekranından değiştirilir. Aşağıdakiler
+varsayılan değerlerdir.
+
+### Seviye ve XP
+
+```
+XpToNext(L)   = 100 × L^1.5          (Seviye 1→2: 100 XP, 4→5: 800 XP)
+XP            = antrenman puanı × 5, günlük üst sınır 1500 XP
+Seviye başına +5 serbest stat puanı
+```
+
+Günlük sınır aşılırsa stat ilerlemesi de aynı oranda kısılır. Böylece tek günde aşırı yüklenmek ödüllendirilmez.
+
+### Antrenman puanı
+
+| Kaynak | Formül |
+|---|---|
+| Ağırlıklı set | `1 + tekrar × 0.1 + kg × tekrar × 0.001` |
+| Vücut ağırlığı seti | `1 + tekrar × 0.12` |
+| Süreli set | `1 + saniye / 30` |
+| Mesafe + süre seti | `1 + dakika × 0.8 + km × 0.5` |
+| Isınma seti | yukarıdakinin × 0.3 |
+| RPE çarpanı | `0.8 + 0.04 × RPE` (RPE yoksa 1) |
+| Seans (koşu, halı saha vb.) | `dakika × yoğunluk + km × 0.5`, yoğunluk: Kolay 0.6, Orta 1.0, Zor 1.4 |
+
+Puan, hareketin stat ağırlıklarına göre statlara dağıtılır (bkz. §5). Statın kendisi ilerleme biriktikçe artar:
+
+```
+Maliyet(n) = 10 × 1.08^n     (n = statın antrenmandan gelen değeri, üst sınır 999)
+```
+
+### Bonuslar
+
+| Bonus | Değer |
+|---|---|
+| Isınma yapıldı / soğuma yapıldı | her biri +10 XP ve INT, FLX'e +2 ilerleme |
+| Kişisel rekor (B5) | rekor başına +25 XP, antrenman başına en fazla 3. İlk kayıt rekor değil, başlangıç değeridir |
+| Dinlenme sonrası | en az bir gün ara verip 3 gün içinde dönersen XP × 1.1 |
+
+Takip edilen rekorlar: en ağır kilo, tahmini 1RM, en çok tekrar, en uzun süre, en uzun mesafe, en hızlı tempo, en uzun seans.
+
+### Yorgunluk (B6)
+
+```
+Kas yorgunluğu   += puan × 3 (yardımcı kaslar × 0.5, seans sporları × 1.5)
+Yarılanma ömrü    = 24 saat, son 7 gün hesaba katılır
+XP çarpanı        = 1 − yorgunluk / 200     (0.5 ile 1 arasında)
+```
+
+Aynı kası üst üste çalıştırmak daha az XP verir, dinlenen kas tam XP verir. Kas haritası bu değerleri gösterir.
+
+### Puan dağıtma ve sıfırlama
+
+* Serbest puanlar onaylanana kadar önizlenir ve geri alınabilir, onaydan sonra kalıcıdır.
+* Antrenmandan gelen statlar ile dağıtılan statlar ayrı tutulur.
+* Kullanıcı ilerlemesini sıfırlayabilir: yalnızca oyun ilerlemesi (geçmiş kalır) veya her şey.
+* Bir antrenman düzenlenir, silinir, geri yüklenir veya incelemeden dönerse o günden itibaren ödüller yeniden hesaplanır.
 
 ## 4. Savaş (Aşama 8)
 
@@ -129,5 +182,12 @@ Savaş sunucuda, tohumlu (seed) rastgelelikle hesaplanır; tekrar oynatılabilir
 
 ## 6. Hile önleme limitleri (Aşama 3, B7)
 
-* Koşuda > 25 km/sa hız şüpheli sayılır.
-* Hareket başına günlük üst sınırlar ve anormal artış eşikleri yapılandırmadan okunur.
+Şüpheli bir antrenman reddedilmez, **incelemeye düşer** ve XP'si onaylanana kadar bekler.
+
+| Kontrol | Varsayılan | Sebep kodu |
+|---|---|---|
+| Spora göre azami hız | koşu 25, yürüyüş 10, bisiklet 70, yüzme 8, futbol/halı saha 36 km/sa (tanımsızsa 40) | `impossible-speed` |
+| Hareket başına günlük sınır | 2000 tekrar veya 60 set | `daily-limit` |
+| Ani sıçrama | önceki en iyi değerin 1.5 katı (en az 3 geçmiş seans varsa) | `sudden-jump` |
+
+Sporların azami hızı **Yönetim → Sporlar**, diğer eşikler **Yönetim → Oyun dengesi** ekranından değiştirilir.

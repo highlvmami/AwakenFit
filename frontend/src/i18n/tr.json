@@ -18,7 +18,8 @@
     "empty": "Burada henüz bir şey yok, Avcı.",
     "unknown": "Bilinmiyor",
     "language": "Dil",
-    "saved": "Kaydedildi"
+    "saved": "Kaydedildi",
+    "back": "Geri"
   },
   "nav": {
     "home": "Ana Sayfa",
@@ -28,7 +29,9 @@
     "train": "Antrenman",
     "history": "Geçmiş",
     "library": "Kütüphane",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "profile": "Profil",
+    "account": "Hesap"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -139,7 +142,8 @@
       "locked": "Kilitli",
       "editRoles": "Rolleri düzenle",
       "signOutAll": "Tüm cihazlardan çıkar",
-      "searchPlaceholder": "Kullanıcı adı veya e-posta"
+      "searchPlaceholder": "Kullanıcı adı veya e-posta",
+      "progress": "İlerleme"
     },
     "auditTable": {
       "time": "Zaman",
@@ -220,7 +224,9 @@
       "sets": "Set",
       "group": "Grup",
       "groupType": "Grup tipi",
-      "deleteConfirm": "Bu şablon silinsin mi?"
+      "deleteConfirm": "Bu şablon silinsin mi?",
+      "sportMuscles": "Çalışan kaslar",
+      "maxSpeed": "Maks. hız (km/s)"
     },
     "rulesForm": {
       "maxWorkoutMinutes": "En uzun antrenman (dk)",
@@ -244,6 +250,31 @@
       "reason": "Ret nedeni (kullanıcı görür)",
       "photo": "Yüklenen fotoğraf",
       "similar": "Benzediği eski fotoğraf"
+    },
+    "balance": "Oyun dengesi",
+    "balanceHelp": "Formül katsayıları. Kaydettiğinde yeni antrenmanlara uygulanır; geçmişi yeniden hesaplamak için kullanıcının ilerlemesini düzenle.",
+    "balanceDefaults": "Varsayılanlara dön",
+    "balanceSections": {
+      "leveling": "Seviye",
+      "statGrowth": "Stat gelişimi",
+      "points": "Antrenman puanı",
+      "fatigue": "Yorgunluk",
+      "bonuses": "Bonuslar",
+      "antiCheat": "Hile koruması",
+      "derived": "Türetilmiş değerler"
+    },
+    "progress": {
+      "title": "{{name}} ilerlemesi",
+      "summary": "Seviye {{level}} · {{xp}} XP · {{free}} serbest puan",
+      "totalXp": "Toplam XP",
+      "trainingStats": "Antrenman statları",
+      "bonusPoints": "Bonus puan",
+      "reason": "Sebep (denetim kaydı)",
+      "reset": "İlerlemeyi sıfırla",
+      "resetConfirm": "{{name}} kullanıcısının oyun ilerlemesi sıfırlansın mı?",
+      "resetDone": "İlerleme sıfırlandı.",
+      "tempPassword": "Geçici şifre ver",
+      "tempHelp": "Kullanıcı ilk girişte şifresini değiştirmek zorunda kalır. Şifre bir kez gösterilir."
     }
   },
   "errors": {
@@ -280,7 +311,17 @@
     "TEMPLATE_LIMIT": "Şablon sınırına ulaştın.",
     "KEY_EXISTS": "Bu anahtar zaten kullanılıyor.",
     "SPORT_NOT_EXERCISE_BASED": "Hareketler yalnızca set bazlı sporlara eklenebilir.",
-    "NOT_FOUND": "Kayıt bulunamadı."
+    "NOT_FOUND": "Kayıt bulunamadı.",
+    "ALLOCATION_NOT_ENOUGH": "Yeterli serbest puanın yok.",
+    "ALLOCATION_INVALID": "Geçersiz puan dağılımı.",
+    "RESET_CONFIRM_MISMATCH": "Onay için kullanıcı adını doğru yaz.",
+    "PASSWORD_WRONG": "Mevcut şifre yanlış.",
+    "PASSWORD_SAME": "Yeni şifre eskisiyle aynı olamaz.",
+    "BIO_TOO_LONG": "Biyografi en fazla 200 karakter olabilir.",
+    "TOO_MANY_FAVORITES": "En fazla 5 favori spor seçebilirsin.",
+    "PASSWORD_CHANGE_REQUIRED": "Devam etmeden önce şifreni değiştirmelisin.",
+    "BALANCE_INVALID": "Denge değerlerinden biri geçersiz.",
+    "STAT_UNKNOWN": "Bilinmeyen stat."
   },
   "notFound": {
     "title": "Kapı Bulunamadı",
@@ -380,7 +421,10 @@
     },
     "reviewReason": {
       "similar-photo": "Fotoğraf daha önce yüklenen bir fotoğrafa çok benziyor.",
-      "long-session": "Süre olağandan uzun."
+      "long-session": "Süre olağandan uzun.",
+      "impossible-speed": "Hız bu spor için mümkün görünmüyor.",
+      "daily-limit": "Bir egzersiz için günlük tekrar/set sınırı aşıldı.",
+      "sudden-jump": "Önceki antrenmanlara göre ani ve büyük bir sıçrama var."
     },
     "rest": {
       "title": "Dinlenme",
@@ -473,5 +517,217 @@
         "Combat": "3 dk yavaş yürüyüş\nOmuz, göğüs ve boyun esnetme\nKalça ve arka bacak esnetme\nDerin nefes, 1 dk"
       }
     }
+  },
+  "account": {
+    "prefs": "Tercihler",
+    "haptics": "Titreşim (seviye atlama, rekor, görev)",
+    "health": "Sağlık verisi bağlantısı ileriki bir aşamada gelecek.",
+    "password": {
+      "title": "Şifre değiştir",
+      "current": "Mevcut şifre",
+      "new": "Yeni şifre",
+      "repeat": "Yeni şifre (tekrar)",
+      "submit": "Şifreyi değiştir",
+      "changed": "Şifren değişti. Diğer oturumlar kapatıldı.",
+      "mismatch": "Yeni şifreler eşleşmiyor.",
+      "requiredTitle": "Şifreni değiştirmen gerekiyor",
+      "requiredBody": "Yönetici sana geçici bir şifre verdi. Devam etmek için kendi şifreni belirle."
+    }
+  },
+  "progress": {
+    "title": "Avcı Profili",
+    "level": "Seviye",
+    "lvShort": "SV",
+    "xp": "XP",
+    "pointsShort": "puan",
+    "maxLevel": "Maksimum seviye",
+    "rank": "Rütbe",
+    "class": "Sınıf",
+    "unawakened": "Uyanmamış",
+    "joined": "Katılım: {{date}}",
+    "about": "Hakkında",
+    "noBio": "Henüz bir şey yazmadın.",
+    "editProfile": "Profili düzenle",
+    "inspect": "İncele",
+    "stats": "Statlar",
+    "detailed": "Detaylı değerler",
+    "radar": "Stat radarı",
+    "radarLegend": "Mavi: şu an · Gri: 30 gün önce",
+    "radarLabel": "Stat radarı: {{list}}",
+    "compareMonth": "30 gün önceyle karşılaştır",
+    "freePoints_one": "{{count}} serbest puan",
+    "freePoints_other": "{{count}} serbest puan",
+    "nextPoint": "{{stat}} için sonraki puana ilerleme",
+    "nextCost": "{{into}} / {{cost}} ilerleme",
+    "today": "Bugün {{xp}} / {{cap}} XP",
+    "held_one": "{{count}} antrenman incelemede ({{xp}} XP bekliyor)",
+    "held_other": "{{count}} antrenman incelemede ({{xp}} XP bekliyor)",
+    "cap": "Üst sınır {{cap}}",
+    "capped": "Sınırda",
+    "effectCapped": "sınırda",
+    "achievementsSoon": "Başarımlar ileriki aşamada gelecek.",
+    "characterSoon": "3D karakter ileriki aşamada gelecek.",
+    "openProfile": "Profili aç",
+    "historyTitle": "Son 30 gün",
+    "historyEmpty": "Henüz geçmiş yok.",
+    "historyLabel": "Stat geçmişi: {{from}} ile {{to}} arası",
+    "sourcesTitle": "Kaynaklar",
+    "topSources": "En çok katkı",
+    "noSources": "Bu stata henüz katkı yok.",
+    "effectTitle": "+1 puanın etkisi",
+    "bio": "Biyografi",
+    "favorites": "Favori sporlar ({{count}}/5)",
+    "statNames": {
+      "STR": "Güç",
+      "END": "Dayanıklılık",
+      "AGI": "Çeviklik",
+      "PRE": "İsabet",
+      "FLX": "Esneklik",
+      "INT": "Zeka",
+      "WIL": "İrade",
+      "CHA": "Karizma",
+      "LUK": "Şans"
+    },
+    "statHelp": {
+      "STR": "Ağırlık ve kuvvet antrenmanlarıyla artar. Fiziksel hasar ve can.",
+      "END": "Uzun süreli efor ve kardiyoyla artar. Can, savunma, hasar azaltma.",
+      "AGI": "Hız ve patlayıcı hareketlerle artar. Kaçınma ve saldırı hızı.",
+      "PRE": "Teknik ve kontrollü hareketlerle artar. İsabet ve kritik hasar.",
+      "FLX": "Esneme, mobilite ve ısınma/soğumayla artar. Can yenilenmesi, olumsuz etki direnci.",
+      "INT": "Planlı antrenman ve rutinlerle artar. Mana ve yetenek hasarı.",
+      "WIL": "Zor seanslar ve süreklilikle artar. Mana yenilenmesi, seri koruması.",
+      "CHA": "Sosyal özelliklerle artacak. Market indirimi, görev ödülü.",
+      "LUK": "Ganimet ve kritik şansı. Çeşitli kaynaklardan gelir."
+    },
+    "statSources": {
+      "training": "Antrenman",
+      "allocated": "Dağıtılan puan",
+      "equipment": "Ekipman",
+      "title": "Unvan",
+      "class": "Sınıf",
+      "companion": "Yoldaş"
+    },
+    "derived": {
+      "maxHp": "Maks. HP",
+      "maxMp": "Maks. MP",
+      "physicalDamage": "Fiziksel hasar",
+      "skillDamage": "Yetenek hasarı",
+      "defense": "Savunma",
+      "hitRate": "İsabet oranı",
+      "dodgeRate": "Kaçınma",
+      "critChance": "Kritik şansı",
+      "critDamage": "Kritik hasar",
+      "attackSpeed": "Saldırı hızı",
+      "damageReduction": "Hasar azaltma",
+      "hpRegen": "HP yenilenme",
+      "mpRegen": "MP yenilenme",
+      "debuffResist": "Olumsuz etki direnci",
+      "streakProtect": "Seri koruma",
+      "marketDiscount": "Market indirimi",
+      "questReward": "Görev ödülü",
+      "lootChance": "Ganimet şansı"
+    },
+    "parts": {
+      "base": "Temel",
+      "level": "Seviye"
+    },
+    "highlights": {
+      "totalWorkouts": "Antrenman",
+      "totalMinutes": "Dakika",
+      "currentStreak": "Güncel seri",
+      "longestStreak": "En uzun seri"
+    },
+    "allocate": {
+      "title": "Puan dağıt",
+      "plus": "{{stat}} +1",
+      "minus": "{{stat}} -1",
+      "preview": "Önizleme",
+      "undo": "Geri al",
+      "confirm": "Onayla",
+      "permanent": "Onaylanan puanlar kalıcıdır.",
+      "done": "Puanlar dağıtıldı."
+    },
+    "levelUp": {
+      "system": "SİSTEM",
+      "points_one": "+{{count}} stat puanı kazandın",
+      "points_other": "+{{count}} stat puanı kazandın",
+      "restored": "HP ve MP tamamen yenilendi.",
+      "distribute": "Puanları dağıt"
+    },
+    "reward": {
+      "cardTitle": "Kazanım",
+      "title": "+{{xp}} XP kazandın",
+      "bonus": "+{{xp}} bonus",
+      "capped": "Günlük XP sınırına ulaşıldı.",
+      "fatigue": "Yorgunluk: XP %{{pct}} azaldı",
+      "recovery": "Dinlenme bonusu: XP ×1.1",
+      "heldTitle": "Ödül beklemede",
+      "held": {
+        "pending-review": "Antrenman incelemede. {{xp}} XP onaydan sonra eklenecek.",
+        "rejected": "Antrenman reddedildi, XP verilmedi.",
+        "before-reset": "Bu antrenman ilerleme sıfırlamasından önce, sayılmıyor."
+      },
+      "recordTitle": "Yeni kişisel rekor!",
+      "record": "{{name}}: {{type}}"
+    },
+    "records": {
+      "title": "Kişisel rekorlar",
+      "empty": "Henüz rekor yok. İlk kayıt başlangıç değeri olur.",
+      "reps_one": "{{count}} tekrar",
+      "reps_other": "{{count}} tekrar",
+      "types": {
+        "max-weight": "En ağır kilo",
+        "best-e1rm": "Tahmini 1RM",
+        "max-reps": "En çok tekrar",
+        "max-duration": "En uzun süre",
+        "max-distance": "En uzun mesafe (set)",
+        "longest-distance": "En uzun mesafe",
+        "fastest-pace": "En hızlı tempo",
+        "longest-session": "En uzun seans"
+      }
+    },
+    "body": {
+      "title": "Kas haritası",
+      "mode": "Görünüm",
+      "week": "Bu hafta",
+      "fatigue": "Yorgunluk",
+      "front": "Ön",
+      "back": "Arka",
+      "empty": "Son 7 günde kayıtlı yük yok.",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} set",
+      "weekHelp": "Son 7 günde kas gruplarına binen antrenman yükü.",
+      "fatigueHelp": "Yorgunluk {{hours}} saatte yarıya iner. Yorgun kaslar daha az XP verir.",
+      "health": "Ağrı veya sakatlık varsa dinlen ve bir uzmana danış."
+    },
+    "avatar": {
+      "choose": "Fotoğraf seç",
+      "remove": "Fotoğrafı kaldır"
+    },
+    "visibility": {
+      "label": "Profil görünürlüğü",
+      "Public": "Herkese açık",
+      "Friends": "Arkadaşlar",
+      "Private": "Gizli"
+    },
+    "sources": {
+      "routine": "Isınma / soğuma",
+      "admin": "Yönetici düzenlemesi",
+      "unknown": "Bilinmeyen"
+    },
+    "reset": {
+      "title": "İlerlemeyi sıfırla",
+      "GameOnly": "Sadece oyun ilerlemesi",
+      "GameOnlyHelp": "XP, seviye ve statlar sıfırlanır. Antrenman geçmişi kalır.",
+      "Everything": "Her şey",
+      "EverythingHelp": "Oyun ilerlemesiyle birlikte tüm antrenman kayıtların silinir.",
+      "typeName": "Onaylamak için kullanıcı adını yaz ({{name}})",
+      "button": "Sıfırla",
+      "confirmTitle": "Emin misin?",
+      "confirmGameOnly": "XP, seviye ve statların sıfırlanacak. Bu geri alınamaz.",
+      "confirmEverything": "Tüm ilerlemen ve antrenman kayıtların silinecek. Bu geri alınamaz.",
+      "done": "İlerleme sıfırlandı."
+    },
+    "titleLabel": "Unvan"
   }
 }

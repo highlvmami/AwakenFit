@@ -20,6 +20,7 @@ public interface IFileStorage
 {
     Task SaveAsync(string path, byte[] content, CancellationToken ct = default);
     Task<Stream?> OpenReadAsync(string path, CancellationToken ct = default);
+    Task DeleteAsync(string path, CancellationToken ct = default);
 }
 
 public sealed record PhotoDto(Guid Id, int Width, int Height, long SizeBytes, bool LooksLikeEarlierPhoto);

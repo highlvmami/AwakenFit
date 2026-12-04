@@ -2,6 +2,7 @@ using System.Text.Json;
 using AwakenFit.Application.Auditing;
 using AwakenFit.Application.Common;
 using AwakenFit.Domain.Auditing;
+using AwakenFit.Domain.Progression;
 using AwakenFit.Domain.Settings;
 using AwakenFit.Domain.Workouts;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,8 @@ public interface ISystemSettingsService
 {
     Task<WorkoutRules> GetWorkoutRulesAsync(CancellationToken ct = default);
     Task<WorkoutRules> UpdateWorkoutRulesAsync(WorkoutRules rules, CancellationToken ct = default);
+    Task<GameBalance> GetGameBalanceAsync(CancellationToken ct = default);
+    Task<GameBalance> UpdateGameBalanceAsync(GameBalance balance, CancellationToken ct = default);
 }
 
 /// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
@@ -20,29 +23,45 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
     : ISystemSettingsService
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private const string CacheKey = "settings:" + WorkoutRules.SettingKey;
 
-    public async Task<WorkoutRules> GetWorkoutRulesAsync(CancellationToken ct = default)
-    {
-        if (cache.TryGetValue(CacheKey, out WorkoutRules? cached) && cached is not null) return cached;
-        var row = await db.SystemSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == WorkoutRules.SettingKey, ct);
-        var rules = row is null ? new WorkoutRules() : JsonSerializer.Deserialize<WorkoutRules>(row.Json, Json) ?? new WorkoutRules();
-        cache.Set(CacheKey, rules, TimeSpan.FromSeconds(30));
-        return rules;
-    }
+    public Task<WorkoutRules> GetWorkoutRulesAsync(CancellationToken ct = default) => GetAsync<WorkoutRules>(WorkoutRules.SettingKey, ct);
 
     public async Task<WorkoutRules> UpdateWorkoutRulesAsync(WorkoutRules rules, CancellationToken ct = default)
     {
         rules.Validate();
-        var json = JsonSerializer.Serialize(rules, Json);
-        var row = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == WorkoutRules.SettingKey, ct);
-        var before = row?.Json;
-        if (row is null) db.SystemSettings.Add(SystemSetting.Create(WorkoutRules.SettingKey, json, clock.UtcNow, user.UserName));
-        else row.Set(json, clock.UtcNow, user.UserName);
-        audit.Record(AuditActions.SettingsUpdated, nameof(SystemSetting), WorkoutRules.SettingKey, before, json);
-        await db.SaveChangesAsync(ct);
-        cache.Remove(CacheKey);
+        await SetAsync(WorkoutRules.SettingKey, rules, ct);
         return rules;
+    }
+
+    public Task<GameBalance> GetGameBalanceAsync(CancellationToken ct = default) => GetAsync<GameBalance>(GameBalance.SettingKey, ct);
+
+    public async Task<GameBalance> UpdateGameBalanceAsync(GameBalance balance, CancellationToken ct = default)
+    {
+        balance.Validate();
+        await SetAsync(GameBalance.SettingKey, balance, ct);
+        return balance;
+    }
+
+    private async Task<T> GetAsync<T>(string key, CancellationToken ct) where T : class, new()
+    {
+        var cacheKey = "settings:" + key;
+        if (cache.TryGetValue(cacheKey, out T? cached) && cached is not null) return cached;
+        var row = await db.SystemSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == key, ct);
+        var value = row is null ? new T() : JsonSerializer.Deserialize<T>(row.Json, Json) ?? new T();
+        cache.Set(cacheKey, value, TimeSpan.FromSeconds(30));
+        return value;
+    }
+
+    private async Task SetAsync<T>(string key, T value, CancellationToken ct)
+    {
+        var json = JsonSerializer.Serialize(value, Json);
+        var row = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == key, ct);
+        var before = row?.Json;
+        if (row is null) db.SystemSettings.Add(SystemSetting.Create(key, json, clock.UtcNow, user.UserName));
+        else row.Set(json, clock.UtcNow, user.UserName);
+        audit.Record(AuditActions.SettingsUpdated, nameof(SystemSetting), key, before, json);
+        await db.SaveChangesAsync(ct);
+        cache.Remove("settings:" + key);
     }
 }
 

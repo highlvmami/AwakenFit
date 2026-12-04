@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { notify } from '../../system-ui/notificationStore'
 import { hasRole, useAuthStore } from '../auth/authStore'
 import { adminApi, type AdminUser } from './adminApi'
+import { AdminUserProgressPanel } from './AdminProgress'
 import { Empty, ErrorText, PageTitle, Pager, tableClass } from './shared'
 
 const ROLES = ['User', 'Moderator', 'Admin']
 
 /**
- * Stage 1 user management: search, roles, sign out everywhere. Editing level/XP/stats/inventory
- * arrives with those systems (stage 3+), all through the same audited service.
+ * User management: search, roles, sign out everywhere, and (stage 3) progression editing, temporary password and reset.
+ * Gold, inventory and the rest arrive with their systems, through the same audited services.
  */
 export function AdminUsers() {
   const { t, i18n } = useTranslation()
@@ -21,6 +22,7 @@ export function AdminUsers() {
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<AdminUser | null>(null)
   const [roles, setRoles] = useState<string[]>([])
+  const [progressUser, setProgressUser] = useState<AdminUser | null>(null)
 
   const users = useQuery({ queryKey: ['admin', 'users', term, page], queryFn: () => adminApi.users({ search: term, page }) })
   const saveRoles = useMutation({
@@ -61,6 +63,7 @@ export function AdminUsers() {
                 <td className="whitespace-nowrap">
                   {isAdmin && (
                     <>
+                      <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setProgressUser(u)}>{t('admin.usersTable.progress')}</button>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => { setEditing(u); setRoles(u.roles) }}>{t('admin.usersTable.editRoles')}</button>
                       <button type="button" className="system-button-danger px-2 py-1 text-xs" onClick={() => signOut.mutate(u.id)}>{t('admin.usersTable.signOutAll')}</button>
                     </>
@@ -73,6 +76,8 @@ export function AdminUsers() {
         {users.data?.items.length === 0 && <Empty />}
         {users.data && <Pager page={page} pageSize={users.data.pageSize} total={users.data.totalCount} onPage={setPage} />}
       </div>
+
+      {progressUser && <AdminUserProgressPanel key={progressUser.id} userId={progressUser.id} userName={progressUser.userName} onClose={() => setProgressUser(null)} />}
 
       {editing && (
         <div className="system-card mt-4 max-w-sm">

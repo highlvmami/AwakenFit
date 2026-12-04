@@ -27,7 +27,8 @@ public sealed record WorkoutDto(
     Guid Id, string ClientId, Guid SportId, DateTimeOffset StartedAt, int DurationSeconds, Intensity? Intensity,
     double? DistanceMeters, int? Rpe, string? Notes, bool WarmupDone, bool CooldownDone, Guid? TemplateId, Guid? PhotoId,
     ReviewStatus ReviewStatus, string? ReviewReason, DateTimeOffset CreatedAt, DateTimeOffset? DeletedAt, double VolumeKg,
-    IReadOnlyList<WorkoutExerciseDto> Exercises)
+    IReadOnlyList<WorkoutExerciseDto> Exercises,
+    AwakenFit.Application.Progression.RewardSummaryDto? Reward = null)
 {
     public static WorkoutDto From(Workout w) => new(w.Id, w.ClientId, w.SportId, w.StartedAt, w.DurationSeconds, w.Intensity,
         w.DistanceMeters, w.Rpe, w.Notes, w.WarmupDone, w.CooldownDone, w.TemplateId, w.PhotoId, w.ReviewStatus, w.ReviewReason,

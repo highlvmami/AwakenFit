@@ -2,6 +2,8 @@ using AwakenFit.Application.Common;
 using AwakenFit.Domain.Auditing;
 using AwakenFit.Domain.Catalog;
 using AwakenFit.Domain.Photos;
+using AwakenFit.Domain.Profiles;
+using AwakenFit.Domain.Progression;
 using AwakenFit.Domain.Settings;
 using AwakenFit.Domain.Templates;
 using AwakenFit.Domain.Workouts;
@@ -32,6 +34,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<WorkoutPhoto> WorkoutPhotos => Set<WorkoutPhoto>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<UserProgress> UserProgress => Set<UserProgress>();
+    public DbSet<WorkoutReward> WorkoutRewards => Set<WorkoutReward>();
+    public DbSet<ProgressAdjustment> ProgressAdjustments => Set<ProgressAdjustment>();
+    public DbSet<StatAllocation> StatAllocations => Set<StatAllocation>();
+    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

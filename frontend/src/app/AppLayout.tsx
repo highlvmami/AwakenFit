@@ -2,8 +2,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { authApi } from '../features/auth/authApi'
+import { refreshSession } from '../lib/api'
 import { isStaff, useAuthStore } from '../features/auth/authStore'
 import { QuickAddFab, TrainingBackground } from '../features/training/QuickAdd'
+import { LevelBadge } from '../features/progress/components'
+import { LevelUpCinematic } from '../features/progress/LevelUp'
+import { ChangePasswordForm } from '../features/progress/ProfileSubPages'
+import { SystemWindow } from '../system-ui/SystemWindow'
 import { APP_NAME } from './config'
 import { LanguageSwitch } from './LanguageSwitch'
 
@@ -32,23 +37,52 @@ export function AppLayout() {
         <span lang="en" className="text-lg font-bold tracking-[0.3em] text-sky-200 uppercase drop-shadow-[0_0_8px_#38bdf8]">{APP_NAME}</span>
         <nav className="-mx-1 flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap md:flex-wrap" aria-label="main">
           <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
+          <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
           <NavLink to="/train" className={linkClass}>{t('nav.train')}</NavLink>
           <NavLink to="/history" className={linkClass}>{t('nav.history')}</NavLink>
           <NavLink to="/library" className={linkClass}>{t('nav.library')}</NavLink>
           <NavLink to="/settings/training" className={linkClass}>{t('nav.settings')}</NavLink>
+          <NavLink to="/settings/account" className={linkClass}>{t('nav.account')}</NavLink>
           <NavLink to="/settings/sessions" className={linkClass}>{t('nav.sessions')}</NavLink>
           {isStaff(user) && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
         </nav>
         <div className="flex items-center gap-3">
+          {!user?.mustChangePassword && <LevelBadge />}
           <LanguageSwitch />
           <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={logout}>{t('nav.logout')}</button>
         </div>
       </header>
       <main className="flex-1 p-4">
-        <Outlet />
+        {user?.mustChangePassword ? <PasswordRequired /> : <Outlet />}
       </main>
-      <QuickAddFab />
-      <TrainingBackground />
+      {!user?.mustChangePassword && <>
+        <QuickAddFab />
+        <TrainingBackground />
+        <LevelUpCinematic />
+      </>}
+    </div>
+  )
+}
+
+/** Spec §2 — after an admin issued a temporary password, nothing else works until a new one is set. */
+function PasswordRequired() {
+  const { t } = useTranslation()
+  const setUser = useAuthStore((s) => s.setUser)
+  const done = async () => {
+    // The old access token still says "must change": refresh it, then reload the user.
+    try {
+      await refreshSession()
+      setUser(await authApi.me())
+    } catch {
+      window.location.assign('/login')
+    }
+  }
+  return (
+    <div className="flex justify-center py-8">
+      <SystemWindow title={t('account.password.requiredTitle')} variant="warning">
+        <p className="mb-3 text-sm">{t('account.password.requiredBody')}</p>
+        <ChangePasswordForm onDone={() => void done()} />
+      </SystemWindow>
     </div>
   )
 }

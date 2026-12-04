@@ -59,6 +59,7 @@ public sealed class CatalogService(IAppDbContext db, IAuditService audit) : ICat
             r.RequiresPhoto, r.StatWeights, r.SortOrder);
         if (!r.IsActive) sport.Update(sport.Name, sport.Icon, sport.Category, sport.LoggingMode, sport.TracksDistance,
             sport.IsOutdoor, sport.RequiresPhoto, sport.StatWeights, sport.SortOrder, false);
+        sport.SetBodyProfile(r.Muscles, r.MaxSpeedKmh);
         db.Sports.Add(sport);
         audit.Record(AuditActions.SportCreated, nameof(Sport), sport.Id.ToString(), null, SportDto.From(sport));
         await db.SaveChangesAsync(ct);
@@ -71,6 +72,7 @@ public sealed class CatalogService(IAppDbContext db, IAuditService audit) : ICat
         var before = SportDto.From(sport);
         sport.Update(Name(r.Name), r.Icon, r.Category, r.LoggingMode, r.TracksDistance, r.IsOutdoor, r.RequiresPhoto,
             r.StatWeights, r.SortOrder, r.IsActive);
+        sport.SetBodyProfile(r.Muscles, r.MaxSpeedKmh);
         audit.Record(AuditActions.SportUpdated, nameof(Sport), sport.Id.ToString(), before, SportDto.From(sport));
         await db.SaveChangesAsync(ct);
         return SportDto.From(sport);

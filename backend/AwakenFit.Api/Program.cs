@@ -160,6 +160,7 @@ app.UseCors();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseMiddleware<MaintenanceMiddleware>();
+app.UseMiddleware<PasswordChangeMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

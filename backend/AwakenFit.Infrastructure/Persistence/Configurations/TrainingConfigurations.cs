@@ -1,6 +1,8 @@
 using System.Text.Json;
 using AwakenFit.Domain.Catalog;
 using AwakenFit.Domain.Photos;
+using AwakenFit.Domain.Profiles;
+using AwakenFit.Domain.Progression;
 using AwakenFit.Domain.Settings;
 using AwakenFit.Domain.Templates;
 using AwakenFit.Domain.Workouts;
@@ -44,6 +46,7 @@ internal sealed class SportConfiguration : IEntityTypeConfiguration<Sport>
         b.Property(s => s.Category).HasConversion<string>().HasMaxLength(20);
         b.Property(s => s.LoggingMode).HasConversion<string>().HasMaxLength(20);
         b.Property(s => s.StatWeights).AsJson().HasMaxLength(400);
+        b.Property(s => s.Muscles).AsJson().HasMaxLength(400);
     }
 }
 
@@ -192,5 +195,75 @@ internal sealed class SystemSettingConfiguration : IEntityTypeConfiguration<Syst
         b.Property(s => s.Key).HasMaxLength(60);
         b.Property(s => s.Json).HasMaxLength(20000).IsRequired();
         b.Property(s => s.UpdatedBy).HasMaxLength(256);
+    }
+}
+
+internal sealed class UserProgressConfiguration : IEntityTypeConfiguration<UserProgress>
+{
+    public void Configure(EntityTypeBuilder<UserProgress> b)
+    {
+        b.ToTable("UserProgress");
+        b.HasKey(p => p.UserId);
+        b.Property(p => p.UserId).ValueGeneratedNever();
+        b.Property(p => p.TrainingProgress).AsJson().HasMaxLength(1000);
+        b.Property(p => p.Allocated).AsJson().HasMaxLength(1000);
+    }
+}
+
+internal sealed class WorkoutRewardConfiguration : IEntityTypeConfiguration<WorkoutReward>
+{
+    public void Configure(EntityTypeBuilder<WorkoutReward> b)
+    {
+        b.ToTable("WorkoutRewards");
+        b.HasKey(r => r.Id);
+        b.Property(r => r.Id).ValueGeneratedNever();
+        b.HasIndex(r => r.WorkoutId).IsUnique();
+        b.HasIndex(r => new { r.UserId, r.StartedAt });
+        b.Property(r => r.HeldReason).HasMaxLength(40);
+        b.Property(r => r.StatProgress).AsJson().HasMaxLength(1000);
+        b.Property(r => r.Contributions).AsJson();
+        b.Property(r => r.Records).AsJson();
+        b.Property(r => r.MuscleLoads).AsJson().HasMaxLength(2000);
+        b.HasOne<Workout>().WithOne().HasForeignKey<WorkoutReward>(r => r.WorkoutId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class ProgressAdjustmentConfiguration : IEntityTypeConfiguration<ProgressAdjustment>
+{
+    public void Configure(EntityTypeBuilder<ProgressAdjustment> b)
+    {
+        b.ToTable("ProgressAdjustments");
+        b.HasKey(a => a.Id);
+        b.Property(a => a.Id).ValueGeneratedNever();
+        b.HasIndex(a => a.UserId);
+        b.Property(a => a.StatProgress).AsJson().HasMaxLength(1000);
+        b.Property(a => a.Reason).HasMaxLength(200);
+        b.Property(a => a.Actor).HasMaxLength(64);
+    }
+}
+
+internal sealed class StatAllocationConfiguration : IEntityTypeConfiguration<StatAllocation>
+{
+    public void Configure(EntityTypeBuilder<StatAllocation> b)
+    {
+        b.ToTable("StatAllocations");
+        b.HasKey(a => a.Id);
+        b.Property(a => a.Id).ValueGeneratedNever();
+        b.HasIndex(a => a.UserId);
+        b.Property(a => a.Points).AsJson().HasMaxLength(400);
+    }
+}
+
+internal sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserProfile>
+{
+    public void Configure(EntityTypeBuilder<UserProfile> b)
+    {
+        b.ToTable("UserProfiles");
+        b.HasKey(p => p.UserId);
+        b.Property(p => p.UserId).ValueGeneratedNever();
+        b.Property(p => p.Bio).HasMaxLength(UserProfile.MaxBioLength);
+        b.Property(p => p.FavoriteSportIds).AsJson().HasMaxLength(400);
+        b.Property(p => p.AvatarPath).HasMaxLength(200);
+        b.Property(p => p.Visibility).HasConversion<string>().HasMaxLength(16);
     }
 }

@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddScoped<IWorkoutService, WorkoutService>();
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IPhotoService, PhotoService>();
+        services.AddScoped<Progression.IProgressionService, Progression.ProgressionService>();
+        services.AddScoped<Profiles.IProfileService, Profiles.ProfileService>();
         return services;
     }
 }

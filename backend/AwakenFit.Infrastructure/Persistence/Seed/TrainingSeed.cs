@@ -17,6 +17,25 @@ public static class TrainingSeed
     private sealed record SportSeed(string Key, string Tr, string En, string Icon, SportCategory Category, LoggingMode Mode,
         bool Distance, bool Outdoor, bool Photo, Dictionary<string, double>? Weights);
 
+    /// <summary>Stage 3 body profile per sport: muscles a session loads (B6/I8) and the impossible-speed limit (B7).</summary>
+    private static readonly Dictionary<string, (string[] Muscles, double? MaxKmh)> SportBody = new()
+    {
+        ["running"] = (["quads", "hamstrings", "calves", "glutes"], 25),
+        ["walking"] = (["quads", "calves", "glutes"], 10),
+        ["cycling"] = (["quads", "glutes", "calves"], 70),
+        ["swimming"] = (["lats", "shoulders", "upper-back", "chest"], 8),
+        ["yoga"] = (["hamstrings", "lower-back", "shoulders", "abs"], null),
+        ["hiit"] = (["quads", "glutes", "abs", "shoulders"], null),
+        ["jump-rope"] = (["calves", "quads", "shoulders"], null),
+        ["football"] = (["quads", "hamstrings", "calves", "glutes"], 36),
+        ["hali-saha"] = (["quads", "hamstrings", "calves", "glutes"], 36),
+        ["basketball"] = (["quads", "calves", "shoulders"], null),
+        ["volleyball"] = (["shoulders", "quads", "calves"], null),
+        ["tennis"] = (["shoulders", "forearms", "quads", "calves"], null),
+        ["table-tennis"] = (["forearms", "shoulders"], null),
+        ["boxing"] = (["shoulders", "chest", "abs", "calves"], null),
+    };
+
     private static readonly SportSeed[] Sports =
     [
         new("fitness", "Fitness / Ağırlık", "Gym / Weights", "🏋️", SportCategory.Strength, LoggingMode.ExerciseSets, false, false, false, null),
@@ -167,6 +186,10 @@ public static class TrainingSeed
             db.Sports.Add(sport);
             sports[s.Key] = sport;
         }
+        // Backfill the stage 3 body profile without touching sports an admin already configured.
+        foreach (var (key, body) in SportBody)
+            if (sports.TryGetValue(key, out var sport) && sport.Muscles.Count == 0 && sport.MaxSpeedKmh is null)
+                sport.SetBodyProfile(body.Muscles, body.MaxKmh);
 
         var exercises = await db.Exercises.ToDictionaryAsync(e => e.Key, ct);
         foreach (var e in Exercises)

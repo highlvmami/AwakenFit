@@ -15,7 +15,8 @@ public interface IReviewService
 }
 
 /// <summary>Admin queue for suspicious photo-proof workouts (similar photo, unusually long session).</summary>
-public sealed class ReviewService(IAppDbContext db, IUserDirectory users, IAuditService audit, IClock clock) : IReviewService
+public sealed class ReviewService(IAppDbContext db, IUserDirectory users, IAuditService audit, IClock clock,
+    Progression.IProgressionService progression) : IReviewService
 {
     public async Task<PagedResult<ReviewItemDto>> ListAsync(ReviewQuery query, CancellationToken ct = default)
     {
@@ -41,6 +42,7 @@ public sealed class ReviewService(IAppDbContext db, IUserDirectory users, IAudit
         w.Approve(clock.UtcNow);
         audit.Record(AuditActions.WorkoutApproved, nameof(Workout), w.Id.ToString(), new { status = before }, new { status = w.ReviewStatus });
         await db.SaveChangesAsync(ct);
+        await progression.RebuildAsync(w.UserId, w.StartedAt.AddDays(-1), ct);
         return ToDto(w, await users.GetUserNamesAsync([w.UserId], ct), null);
     }
 
@@ -51,6 +53,7 @@ public sealed class ReviewService(IAppDbContext db, IUserDirectory users, IAudit
         w.Reject(request.Reason ?? string.Empty, clock.UtcNow);
         audit.Record(AuditActions.WorkoutRejected, nameof(Workout), w.Id.ToString(), before, new { status = w.ReviewStatus, reason = w.ReviewReason });
         await db.SaveChangesAsync(ct);
+        await progression.RebuildAsync(w.UserId, w.StartedAt.AddDays(-1), ct);
         return ToDto(w, await users.GetUserNamesAsync([w.UserId], ct), null);
     }
 

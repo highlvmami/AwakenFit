@@ -35,6 +35,13 @@ public sealed class LocalFileStorage(IOptions<StorageOptions> options) : IFileSt
         return Task.FromResult<Stream?>(File.Exists(full) ? File.OpenRead(full) : null);
     }
 
+    public Task DeleteAsync(string path, CancellationToken ct = default)
+    {
+        var full = Resolve(path);
+        if (File.Exists(full)) File.Delete(full);
+        return Task.CompletedTask;
+    }
+
     private string Resolve(string path)
     {
         var full = Path.GetFullPath(Path.Combine(_root, path));
@@ -93,4 +100,8 @@ public sealed class UserDirectory(UserManager<ApplicationUser> users) : IUserDir
         return await users.Users.AsNoTracking().Where(u => list.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.UserName ?? "?", ct);
     }
+
+    public async Task<UserSummary?> GetAsync(Guid id, CancellationToken ct = default) =>
+        await users.Users.AsNoTracking().Where(u => u.Id == id)
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt)).FirstOrDefaultAsync(ct);
 }

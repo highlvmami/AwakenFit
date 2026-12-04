@@ -18,6 +18,9 @@ import { ExerciseDetailPage, LibraryPage } from '../features/training/LibraryPag
 import { LoggerPage } from '../features/training/LoggerPage'
 import { TrainingSettingsPage } from '../features/training/TrainingSettingsPage'
 import { TrainPage } from '../features/training/TrainPage'
+import { AdminBalance } from '../features/admin/AdminProgress'
+import { ProfilePage } from '../features/progress/ProfilePage'
+import { AccountSettingsPage, BodyPage, ProfileEditPage, RecordsPage, StatDetailPage } from '../features/progress/ProfileSubPages'
 import { SystemNotifications } from '../system-ui/SystemNotifications'
 import { AppLayout } from './AppLayout'
 import { BootGate } from './BootGate'
@@ -50,6 +53,12 @@ export const routes = [
           { path: '/history/:id', element: <WorkoutDetailPage /> },
           { path: '/library', element: <LibraryPage /> },
           { path: '/library/:id', element: <ExerciseDetailPage /> },
+          { path: '/profile', element: <ProfilePage /> },
+          { path: '/profile/edit', element: <ProfileEditPage /> },
+          { path: '/profile/stats/:code', element: <StatDetailPage /> },
+          { path: '/profile/body', element: <BodyPage /> },
+          { path: '/profile/records', element: <RecordsPage /> },
+          { path: '/settings/account', element: <AccountSettingsPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -66,6 +75,7 @@ export const routes = [
               { path: 'exercises', element: <AdminExercises /> },
               { path: 'templates', element: <AdminTemplates /> },
               { path: 'rules', element: <AdminRules /> },
+              { path: 'balance', element: <AdminBalance /> },
             ],
           },
         ],

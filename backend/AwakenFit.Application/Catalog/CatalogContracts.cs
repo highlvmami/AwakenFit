@@ -9,10 +9,10 @@ public sealed record LocalizedTextDto(string Tr, string? En)
 
 public sealed record SportDto(Guid Id, string Key, LocalizedTextDto Name, string Icon, SportCategory Category,
     LoggingMode LoggingMode, bool TracksDistance, bool IsOutdoor, bool RequiresPhoto,
-    IReadOnlyDictionary<string, double> StatWeights, int SortOrder, bool IsActive)
+    IReadOnlyDictionary<string, double> StatWeights, int SortOrder, bool IsActive, IReadOnlyList<string> Muscles, double? MaxSpeedKmh)
 {
     public static SportDto From(Sport s) => new(s.Id, s.Key, LocalizedTextDto.From(s.Name), s.Icon, s.Category, s.LoggingMode,
-        s.TracksDistance, s.IsOutdoor, s.RequiresPhoto, s.StatWeights, s.SortOrder, s.IsActive);
+        s.TracksDistance, s.IsOutdoor, s.RequiresPhoto, s.StatWeights, s.SortOrder, s.IsActive, s.Muscles, s.MaxSpeedKmh);
 }
 
 public sealed record ExerciseDto(Guid Id, Guid SportId, string Key, LocalizedTextDto Name, LocalizedTextDto Description,
@@ -28,7 +28,7 @@ public sealed record ExerciseDto(Guid Id, Guid SportId, string Key, LocalizedTex
 
 public sealed record UpsertSportRequest(string Key, LocalizedTextDto Name, string Icon, SportCategory Category,
     LoggingMode LoggingMode, bool TracksDistance, bool IsOutdoor, bool RequiresPhoto,
-    Dictionary<string, double>? StatWeights, int SortOrder, bool IsActive = true);
+    Dictionary<string, double>? StatWeights, int SortOrder, bool IsActive = true, List<string>? Muscles = null, double? MaxSpeedKmh = null);
 
 public sealed record UpsertExerciseRequest(Guid SportId, string Key, LocalizedTextDto Name, LocalizedTextDto? Description,
     ExerciseTracking Tracking, List<string> PrimaryMuscles, List<string>? SecondaryMuscles, string? Equipment,

@@ -10,6 +10,8 @@ import { draftFromWorkout, useDraftStore } from './draft'
 import { useSyncStore } from './sync'
 import { trainingApi } from './trainingApi'
 import { loc, type Workout } from './types'
+import type { RewardSummary } from '../progress/types'
+import { useSourceName } from '../progress/hooks'
 import { distanceLabel, formatDuration, pace, toDisplayDistance, toDisplayWeight, weightLabel } from './units'
 
 function StatusBadge({ w }: { w: Workout }) {
@@ -36,9 +38,11 @@ export function HistoryPage() {
     mutationFn: (id: string) => trainingApi.deleteWorkout(id),
     onSuccess: (_, id) => {
       void queryClient.invalidateQueries({ queryKey: ['workouts'] })
+      void queryClient.invalidateQueries({ queryKey: ['progress'] })
       showUndo(t('training.deleted'), async () => {
         await trainingApi.restoreWorkout(id)
         void queryClient.invalidateQueries({ queryKey: ['workouts'] })
+        void queryClient.invalidateQueries({ queryKey: ['progress'] })
       })
     },
     onError: (e) => notify({ title: translateError(e), variant: 'danger' }),
@@ -146,6 +150,7 @@ export function WorkoutDetailPage() {
         {w.reviewReason && <p className="mt-2 text-xs text-amber-200">{t(`training.reviewReason.${w.reviewReason}`, { defaultValue: w.reviewReason })}</p>}
         {w.notes && <p className="mt-2 whitespace-pre-wrap text-sm">📝 {w.notes}</p>}
       </header>
+      {w.reward && <RewardCard reward={w.reward} />}
       {w.exercises.map((e, i) => {
         const def = exercises.get(e.exerciseId)
         return (
@@ -154,7 +159,7 @@ export function WorkoutDetailPage() {
               {e.groupType !== 'None' && <span className="ml-2 text-xs text-fuchsia-300">{t(`training.group.${e.groupType}`)}</span>}</h2>
             <ol className="mt-1 text-sm text-slate-300">
               {e.sets.map((s, j) => (
-                <li key={j}>{s.isWarmup ? 'W' : j + 1}. {s.reps != null && `${s.reps} × `}{s.weightKg ? `${toDisplayWeight(s.weightKg, unit)} ${weightLabel(unit)}` : s.reps != null ? 'BW' : ''}
+                <li key={j}>{s.isWarmup ? 'W' : e.sets.slice(0, j + 1).filter((x) => !x.isWarmup).length}. {s.reps != null && `${s.reps} × `}{s.weightKg ? `${toDisplayWeight(s.weightKg, unit)} ${weightLabel(unit)}` : s.reps != null ? 'BW' : ''}
                   {s.durationSeconds ? ` ${formatDuration(s.durationSeconds)}` : ''}{s.distanceMeters ? ` ${s.distanceMeters} m` : ''}{s.rpe ? ` · RPE ${s.rpe}` : ''}</li>
               ))}
             </ol>
@@ -169,5 +174,40 @@ export function WorkoutDetailPage() {
         <Link to="/history" className="system-button-ghost">{t('training.history.title')}</Link>
       </div>
     </div>
+  )
+}
+
+/** XP / stat progress earned by one workout (Stage 3), with the multipliers that shaped it. */
+function RewardCard({ reward }: { reward: RewardSummary }) {
+  const { t } = useTranslation()
+  const name = useSourceName()
+  const stats = Object.entries(reward.statProgress).filter(([, v]) => v > 0)
+  return (
+    <section className="system-card" data-testid="reward-card">
+      <h2 className="text-sm font-semibold tracking-widest text-sky-200 uppercase">{t('progress.reward.cardTitle')}</h2>
+      {!reward.counted ? (
+        <p className="mt-1 text-sm text-amber-200">{t(`progress.reward.held.${reward.heldReason ?? 'pending-review'}`, { xp: reward.xp })}</p>
+      ) : (
+        <>
+          <p className="mt-1 text-2xl font-bold text-sky-100">+{reward.xp} XP
+            {reward.bonusXp > 0 && <span className="ml-2 text-sm text-emerald-300">({t('progress.reward.bonus', { xp: reward.bonusXp })})</span>}</p>
+          <ul className="mt-1 flex flex-wrap gap-2 text-xs text-slate-300">
+            {reward.xp < reward.xpBeforeCap && <li className="rounded bg-amber-500/15 px-2 py-0.5 text-amber-200">{t('progress.reward.capped')}</li>}
+            {reward.fatigueMultiplier < 0.99 && <li className="rounded bg-rose-500/15 px-2 py-0.5 text-rose-200">{t('progress.reward.fatigue', { pct: Math.round((1 - reward.fatigueMultiplier) * 100) })}</li>}
+            {reward.recoveryMultiplier > 1 && <li className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-200">{t('progress.reward.recovery')}</li>}
+          </ul>
+        </>
+      )}
+      {stats.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+          {stats.map(([k, v]) => <span key={k} className="rounded border border-sky-400/30 px-2 py-0.5">{k} +{v.toFixed(1)}</span>)}
+        </div>
+      )}
+      {reward.records.length > 0 && (
+        <ul className="mt-2 text-sm text-amber-100">
+          {reward.records.map((r, i) => <li key={i}>🏆 {t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) })}</li>)}
+        </ul>
+      )}
+    </section>
   )
 }

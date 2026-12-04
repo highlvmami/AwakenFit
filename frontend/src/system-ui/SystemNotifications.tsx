@@ -27,7 +27,7 @@ function Toast({ item }: { item: SystemNotification }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold tracking-[0.15em] uppercase">[{item.title}]</p>
-          {item.message && <p className="mt-1 text-sm text-slate-200">{item.message}</p>}
+          {item.message && <p className="mt-1 whitespace-pre-line text-sm text-slate-200">{item.message}</p>}
         </div>
         <button type="button" aria-label={t('common.close')} className="text-slate-400 hover:text-slate-100" onClick={() => dismiss(item.id)}>
           ×

@@ -15,6 +15,7 @@ export function AdminLayout() {
     { to: '/admin/exercises', label: t('admin.exercises') },
     { to: '/admin/templates', label: t('admin.templates') },
     { to: '/admin/rules', label: t('admin.rules') },
+    { to: '/admin/balance', label: t('admin.balance') },
     { to: '/admin/audit', label: t('admin.audit') },
     { to: '/admin/flags', label: t('admin.flags') },
     { to: '/admin/version', label: t('admin.version') },

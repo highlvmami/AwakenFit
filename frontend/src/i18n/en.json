@@ -18,7 +18,8 @@
     "empty": "Nothing here yet, Hunter.",
     "unknown": "Unknown",
     "language": "Language",
-    "saved": "Saved"
+    "saved": "Saved",
+    "back": "Back"
   },
   "nav": {
     "home": "Home",
@@ -28,7 +29,9 @@
     "train": "Train",
     "history": "History",
     "library": "Library",
-    "settings": "Settings"
+    "settings": "Settings",
+    "profile": "Profile",
+    "account": "Account"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -139,7 +142,8 @@
       "locked": "Locked",
       "editRoles": "Edit roles",
       "signOutAll": "Sign out everywhere",
-      "searchPlaceholder": "Username or e-mail"
+      "searchPlaceholder": "Username or e-mail",
+      "progress": "Progress"
     },
     "auditTable": {
       "time": "Time",
@@ -220,7 +224,9 @@
       "sets": "Sets",
       "group": "Group",
       "groupType": "Group type",
-      "deleteConfirm": "Delete this template?"
+      "deleteConfirm": "Delete this template?",
+      "sportMuscles": "Muscles worked",
+      "maxSpeed": "Max speed (km/h)"
     },
     "rulesForm": {
       "maxWorkoutMinutes": "Longest workout (min)",
@@ -244,6 +250,31 @@
       "reason": "Rejection reason (shown to the user)",
       "photo": "Uploaded photo",
       "similar": "Earlier similar photo"
+    },
+    "balance": "Game balance",
+    "balanceHelp": "Formula coefficients. Saved values apply to new workouts; edit a user's progress to recompute history.",
+    "balanceDefaults": "Reset to defaults",
+    "balanceSections": {
+      "leveling": "Leveling",
+      "statGrowth": "Stat growth",
+      "points": "Training points",
+      "fatigue": "Fatigue",
+      "bonuses": "Bonuses",
+      "antiCheat": "Anti-cheat",
+      "derived": "Derived values"
+    },
+    "progress": {
+      "title": "{{name}}'s progress",
+      "summary": "Level {{level}} · {{xp}} XP · {{free}} free points",
+      "totalXp": "Total XP",
+      "trainingStats": "Training stats",
+      "bonusPoints": "Bonus points",
+      "reason": "Reason (audit log)",
+      "reset": "Reset progress",
+      "resetConfirm": "Reset {{name}}'s game progress?",
+      "resetDone": "Progress reset.",
+      "tempPassword": "Issue temporary password",
+      "tempHelp": "The user must change it on first login. Shown only once."
     }
   },
   "errors": {
@@ -280,7 +311,17 @@
     "TEMPLATE_LIMIT": "You reached the template limit.",
     "KEY_EXISTS": "This key is already in use.",
     "SPORT_NOT_EXERCISE_BASED": "Exercises can only belong to set-based sports.",
-    "NOT_FOUND": "Not found."
+    "NOT_FOUND": "Not found.",
+    "ALLOCATION_NOT_ENOUGH": "You don't have enough free points.",
+    "ALLOCATION_INVALID": "Invalid point allocation.",
+    "RESET_CONFIRM_MISMATCH": "Type your username correctly to confirm.",
+    "PASSWORD_WRONG": "Current password is wrong.",
+    "PASSWORD_SAME": "New password must differ from the old one.",
+    "BIO_TOO_LONG": "Bio can be at most 200 characters.",
+    "TOO_MANY_FAVORITES": "You can pick at most 5 favorite sports.",
+    "PASSWORD_CHANGE_REQUIRED": "You must change your password before continuing.",
+    "BALANCE_INVALID": "One of the balance values is invalid.",
+    "STAT_UNKNOWN": "Unknown stat."
   },
   "notFound": {
     "title": "Gate Not Found",
@@ -380,7 +421,10 @@
     },
     "reviewReason": {
       "similar-photo": "The photo looks very similar to an earlier upload.",
-      "long-session": "The duration is unusually long."
+      "long-session": "The duration is unusually long.",
+      "impossible-speed": "Speed looks impossible for this sport.",
+      "daily-limit": "Daily rep/set limit for an exercise exceeded.",
+      "sudden-jump": "Sudden large jump compared to previous workouts."
     },
     "rest": {
       "title": "Rest",
@@ -473,5 +517,217 @@
         "Combat": "3 min slow walk\nShoulder, chest and neck stretches\nHip and hamstring stretch\nDeep breathing, 1 min"
       }
     }
+  },
+  "account": {
+    "prefs": "Preferences",
+    "haptics": "Vibration (level up, records, quests)",
+    "health": "Health data sync arrives in a later stage.",
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "repeat": "New password (again)",
+      "submit": "Change password",
+      "changed": "Password changed. Other sessions were signed out.",
+      "mismatch": "New passwords don't match.",
+      "requiredTitle": "You need to change your password",
+      "requiredBody": "An admin gave you a temporary password. Set your own to continue."
+    }
+  },
+  "progress": {
+    "title": "Hunter Profile",
+    "level": "Level",
+    "lvShort": "LV",
+    "xp": "XP",
+    "pointsShort": "pts",
+    "maxLevel": "Max level",
+    "rank": "Rank",
+    "class": "Class",
+    "unawakened": "Unawakened",
+    "joined": "Joined {{date}}",
+    "about": "About",
+    "noBio": "Nothing written yet.",
+    "editProfile": "Edit profile",
+    "inspect": "Inspect",
+    "stats": "Stats",
+    "detailed": "Detailed values",
+    "radar": "Stat radar",
+    "radarLegend": "Blue: now · Grey: 30 days ago",
+    "radarLabel": "Stat radar: {{list}}",
+    "compareMonth": "Compare with 30 days ago",
+    "freePoints_one": "{{count}} free point",
+    "freePoints_other": "{{count}} free points",
+    "nextPoint": "Progress to next {{stat}} point",
+    "nextCost": "{{into}} / {{cost}} progress",
+    "today": "Today {{xp}} / {{cap}} XP",
+    "held_one": "{{count}} workout under review ({{xp}} XP waiting)",
+    "held_other": "{{count}} workouts under review ({{xp}} XP waiting)",
+    "cap": "Cap {{cap}}",
+    "capped": "Capped",
+    "effectCapped": "capped",
+    "achievementsSoon": "Achievements arrive in a later stage.",
+    "characterSoon": "3D character arrives in a later stage.",
+    "openProfile": "Open profile",
+    "historyTitle": "Last 30 days",
+    "historyEmpty": "No history yet.",
+    "historyLabel": "Stat history from {{from}} to {{to}}",
+    "sourcesTitle": "Sources",
+    "topSources": "Top contributors",
+    "noSources": "Nothing has contributed to this stat yet.",
+    "effectTitle": "Effect of +1 point",
+    "bio": "Bio",
+    "favorites": "Favorite sports ({{count}}/5)",
+    "statNames": {
+      "STR": "Strength",
+      "END": "Endurance",
+      "AGI": "Agility",
+      "PRE": "Precision",
+      "FLX": "Flexibility",
+      "INT": "Intelligence",
+      "WIL": "Willpower",
+      "CHA": "Charisma",
+      "LUK": "Luck"
+    },
+    "statHelp": {
+      "STR": "Grows with weight and strength training. Physical damage and HP.",
+      "END": "Grows with long efforts and cardio. HP, defense, damage reduction.",
+      "AGI": "Grows with speed and explosive moves. Dodge and attack speed.",
+      "PRE": "Grows with technical, controlled movement. Hit rate and crit damage.",
+      "FLX": "Grows with stretching, mobility and warm-up/cool-down. HP regen, debuff resistance.",
+      "INT": "Grows with planned training and routines. MP and skill damage.",
+      "WIL": "Grows with hard sessions and consistency. MP regen, streak protection.",
+      "CHA": "Will grow with social features. Market discount, quest reward.",
+      "LUK": "Loot and crit chance. Comes from various sources."
+    },
+    "statSources": {
+      "training": "Training",
+      "allocated": "Allocated points",
+      "equipment": "Equipment",
+      "title": "Title",
+      "class": "Class",
+      "companion": "Companion"
+    },
+    "derived": {
+      "maxHp": "Max HP",
+      "maxMp": "Max MP",
+      "physicalDamage": "Physical damage",
+      "skillDamage": "Skill damage",
+      "defense": "Defense",
+      "hitRate": "Hit rate",
+      "dodgeRate": "Dodge",
+      "critChance": "Crit chance",
+      "critDamage": "Crit damage",
+      "attackSpeed": "Attack speed",
+      "damageReduction": "Damage reduction",
+      "hpRegen": "HP regen",
+      "mpRegen": "MP regen",
+      "debuffResist": "Debuff resistance",
+      "streakProtect": "Streak protection",
+      "marketDiscount": "Market discount",
+      "questReward": "Quest reward",
+      "lootChance": "Loot chance"
+    },
+    "parts": {
+      "base": "Base",
+      "level": "Level"
+    },
+    "highlights": {
+      "totalWorkouts": "Workouts",
+      "totalMinutes": "Minutes",
+      "currentStreak": "Current streak",
+      "longestStreak": "Longest streak"
+    },
+    "allocate": {
+      "title": "Allocate points",
+      "plus": "{{stat}} +1",
+      "minus": "{{stat}} -1",
+      "preview": "Preview",
+      "undo": "Undo",
+      "confirm": "Confirm",
+      "permanent": "Confirmed points are permanent.",
+      "done": "Points allocated."
+    },
+    "levelUp": {
+      "system": "SYSTEM",
+      "points_one": "You gained +{{count}} stat point",
+      "points_other": "You gained +{{count}} stat points",
+      "restored": "HP and MP fully restored.",
+      "distribute": "Allocate points"
+    },
+    "reward": {
+      "cardTitle": "Reward",
+      "title": "+{{xp}} XP earned",
+      "bonus": "+{{xp}} bonus",
+      "capped": "Daily XP cap reached.",
+      "fatigue": "Fatigue: XP reduced by {{pct}}%",
+      "recovery": "Rest bonus: XP ×1.1",
+      "heldTitle": "Reward on hold",
+      "held": {
+        "pending-review": "Workout is under review. {{xp}} XP will be added after approval.",
+        "rejected": "Workout was rejected, no XP given.",
+        "before-reset": "This workout predates your progress reset and doesn't count."
+      },
+      "recordTitle": "New personal record!",
+      "record": "{{name}}: {{type}}"
+    },
+    "records": {
+      "title": "Personal records",
+      "empty": "No records yet. Your first entry becomes the baseline.",
+      "reps_one": "{{count}} rep",
+      "reps_other": "{{count}} reps",
+      "types": {
+        "max-weight": "Heaviest weight",
+        "best-e1rm": "Estimated 1RM",
+        "max-reps": "Most reps",
+        "max-duration": "Longest hold",
+        "max-distance": "Longest distance (set)",
+        "longest-distance": "Longest distance",
+        "fastest-pace": "Fastest pace",
+        "longest-session": "Longest session"
+      }
+    },
+    "body": {
+      "title": "Muscle map",
+      "mode": "View",
+      "week": "This week",
+      "fatigue": "Fatigue",
+      "front": "Front",
+      "back": "Back",
+      "empty": "No load recorded in the last 7 days.",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets",
+      "weekHelp": "Training load on each muscle group over the last 7 days.",
+      "fatigueHelp": "Fatigue halves every {{hours}} hours. Tired muscles give less XP.",
+      "health": "If you feel pain or injury, rest and consult a professional."
+    },
+    "avatar": {
+      "choose": "Choose photo",
+      "remove": "Remove photo"
+    },
+    "visibility": {
+      "label": "Profile visibility",
+      "Public": "Public",
+      "Friends": "Friends",
+      "Private": "Private"
+    },
+    "sources": {
+      "routine": "Warm-up / cool-down",
+      "admin": "Admin adjustment",
+      "unknown": "Unknown"
+    },
+    "reset": {
+      "title": "Reset progress",
+      "GameOnly": "Game progress only",
+      "GameOnlyHelp": "XP, level and stats reset. Workout history stays.",
+      "Everything": "Everything",
+      "EverythingHelp": "Game progress and all your workout records are deleted.",
+      "typeName": "Type your username to confirm ({{name}})",
+      "button": "Reset",
+      "confirmTitle": "Are you sure?",
+      "confirmGameOnly": "Your XP, level and stats will be reset. This cannot be undone.",
+      "confirmEverything": "All your progress and workout records will be deleted. This cannot be undone.",
+      "done": "Progress reset."
+    },
+    "titleLabel": "Title"
   }
 }
