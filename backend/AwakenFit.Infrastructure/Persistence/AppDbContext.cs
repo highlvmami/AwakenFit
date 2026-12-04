@@ -1,0 +1,48 @@
+using AwakenFit.Application.Common;
+using AwakenFit.Domain.Auditing;
+using AwakenFit.Domain.Diagnostics;
+using AwakenFit.Domain.FeatureFlags;
+using AwakenFit.Domain.Operations;
+using AwakenFit.Domain.Sessions;
+using AwakenFit.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace AwakenFit.Infrastructure.Persistence;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IAppDbContext
+{
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<ErrorLog> ErrorLogs => Set<ErrorLog>();
+    public DbSet<AppVersionInfo> AppVersionInfos => Set<AppVersionInfo>();
+    public DbSet<MaintenanceState> MaintenanceStates => Set<MaintenanceState>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        GuardAuditLog();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        GuardAuditLog();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    /// <summary>The audit log is append-only. A database trigger enforces the same rule (see migration).</summary>
+    private void GuardAuditLog()
+    {
+        if (ChangeTracker.Entries<AuditLog>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Audit log entries cannot be modified or deleted.");
+    }
+}

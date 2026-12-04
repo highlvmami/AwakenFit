@@ -1,0 +1,174 @@
+using System.Reflection;
+using System.Text;
+using AwakenFit.Api.Infrastructure;
+using AwakenFit.Api.Middleware;
+using AwakenFit.Application;
+using AwakenFit.Application.Common;
+using AwakenFit.Application.Sessions;
+using AwakenFit.Infrastructure;
+using AwakenFit.Infrastructure.Auth;
+using AwakenFit.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Logging (O4): structured Serilog, configured in appsettings "Serilog" ----------
+builder.Host.UseSerilog((ctx, services, lc) => lc
+    .ReadFrom.Configuration(ctx.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("App", "AwakenFit.Api"));
+
+// ---------- Core services ----------
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddControllers();
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
+builder.Services.AddAwakenRateLimits(builder.Configuration);
+
+// ---------- Authentication: JWT bearer (spec §2) ----------
+var jwt = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();
+if (Encoding.UTF8.GetByteCount(jwt.SigningKey) < 32)
+    throw new InvalidOperationException("Jwt:SigningKey must be at least 32 bytes. Set it via the Jwt__SigningKey environment variable.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "unique_name",
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role,
+        };
+        o.Events = new JwtBearerEvents
+        {
+            // A signed-out device (O2) must lose access quickly, not only when its access token expires.
+            OnTokenValidated = async ctx =>
+            {
+                var sid = ctx.Principal?.FindFirst(AwakenClaims.SessionId)?.Value;
+                var sessions = ctx.HttpContext.RequestServices.GetRequiredService<ISessionService>();
+                if (!Guid.TryParse(sid, out var sessionId) || !await sessions.IsActiveAsync(sessionId))
+                    ctx.Fail("Session revoked");
+            },
+            // SignalR (later stages) sends the token in the query string.
+            OnMessageReceived = ctx =>
+            {
+                var token = ctx.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && ctx.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    ctx.Token = token;
+                return Task.CompletedTask;
+            },
+        };
+    });
+builder.Services.AddAuthorization();
+
+// ---------- CORS: only needed when the frontend is served from another origin (Vite dev, Capacitor) ----------
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials()));
+
+// ---------- Swagger / OpenAPI (R2) ----------
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "AwakenFit API",
+        Version = "v1",
+        Description = "Gamified workout tracker API. Endpoints with a lock need a Bearer access token from /api/auth/login.",
+    });
+    var bearer = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Paste the accessToken returned by /api/auth/login.",
+        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" },
+    };
+    c.AddSecurityDefinition("Bearer", bearer);
+    c.OperationFilter<AuthorizeOperationFilter>();
+    var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+    if (File.Exists(xml)) c.IncludeXmlComments(xml);
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
+var app = builder.Build();
+
+if (!app.Configuration.GetValue("Database:SkipInitialization", false))
+    await DbInitializer.InitializeAsync(app.Services);
+
+// ---------- Pipeline ----------
+app.UseForwardedHeaders();
+app.UseSerilogRequestLogging(o =>
+    // Path only, never the query string (it can carry tokens).
+    o.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0} ms");
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+if (app.Configuration.GetValue("Swagger:Enabled", true))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "AwakenFit API v1");
+        c.DocumentTitle = "AwakenFit API";
+    });
+}
+
+// The built frontend (frontend/dist) is copied to wwwroot in production so web and APK share one origin.
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        var name = ctx.File.Name;
+        // The update flow (spec §3) depends on these never being served stale.
+        if (name is "index.html" or "sw.js" or "manifest.webmanifest" or "registerSW.js" || name.StartsWith("workbox-"))
+            ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+        else if (ctx.Context.Request.Path.StartsWithSegments("/assets"))
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    },
+});
+
+app.UseCors();
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseMiddleware<MaintenanceMiddleware>();
+app.UseAuthorization();
+
+app.MapControllers();
+app.MapHealthChecks("/health");
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate",
+});
+
+app.Run();
+
+/// <summary>Entry point; partial so integration tests can use WebApplicationFactory&lt;Program&gt;.</summary>
+public partial class Program;

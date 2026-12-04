@@ -1,0 +1,59 @@
+using AwakenFit.Application.Admin;
+using AwakenFit.Application.Auth;
+using AwakenFit.Application.Common;
+using AwakenFit.Infrastructure.Admin;
+using AwakenFit.Infrastructure.Auth;
+using AwakenFit.Infrastructure.Identity;
+using AwakenFit.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AwakenFit.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <param name="configureDb">Optional override (tests use the in-memory provider).</param>
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config,
+        Action<DbContextOptionsBuilder>? configureDb = null)
+    {
+        services.AddDbContext<AppDbContext>(options =>
+        {
+            if (configureDb is not null) configureDb(options);
+            else options.UseNpgsql(config.GetConnectionString("Default")
+                                   ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured"));
+        });
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+        services.AddIdentityCore<ApplicationUser>(o =>
+            {
+                o.User.RequireUniqueEmail = true;
+                o.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.";
+                o.Password.RequiredLength = 8;
+                o.Password.RequireDigit = true;
+                o.Password.RequireLowercase = true;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Lockout.AllowedForNewUsers = true;
+                o.Lockout.MaxFailedAccessAttempts = config.GetValue("Auth:MaxFailedAccessAttempts", 5);
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(config.GetValue("Auth:LockoutMinutes", 15));
+                // Spec §2: no e-mail confirmation for now, but the switch exists.
+                o.SignIn.RequireConfirmedEmail = config.GetValue("Auth:RequireConfirmedEmail", false);
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.Configure<JwtOptions>(config.GetSection(JwtOptions.Section));
+        services.Configure<GoogleAuthOptions>(config.GetSection(GoogleAuthOptions.Section));
+        services.Configure<SeedOptions>(config.GetSection(SeedOptions.Section));
+
+        services.AddSingleton<TokenService>();
+        services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
+        services.AddSingleton<IEmailSender, NoOpEmailSender>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAdminUserService, AdminUserService>();
+        return services;
+    }
+}
