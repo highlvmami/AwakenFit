@@ -18,7 +18,8 @@ Antrenman yaptıkça XP kazan, seviye atla, statlarını geliştir ve karakterin
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?logo=capacitor&logoColor=white)
 
-[Özellikler](#-aşama-1--temel-altyapı) ·
+[Canlı demo](#-canlı-demo) ·
+[Özellikler](#-aşama-2--antrenman-kaydı) ·
 [Ekran görüntüleri](#-ekran-görüntüleri) ·
 [Kurulum](#-hızlı-başlangıç) ·
 [Test](#-testler) ·
@@ -44,7 +45,48 @@ bir RPG ilerlemesine çevirir. Kullanıcı antrenman yaptıkça XP kazanır, sev
 | 🛡️ **Sunucu otoritesi** | Tüm oyun hesapları sunucuda, istemciye güvenilmez |
 | 🧭 **Yönetim paneli** | Her ayar ve denge sayısı koda dokunmadan yönetilir, her değişiklik denetim kaydına yazılır |
 
-Proje 14 aşamada geliştiriliyor. **Şu an Aşama 1 (temel altyapı) tamamlandı.**
+Proje 14 aşamada geliştiriliyor. **Aşama 1 (temel altyapı) ve Aşama 2 (antrenman kaydı) tamamlandı.**
+
+---
+
+## 🌍 Canlı demo
+
+<div align="center">
+
+### 👉 **[awakenfit.onrender.com](https://awakenfit.onrender.com)** 👈
+
+</div>
+
+* Her `main` push'unda Render otomatik olarak yeniden yayınlar. Android APK aynı siteyi yüklediği için telefondaki uygulama da kendiliğinden güncellenir.
+* Ücretsiz plan: uzun süre ziyaret edilmezse sunucu uyur, ilk açılış **30-50 sn** sürebilir.
+* Yönetici hesabı: kullanıcı adı `admin`, şifre Render panelindeki `Seed__AdminPassword` ortam değişkeninde.
+
+---
+
+## 🏋️ Aşama 2 — Antrenman kaydı
+
+| ID | Özellik | Durum |
+|---|---|:---:|
+| — | 15 spor dalı (fitness, koşu, bisiklet, yüzme, yoga, HIIT, futbol, **halı saha**, basketbol, tenis, boks ...) ve 28 egzersiz | ✅ |
+| B4 | Hazır programlar (İt-Çek-Bacak, 5K'ya hazırlık, evde ekipmansız, yurt odası) ve kendi şablonlarım | ✅ |
+| I1 | Dinlenme sayacı: egzersize özel süre, ekran kapalıyken bildirim, titreşim ve ses | ✅ |
+| I2 | "Son antrenmanı tekrarla" ve geçmişten tek dokunuşla tekrar | ✅ |
+| I3 | Plaka hesaplayıcı (bar ağırlığı ve plaka seti ayarlanabilir) | ✅ |
+| I4 | Tahmini 1RM (Epley / Brzycki) ve egzersiz başına gelişim grafiği | ✅ |
+| I5 | Egzersiz kütüphanesi: kaslar, ekipman, form ipuçları, sık hatalar (TR/EN) | ✅ |
+| I6 | Süper set ve devre (circuit) gruplama | ✅ |
+| I7 | Set başına RPE | ✅ |
+| I8 | Geçmiş tarihli kayıt (varsayılan 7 güne kadar) | ✅ |
+| I9 | Egzersiz notları ve "geçen sefer" ipuçları | ✅ |
+| I10 | Birimler: kg / lb, km / mil | ✅ |
+| B8 | Isınma ve soğuma pencereleri (spor kategorisine göre adımlar) | ✅ |
+| M5 | Hızlı ekle butonu (her sayfada) | ✅ |
+| M6 | Silmeyi 10 sn içinde geri alma | ✅ |
+| G1 | Çevrimdışı kayıt: antrenman + fotoğraf IndexedDB kuyruğunda, bağlantı gelince otomatik gönderim (idempotent) | ✅ |
+| — | **Halı saha fotoğraf kanıtı:** EXIF temizleme, birebir kopya engeli, benzer fotoğraf (algısal hash) ve uzun seans → inceleme kuyruğu | ✅ |
+| — | Admin: sporlar, egzersizler, şablonlar, antrenman kuralları, fotoğraf inceleme kuyruğu (yan yana karşılaştırma) | ✅ |
+
+> XP ve stat kazanımı **Aşama 3**'te gelir. Bu aşamada her spor ve egzersizin stat ağırlıkları zaten tanımlı ve admin panelinden düzenlenebilir.
 
 ---
 
@@ -73,6 +115,66 @@ Proje 14 aşamada geliştiriliyor. **Şu an Aşama 1 (temel altyapı) tamamland�
 ---
 
 ## 📸 Ekran görüntüleri
+
+### Aşama 2 · Antrenman
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/train.png" alt="Antrenman"/><p align="center"><sub><b>B4 · Spor seçimi, programlar ve şablonlar</b></sub></p></td>
+    <td width="50%"><img src="docs/screenshots/logger.png" alt="Set kaydı"/><p align="center"><sub><b>I6 · I7 · Süper set, RPE ve dinlenme sayacı</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/warmup.png" alt="Isınma"/><p align="center"><sub><b>B8 · Isınma penceresi</b></sub></p></td>
+    <td><img src="docs/screenshots/plates.png" alt="Plaka hesaplayıcı"/><p align="center"><sub><b>I3 · Plaka hesaplayıcı</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/workout-detail.png" alt="Antrenman detayı"/><p align="center"><sub><b>I2 · Antrenman detayı, tekrarla ve şablon olarak kaydet</b></sub></p></td>
+    <td><img src="docs/screenshots/history.png" alt="Geçmiş"/><p align="center"><sub><b>Geçmiş ve çevrimdışı durum</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/exercise-detail.png" alt="Egzersiz detayı"/><p align="center"><sub><b>I4 · I5 · Form ipuçları ve 1RM grafiği</b></sub></p></td>
+    <td><img src="docs/screenshots/undo.png" alt="Geri al"/><p align="center"><sub><b>M6 · 10 sn içinde geri al</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-reviews.png" alt="İnceleme kuyruğu"/><p align="center"><sub><b>Admin · Fotoğraf inceleme kuyruğu</b></sub></p></td>
+    <td><img src="docs/screenshots/admin-rules.png" alt="Antrenman kuralları"/><p align="center"><sub><b>Admin · Antrenman kuralları</b></sub></p></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-train.png" alt="Mobil antrenman" width="230"/>
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-photo.png" alt="Halı saha fotoğrafı" width="230"/>
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-pending.png" alt="İncelemede" width="230"/>
+  <br/>
+  <sub><b>Mobil · Halı saha fotoğraf kanıtı ve inceleme durumu</b></sub>
+</p>
+
+<details>
+<summary><b>Daha fazla ekran</b></summary>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/session.png" alt="Seans"/><p align="center"><sub><b>Koşu seansı (mesafe, süre, tempo)</b></sub></p></td>
+    <td width="50%"><img src="docs/screenshots/cooldown.png" alt="Soğuma"/><p align="center"><sub><b>B8 · Soğuma penceresi</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/library.png" alt="Kütüphane"/><p align="center"><sub><b>I5 · Egzersiz kütüphanesi</b></sub></p></td>
+    <td><img src="docs/screenshots/training-settings.png" alt="Ayarlar"/><p align="center"><sub><b>I10 · Birimler, plaka seti, dinlenme</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-templates.png" alt="Şablonlar"/><p align="center"><sub><b>Admin · Hazır programlar</b></sub></p></td>
+    <td><img src="docs/screenshots/admin-exercises.png" alt="Egzersizler"/><p align="center"><sub><b>Admin · Egzersizler ve stat ağırlıkları</b></sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-sports.png" alt="Sporlar"/><p align="center"><sub><b>Admin · Spor dalları</b></sub></p></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+### Aşama 1 · Altyapı
 
 <table>
   <tr>
@@ -108,15 +210,17 @@ Proje 14 aşamada geliştiriliyor. **Şu an Aşama 1 (temel altyapı) tamamland�
 | Kimlik | ASP.NET Core Identity, JWT + HttpOnly refresh çerezi |
 | Frontend | React 19, TypeScript (strict), Vite |
 | Durum | Zustand (istemci), TanStack Query (sunucu verisi) |
+| Görsel işleme | SixLabors.ImageSharp (fotoğraf yeniden kodlama, EXIF temizleme, algısal hash) |
+| Yayın | Render (Docker web servisi + PostgreSQL), `render.yaml` blueprint |
 | Stil | Tailwind CSS 4 — koyu mavi / neon "Sistem" teması |
 | PWA | Workbox service worker, IndexedDB |
-| Mobil | Capacitor 9 (Android) + yerel `ApkUpdater` eklentisi |
+| Mobil | Capacitor 9 (Android) + yerel `ApkUpdater` eklentisi + `local-notifications` |
 | Log | Serilog (konsol + JSON dosyaları) |
 | Test | xUnit + WebApplicationFactory, Vitest + Testing Library |
 | CI/CD | GitHub Actions (test, build, APK, release) |
 
 Sonraki aşamalarda eklenecekler: SignalR, React Three Fiber, MediaPipe Pose, Leaflet. Her bağımlılığın gerekçesi
-[ARCHITECTURE.md](docs/ARCHITECTURE.md#9-bağımlılıklar-ve-nedenleri) içinde.
+[ARCHITECTURE.md](docs/ARCHITECTURE.md#11-bağımlılıklar-ve-nedenleri) içinde.
 
 ---
 
@@ -229,6 +333,8 @@ npm run dev
 | Anahtar | Varsayılan | Açıklama |
 |---|---|---|
 | `ConnectionStrings:Default` | yerel `awakenfit` DB | PostgreSQL bağlantısı |
+| `DATABASE_URL` | boş | `postgres://...` biçiminde bağlantı (Render, Supabase). Varsa `ConnectionStrings:Default`'un yerine geçer |
+| `Storage:Root` | `data` | Antrenman fotoğraflarının saklandığı klasör |
 | `Jwt:SigningKey` | — (**zorunlu**, ≥ 32 bayt) | Access token imza anahtarı |
 | `Jwt:AccessTokenMinutes` / `RefreshTokenDays` | 15 / 30 | Token ömürleri |
 | `Auth:MaxFailedAccessAttempts` / `LockoutMinutes` | 5 / 15 | Hesap kilitleme |
@@ -236,7 +342,7 @@ npm run dev
 | `Authentication:Google:ClientIds` | boş | G7 için Google OAuth istemci kimlikleri |
 | `Seed:AdminEmail` / `AdminUserName` / `AdminPassword` | boş | İlk yönetici hesabı |
 | `Cors:AllowedOrigins` | Vite + Capacitor | Farklı origin'den erişim |
-| `RateLimits:*PerMinute` | 10 / 30 / 20 | Auth, refresh, hata raporu limitleri |
+| `RateLimits:*PerMinute` | 10 / 30 / 20 / 10 | Auth, refresh, hata raporu, fotoğraf yükleme limitleri |
 | `Swagger:Enabled` | `true` | Swagger arayüzü |
 | `Database:SkipInitialization` | `false` | Açılışta migration + seed |
 
@@ -247,17 +353,34 @@ npm run dev
 ## 🧪 Testler
 
 ```bash
-dotnet test                       # backend: 74 test (domain + uçtan uca API)
-cd frontend && npm test           # frontend: 39 test (Vitest)
+dotnet test                       # backend: 109 test (domain + uçtan uca API)
+cd frontend && npm test           # frontend: 53 test (Vitest)
 ```
 
 | Kapsam | Örnekler |
 |---|---|
+| Antrenman (Aşama 2) | 1RM formülleri, plaka hesaplayıcı, birim dönüşümleri, süper set/devre grupları, geçmiş tarih sınırı, algısal hash, fotoğraf kuralları, idempotent kayıt, kullanıcı izolasyonu, geri alma, şablonlar, admin kuralları |
 | Domain | Sürüm karşılaştırma, güncelleme kararı, özellik bayrağı kademeli açılışı, refresh token rotasyonu, sürüm doğrulama |
 | API (uçtan uca) | Kayıt/giriş, kilitleme, refresh token çalınma tespiti, çıkışta erişimin kesilmesi, oturum iptali, rol yetkileri, bakım modu, denetim kaydının değiştirilemezliği, hata temizleme, Swagger |
 | Frontend | Sürüm politikası (backend ile aynı vakalar), otomatik güncellemede kuyruk koruması ve döngü engeli, 401 → refresh → tekrar deneme, bakım algılama, Sistem penceresi, TR/EN anahtar eşitliği |
 
 Her push'ta GitHub Actions iki test paketini de çalıştırır.
+
+---
+
+## ✅ Aşama 2 kabul kriterleri — nasıl denenir?
+
+| Kriter | Adımlar |
+|---|---|
+| **Şablondan antrenman** | **Antrenman** → Fitness → "İt-Çek-Bacak · Gün 1" → ısınma penceresi → setleri gir (ağırlık, tekrar, RPE) → set tamamlanınca dinlenme sayacı başlar → **Bitir** → soğuma penceresi → kaydet. |
+| **Plaka hesaplayıcı** | Bir ağırlık alanının yanındaki plaka simgesine dokun → bar başına plakalar görünür. Bar ve plaka seti **Ayarlar → Antrenman**'da değişir. |
+| **Tekrarla** | **Geçmiş** → bir antrenman → **Tekrarla**: aynı egzersiz ve ağırlıklarla yeni taslak açılır. **Şablon olarak kaydet** ile kendi şablonun olur. |
+| **Seans sporu** | Koşu → mesafe + süre gir → tempo otomatik hesaplanır. km/mil **Ayarlar**'dan değişir. |
+| **Halı saha fotoğrafı** | Halı saha → süre gir → fotoğraf çek/seç → kaydet. Aynı fotoğrafı tekrar yüklemek reddedilir; benzer fotoğraf veya 4 saatten uzun seans **Yönetim → İnceleme Kuyruğu**'ne düşer. Günde en fazla 2 halı saha kaydı. |
+| **Çevrimdışı** | Uçak modunu aç → antrenman kaydet → "bağlantı bekliyor" uyarısı görünür → bağlantı gelince kendiliğinden gönderilir, çift kayıt oluşmaz. |
+| **Geri al** | Geçmişte bir antrenmanı sil → 10 sn içinde **Geri al**. |
+| **1RM grafiği** | **Kütüphane** → Bench press → form ipuçları, sık hatalar ve tahmini 1RM grafiği. |
+| **Admin** | **Yönetim** → Sporlar / Egzersizler / Şablonlar / Antrenman kuralları: her değişiklik denetim kaydına düşer. |
 
 ---
 
@@ -283,8 +406,13 @@ native kabuk değiştiğinde yeni APK gerekir.
 
 ### GitHub Actions ile (önerilen)
 
+**APK'yı indir:** [Actions → Android APK](https://github.com/highlvmami/AwakenFit/actions/workflows/android-apk.yml) →
+en son başarılı çalıştırma → **Artifacts** → `AwakenFit-<sürüm>-apk`. Telefonda zip'i aç ve APK'yı kur.
+
+Uygulamanın yükleyeceği site `frontend/app.config.json` içindeki `serverUrl` alanından gelir (şu an
+`https://awakenfit.onrender.com`). İstersen `CAP_SERVER_URL` değişkeniyle geçersiz kılabilirsin.
+
 1. **Settings → Secrets and variables → Actions**:
-   * Değişken `CAP_SERVER_URL` = yayındaki site (ör. `https://awakenfit.example.com`)
    * İmzalama sırları: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
      ```bash
      keytool -genkeypair -v -keystore awakenfit.keystore -alias awakenfit -keyalg RSA -keysize 4096 -validity 10000
@@ -302,7 +430,7 @@ native kabuk değiştiğinde yeni APK gerekir.
 
 ```bash
 cd frontend
-CAP_SERVER_URL=https://awakenfit.example.com npm run cap:sync
+npm run cap:sync              # serverUrl app.config.json'dan okunur
 npx cap open android          # Android Studio → Build APK
 ```
 
@@ -321,7 +449,7 @@ npx cap open android          # Android Studio → Build APK
 | # | Aşama | İçerik | Durum |
 |:-:|---|---|:-:|
 | 1 | **Temel altyapı** | Auth, oturumlar, admin iskeleti, denetim kaydı, sürüm/güncelleme, APK, i18n, Sistem penceresi, Swagger, log, bakım, bayraklar | ✅ |
-| 2 | Antrenman kaydı | Çoklu spor, şablonlar, dinlenme sayacı, süper set, RPE, 1RM, plaka hesaplayıcı, halı saha (fotoğraflı), çevrimdışı kayıt | ⏳ |
+| 2 | **Antrenman kaydı** | Çoklu spor, şablonlar, dinlenme sayacı, süper set, RPE, 1RM, plaka hesaplayıcı, halı saha (fotoğraflı), çevrimdışı kayıt | ✅ |
 | 3 | XP, stat ve profil | Seviye, 9 stat, puan dağıtımı, İncele + radar, profil, PR, yorgunluk, kas haritası, hile önleme | ⏳ |
 | 4 | Görevler ve motivasyon | Günlük/haftalık görev, seri, ceza zindanı, başarımlar, zincirler, takvim, kombo, buff/debuff | ⏳ |
 | 5 | Arayüz cilası | İlk giriş rehberi, iskelet yükleme, boş durumlar, erişilebilirlik, temalar, ses | ⏳ |
@@ -342,7 +470,7 @@ npx cap open android          # Android Studio → Build APK
 ```
 AwakenFit.sln
 backend/
-  AwakenFit.Domain/          Saf C# kurallar: sürüm politikası, bayraklar, oturumlar, denetim
+  AwakenFit.Domain/          Saf C# kurallar: sürüm, bayraklar, oturumlar, denetim, katalog, antrenman, 1RM, fotoğraf hash
   AwakenFit.Application/     Servisler, DTO'lar, arayüzler, hassas veri temizleyici
   AwakenFit.Infrastructure/  EF Core, Identity, JWT, Google doğrulama, migration'lar
   AwakenFit.Api/             Controller'lar, middleware, Swagger, Serilog
@@ -350,7 +478,7 @@ backend/
 frontend/
   app.config.json            Uygulama adı / kimliği / native sürüm (tek yapılandırma noktası)
   src/app/                   Router, açılış sırası (BootGate), yerleşim
-  src/features/              auth · sessions · admin · flags · home
+  src/features/              auth · sessions · admin · flags · home · training
   src/system-ui/             A1 Sistem penceresi ve bildirimleri
   src/update/                Sürüm kontrolü, web ve APK güncelleme
   src/offline/               IndexedDB kuyruğu
@@ -360,6 +488,7 @@ docs/
   ARCHITECTURE.md            Mimari kararlar ve akışlar
   GAME_DESIGN.md             Formüller ve denge tabloları
 .github/workflows/           CI ve APK üretimi
+render.yaml                  Render blueprint (web servisi + PostgreSQL)
 ```
 
 ---
@@ -370,6 +499,7 @@ docs/
 * Refresh token **HttpOnly + SameSite=Strict** çerezde taşınır; access token yalnızca bellekte tutulur.
 * Rate limiting, hesap kilitleme, CORS, güvenlik başlıkları (CSP, X-Frame-Options, nosniff, Referrer-Policy).
 * Loglara ve hata listesine şifre, token, e-posta ve mesaj içeriği yazılmaz (otomatik temizleme).
+* Antrenman fotoğrafları yeniden kodlanır, **EXIF/konum verisi silinir** ve yalnızca sahibine ve moderatörlere yetkili uç üzerinden sunulur.
 * Yönetici işlemleri silinemez denetim kaydına yazılır (eski → yeni değer).
 * KVKK aydınlatma metni kayıtta onaylanır. Arayüzde asla "uçtan uca şifreli" ifadesi kullanılmaz.
 * Sağlık uyarısı: *AwakenFit tıbbi tavsiye vermez. Ağrı veya rahatsızlıkta antrenmanı bırakın.*

@@ -102,7 +102,7 @@ olan kullanıcı kapanmaz. API'de `[RequireFeature("key")]`, istemcide `useFeatu
 ```
 src/
   app/          Router, BootGate (açılış sırası), AppLayout, yapılandırma
-  features/     auth, sessions, admin, flags, home  (her biri kendi api + ekranları)
+  features/     auth, sessions, admin, flags, home, training  (her biri kendi api + ekranları)
   system-ui/    A1 SystemWindow + bildirim kuyruğu
   update/       sürüm politikası, kontrol, web güncelleyici, native güncelleme penceresi, Yenilikler
   offline/      IndexedDB kuyruğu (G1 temeli)
@@ -115,7 +115,55 @@ android/        Capacitor Android projesi + ApkUpdaterPlugin.java
 * Sunucu verisi TanStack Query, istemci durumu Zustand.
 * Uygulama adı/kimliği/native sürüm **tek noktada**: `frontend/app.config.json` (Vite, Capacitor ve Gradle buradan okur).
 
-## 9. Bağımlılıklar ve nedenleri
+## 9. Antrenman kaydı (Aşama 2)
+
+### Veri modeli
+* `Sport` (kayıt modu: `ExerciseSets` veya `Session`; mesafe/tempo/fotoğraf gereksinimi; stat ağırlıkları) ve `Exercise`
+  (kaslar, ekipman, varsayılan dinlenme, TR/EN form ipuçları). Değer nesneleri ve listeler JSON kolon olarak saklanır.
+* `Workout` → `WorkoutExercise` → `WorkoutSet`. Güncellemede alt kayıtlar tamamen değiştirilir (`ValueGeneratedNever`).
+* `WorkoutTemplate`: `OwnerId = null` hazır program, dolu ise kullanıcı şablonu (en fazla 50).
+* Silme yumuşaktır (`DeletedAt`); `RestoreWindowHours` içinde geri yüklenir (M6).
+* Kurallar `WorkoutRules` (SystemSettings, 30 sn önbellek) ile doğrulanır; ihlal `DomainException(kod)` → HTTP 400 + i18n hata kodu.
+
+### Çevrimdışı kayıt (G1)
+```mermaid
+sequenceDiagram
+    participant UI as Logger
+    participant Q as IndexedDB kuyruğu
+    participant API as /api/workouts
+    UI->>UI: clientId = UUID (taslak oluşurken)
+    UI->>API: POST (fotoğraf varsa önce /api/photos)
+    alt Ağ yok / 5xx
+        UI->>Q: antrenman + fotoğraf (ArrayBuffer)
+        Note over Q: 'online' olayında ve 2 dk'da bir boşaltılır
+        Q->>API: POST aynı clientId ile
+    end
+    API-->>UI: 201 yeni · 200 zaten var (UserId, ClientId benzersiz)
+```
+* Katalog (sporlar, egzersizler, şablonlar, ayarlar) localStorage'da önbelleklenir, çevrimdışı da kayıt açılır.
+* Taslak Zustand `persist` ile saklanır; uygulama kapanınca kaybolmaz (fotoğraf hariç).
+* Dinlenme sayacı bitiş zamanını (`endsAt`) tutar; APK'da ekran kapalıyken `@capacitor/local-notifications` bildirir.
+
+### Fotoğraf kanıtı (halı saha)
+1. Tarayıcıda en uzun kenar 1920 px'e küçültülür (yükleme hızı).
+2. Sunucu: boyut sınırı → orijinalin SHA-256'sı (birebir kopya → `PHOTO_DUPLICATE`, 409) → ImageSharp ile otomatik
+   döndürme + yeniden kodlama, **EXIF/IPTC/XMP/ICC silinir** → 8×8 aHash.
+3. Son 180 gündeki fotoğraflarla Hamming mesafesi ≤ eşik ise antrenman `PendingReview` olur ("similar-photo");
+   eşikten uzun seans da "long-session" bayrağıyla incelemeye düşer.
+4. Dosyalar `IFileStorage` (yerel klasör, yol kaçışı korumalı) üzerinden yazılır, yalnızca yetkili
+   `GET /api/photos/{id}` ile sahibine veya moderatöre sunulur.
+5. Moderatör **İnceleme Kuyruğu**'nda fotoğrafları yan yana görür, onaylar/reddeder (denetim kaydına yazılır).
+
+## 10. Yayın (Render)
+
+* `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
+* `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
+* `main`'e her push otomatik yayın; sağlık kontrolü `/api/version`.
+* APK, `app.config.json` → `serverUrl` adresini yükler; web güncellemesi APK'ya da yansır.
+* Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
+  yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
+
+## 11. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|
@@ -131,6 +179,8 @@ android/        Capacitor Android projesi + ApkUpdaterPlugin.java
 | i18next, react-i18next | G4 çoklu dil |
 | tailwindcss, @tailwindcss/vite | Şartnamedeki stil |
 | vite-plugin-pwa (Workbox) | Service worker / PWA |
+| SixLabors.ImageSharp | Saf .NET görsel işleme: EXIF temizleme, yeniden kodlama, aHash (native kütüphane gerektirmez; Six Labors Split License, açık kaynak projelerde ücretsiz) |
+| @capacitor/local-notifications | Ekran kapalıyken dinlenme sayacı bitiş bildirimi (I1) |
 | idb | IndexedDB için ince, tipli sarmalayıcı (çevrimdışı kuyruk) |
 | @capacitor/core, /app, /android, /cli | APK kabuğu, native sürüm okuma, öne gelme olayı |
 | vitest, @testing-library/*, jsdom, fake-indexeddb | Frontend testleri |

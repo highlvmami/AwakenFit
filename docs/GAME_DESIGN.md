@@ -3,7 +3,7 @@
 > Bu belge tüm formüllerin ve denge sayılarının tek referansıdır. **Kural:** sayılar koda dağıtılmaz; Domain katmanında
 > tek yerde tanımlanır, veritabanından/yapılandırmadan okunur ve admin panelinden ayarlanır.
 >
-> Durum: **Aşama 1** — oyun sistemleri henüz kodlanmadı. Aşağıdaki değerler şartnameden alınan **başlangıç değerleridir**;
+> Durum: **Aşama 2** — antrenman kuralları, 1RM ve stat ağırlıkları kodlandı; XP/stat hesapları Aşama 3'te. Aşağıdaki değerler şartnameden alınan **başlangıç değerleridir**;
 > ilgili aşamada Domain'e (`GameBalance` yapılandırması) taşınıp testlenecek ve bu belge güncellenecektir.
 
 ## Aşama 1'de yürürlükte olan yapılandırılabilir değerler
@@ -17,6 +17,58 @@
 | Sürüm yeniden kontrol aralığı | 30 dk | `frontend/src/app/config.ts` |
 | Sürüm kuralları | web: sunucu > istemci → yeniden başlat; native: `< min` zorunlu, `< latest` isteğe bağlı | `Domain/Versioning/UpdatePolicy.cs` |
 | Özellik bayrağı kademeli açılış | FNV-1a(anahtar:kullanıcı) mod 100 < yüzde | `Domain/FeatureFlags/FeatureFlag.cs` |
+
+## Aşama 2 — Antrenman kuralları (`WorkoutRules`, admin → Antrenman kuralları)
+
+Veritabanında `SystemSettings["workout-rules"]` olarak saklanır, değiştirilince denetim kaydına yazılır.
+
+| Kural | Varsayılan | Aralık |
+|---|---|---|
+| Maks. antrenman süresi | 600 dk | 10-1440 |
+| Antrenman başına egzersiz / egzersiz başına set | 40 / 50 | 1-200 |
+| Set başına tekrar / ağırlık / mesafe | 1000 / 600 kg / 300 km | — |
+| Geçmiş tarihli kayıt (I8) | 7 gün | 0-60 |
+| Günlük fotoğraflı (halı saha) kayıt | 2 | 1-20 (kullanıcının saat dilimindeki güne göre) |
+| Bu süreden uzun fotoğraflı seans incelemeye düşer | 240 dk | 10-1440 |
+| Fotoğraf boyutu / en uzun kenar / JPEG kalitesi | 12 MB / 1920 px / 80 | — |
+| Benzer fotoğraf eşiği (aHash Hamming mesafesi, 0-64) | ≤ 6 | 0-32 |
+| Silineni geri yükleme penceresi (M6, arayüz 10 sn sunar) | 24 sa | 1-720 |
+| 24 saatte fotoğraf yükleme sınırı | günlük limit × 3 | — |
+
+### Formüller
+
+```
+Epley 1RM    = w × (1 + r/30)          (r = 1 ise w)
+Brzycki 1RM  = w × 36 / (37 − r)       (r < 37)
+Tahmini 1RM  = r ≤ 12 ise iki formülün ortalaması, r > 12 ise yalnız Epley (grafikte antrenman başına en iyi set)
+Plakalar     = (hedef − bar) / 2 → büyükten küçüğe açgözlü seçim, kalan fark gösterilir
+aHash        = 8×8 gri tonlama, ortalamadan büyük piksel = 1 → 64 bit; mesafe = popcount(a XOR b)
+```
+
+## Aşama 2 — Tohum spor ve egzersiz stat ağırlıkları
+
+Ağırlıkların toplamı 1'dir; Aşama 3'te antrenman XP'si bu oranlarda statlara dağıtılır. Hepsi admin panelinden düzenlenir.
+
+| Spor | Ağırlıklar | Spor | Ağırlıklar |
+|---|---|---|---|
+| Koşu | END 0.7, AGI 0.3 | Yürüyüş | END 0.8, WIL 0.2 |
+| Bisiklet | END 0.7, STR 0.2, AGI 0.1 | Yüzme | END 0.6, STR 0.2, FLX 0.2 |
+| Yoga | FLX 0.8, WIL 0.2 | HIIT | END 0.5, AGI 0.3, WIL 0.2 |
+| İp atlama | END 0.5, AGI 0.4, PRE 0.1 | Futbol / Halı saha 📷 | END 0.4, AGI 0.4, PRE 0.1, CHA 0.1 |
+| Basketbol | AGI 0.4, END 0.3, PRE 0.2, CHA 0.1 | Voleybol | AGI 0.4, PRE 0.3, END 0.2, CHA 0.1 |
+| Tenis | AGI 0.4, PRE 0.3, END 0.3 | Masa tenisi | PRE 0.5, AGI 0.4, INT 0.1 |
+| Boks | STR 0.3, AGI 0.3, END 0.3, WIL 0.1 | Fitness | egzersizlerden gelir |
+
+| Egzersiz | Ağırlıklar | Egzersiz | Ağırlıklar |
+|---|---|---|---|
+| Bench press, eğimli dumbbell press, dips, barbell row, barfiks, leg press, hip thrust | STR 0.8, END 0.2 | Omuz press, squat | STR 0.8, END 0.1, WIL 0.1 |
+| Deadlift | STR 0.9, WIL 0.1 | Romanian deadlift | STR 0.7, FLX 0.3 |
+| Şınav, triceps pushdown, lat pulldown, dumbbell curl | STR 0.7, END 0.3 | Yana açış, baldır kaldırma | STR 0.6, END 0.4 |
+| Face pull | STR 0.5, END 0.3, FLX 0.2 | Lunge | STR 0.5, AGI 0.3, END 0.2 |
+| Goblet squat, kalça köprüsü | STR 0.6, FLX 0.2, END 0.2 | Vücut ağırlığı squat | STR 0.4, END 0.4, FLX 0.2 |
+| Plank | END 0.5, STR 0.3, WIL 0.2 | Mekik | STR 0.5, END 0.5 |
+| Asılı bacak kaldırma | STR 0.6, END 0.2, WIL 0.2 | Burpee | END 0.6, AGI 0.3, WIL 0.1 |
+| Mountain climber | END 0.5, AGI 0.5 | Kürek makinesi | END 0.8, STR 0.2 |
 
 ## 1. Statlar (Aşama 3)
 
