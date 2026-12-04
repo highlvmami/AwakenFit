@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AwakenFit</string>
+    <string name="title_activity_main">AwakenFit</string>
+    <string name="package_name">com.awakenfit.app</string>
+    <string name="custom_url_scheme">com.awakenfit.app</string>
+</resources>
