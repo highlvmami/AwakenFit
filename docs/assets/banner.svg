@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="0%" r="90%">
+      <stop offset="0%" stop-color="#0e2a52"/>
+      <stop offset="60%" stop-color="#071226"/>
+      <stop offset="100%" stop-color="#050b1a"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#38bdf8" stroke-opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#grid)"/>
+
+  <!-- System window frame -->
+  <g stroke="#38bdf8" stroke-width="3" fill="none" filter="url(#glow)">
+    <rect x="150" y="60" width="900" height="200" stroke-opacity="0.55"/>
+    <path d="M150 85V60H175 M1025 60H1050V85 M150 235V260H175 M1025 260H1050V235" stroke-width="5"/>
+  </g>
+
+  <text x="600" y="108" text-anchor="middle" font-family="Segoe UI, Rajdhani, sans-serif" font-size="20" letter-spacing="8" fill="#7dd3fc" opacity="0.85">[ SİSTEM BİLDİRİMİ ]</text>
+  <text x="600" y="185" text-anchor="middle" font-family="Segoe UI, Rajdhani, sans-serif" font-weight="800" font-size="76" letter-spacing="18" fill="url(#title)" filter="url(#glow)">AWAKENFIT</text>
+  <text x="600" y="228" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" letter-spacing="2" fill="#cbd5e1">Antrenman yap. Seviye atla. Uyan, Avcı.</text>
+
+  <!-- rank letters -->
+  <g font-family="Segoe UI, sans-serif" font-weight="700" font-size="18" text-anchor="middle">
+    <text x="60" y="300" fill="#94a3b8">E</text>
+    <text x="95" y="300" fill="#34d399">D</text>
+    <text x="130" y="300" fill="#38bdf8">C</text>
+    <text x="165" y="300" fill="#a78bfa">B</text>
+    <text x="200" y="300" fill="#f87171">A</text>
+    <text x="235" y="300" fill="#c084fc">S</text>
+  </g>
+  <text x="1140" y="300" text-anchor="end" font-family="Consolas, monospace" font-size="14" fill="#38bdf8" opacity="0.7">LV.1 · STR · END · AGI · PRE · FLX · INT · WIL · CHA · LUK</text>
+</svg>

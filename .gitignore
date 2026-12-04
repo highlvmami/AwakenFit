@@ -36,3 +36,4 @@ appsettings.*.local.json
 .idea/
 .vscode/*
 !.vscode/extensions.json
+backend/AwakenFit.Api/wwwroot/

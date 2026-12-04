@@ -5,6 +5,7 @@ import { LanguageSwitch } from '../../app/LanguageSwitch'
 import { translateError } from '../../lib/apiError'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { notify } from '../../system-ui/notificationStore'
+import { AuthBrand } from './AuthBrand'
 import { authApi } from './authApi'
 import { useAuthStore } from './authStore'
 
@@ -39,6 +40,7 @@ export function RegisterPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-4">
       <div className="self-end"><LanguageSwitch /></div>
+      <AuthBrand />
       <SystemWindow title={t('auth.registerTitle')}>
         <form onSubmit={submit} className="space-y-3" noValidate>
           <label className="block text-sm">

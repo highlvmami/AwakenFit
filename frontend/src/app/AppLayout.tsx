@@ -28,7 +28,7 @@ export function AppLayout() {
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/20 px-4 py-3">
-        <span className="text-lg font-bold tracking-[0.3em] text-sky-200 uppercase drop-shadow-[0_0_8px_#38bdf8]">{APP_NAME}</span>
+        <span lang="en" className="text-lg font-bold tracking-[0.3em] text-sky-200 uppercase drop-shadow-[0_0_8px_#38bdf8]">{APP_NAME}</span>
         <nav className="flex flex-wrap items-center gap-1" aria-label="main">
           <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
           <NavLink to="/settings/sessions" className={linkClass}>{t('nav.sessions')}</NavLink>
