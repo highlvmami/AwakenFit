@@ -10,3 +10,10 @@ public interface ICurrentUser
     string? IpAddress { get; }
     bool IsInRole(string role);
 }
+
+public static class CurrentUserExtensions
+{
+    /// <summary>The signed-in user's id; endpoints using this are always [Authorize].</summary>
+    public static Guid RequireUserId(this ICurrentUser user) =>
+        user.UserId ?? throw new UnauthorizedAppException("UNAUTHORIZED", "Sign in required");
+}

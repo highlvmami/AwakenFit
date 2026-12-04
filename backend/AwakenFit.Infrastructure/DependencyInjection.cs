@@ -1,6 +1,8 @@
 using AwakenFit.Application.Admin;
 using AwakenFit.Application.Auth;
 using AwakenFit.Application.Common;
+using AwakenFit.Application.Photos;
+using AwakenFit.Infrastructure.Files;
 using AwakenFit.Infrastructure.Admin;
 using AwakenFit.Infrastructure.Auth;
 using AwakenFit.Infrastructure.Identity;
@@ -22,7 +24,9 @@ public static class DependencyInjection
         {
             if (configureDb is not null) configureDb(options);
             else options.UseNpgsql(config.GetConnectionString("Default")
-                                   ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured"));
+                                   ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured"),
+                // Workouts load exercises + sets; split queries avoid a cartesian explosion.
+                npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
         });
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
@@ -54,6 +58,11 @@ public static class DependencyInjection
         services.AddSingleton<IEmailSender, NoOpEmailSender>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
+
+        services.Configure<StorageOptions>(config.GetSection(StorageOptions.Section));
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         return services;
     }
 }

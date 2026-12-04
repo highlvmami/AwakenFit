@@ -1,4 +1,9 @@
 using AwakenFit.Application.Auditing;
+using AwakenFit.Application.Catalog;
+using AwakenFit.Application.Photos;
+using AwakenFit.Application.Settings;
+using AwakenFit.Application.Templates;
+using AwakenFit.Application.Workouts;
 using AwakenFit.Application.Common;
 using AwakenFit.Application.Diagnostics;
 using AwakenFit.Application.FeatureFlags;
@@ -21,6 +26,13 @@ public static class DependencyInjection
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IErrorLogService, ErrorLogService>();
         services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<ISystemSettingsService, SystemSettingsService>();
+        services.AddScoped<IUserSettingsService, UserSettingsService>();
+        services.AddScoped<ITemplateService, TemplateService>();
+        services.AddScoped<IWorkoutService, WorkoutService>();
+        services.AddScoped<IReviewService, ReviewService>();
+        services.AddScoped<IPhotoService, PhotoService>();
         return services;
     }
 }

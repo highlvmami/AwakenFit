@@ -132,3 +132,91 @@ public sealed class AdminErrorsController(IErrorLogService errors) : AdminContro
     [HttpGet]
     public Task<PagedResult<ErrorLogDto>> List([FromQuery] ErrorLogQuery query, CancellationToken ct) => errors.ListAsync(query, ct);
 }
+
+/// <summary>Stage 2 — sports catalog management.</summary>
+[Route("api/admin/sports")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminSportsController(Application.Catalog.ICatalogService catalog) : AdminControllerBase
+{
+    /// <summary>All sports, including inactive ones.</summary>
+    [HttpGet]
+    public Task<IReadOnlyList<Application.Catalog.SportDto>> List(CancellationToken ct) => catalog.ListSportsAsync(true, ct);
+
+    /// <summary>Add a sport. Stat weights must add up to 1. Audited.</summary>
+    [HttpPost]
+    public Task<Application.Catalog.SportDto> Create(Application.Catalog.UpsertSportRequest request, CancellationToken ct) => catalog.CreateSportAsync(request, ct);
+
+    /// <summary>Edit a sport (key is fixed). Deactivate instead of deleting. Audited.</summary>
+    [HttpPut("{id:guid}")]
+    public Task<Application.Catalog.SportDto> Update(Guid id, Application.Catalog.UpsertSportRequest request, CancellationToken ct) => catalog.UpdateSportAsync(id, request, ct);
+}
+
+/// <summary>Stage 2 — exercise library management (I5).</summary>
+[Route("api/admin/exercises")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminExercisesController(Application.Catalog.ICatalogService catalog) : AdminControllerBase
+{
+    [HttpGet]
+    public Task<IReadOnlyList<Application.Catalog.ExerciseDto>> List([FromQuery] Guid? sportId, [FromQuery] string? search, CancellationToken ct) =>
+        catalog.ListExercisesAsync(new Application.Catalog.ExerciseQuery(sportId, null, search, IncludeInactive: true), ct);
+
+    [HttpPost]
+    public Task<Application.Catalog.ExerciseDto> Create(Application.Catalog.UpsertExerciseRequest request, CancellationToken ct) => catalog.CreateExerciseAsync(request, ct);
+
+    [HttpPut("{id:guid}")]
+    public Task<Application.Catalog.ExerciseDto> Update(Guid id, Application.Catalog.UpsertExerciseRequest request, CancellationToken ct) => catalog.UpdateExerciseAsync(id, request, ct);
+}
+
+/// <summary>Stage 2 — built-in templates and programs (B4).</summary>
+[Route("api/admin/templates")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminTemplatesController(Application.Templates.ITemplateService templates) : AdminControllerBase
+{
+    [HttpGet]
+    public Task<IReadOnlyList<Application.Templates.TemplateDto>> List(CancellationToken ct) => templates.ListBuiltInAsync(ct);
+
+    [HttpPost]
+    public Task<Application.Templates.TemplateDto> Create(Application.Templates.UpsertTemplateRequest request, CancellationToken ct) => templates.CreateBuiltInAsync(request, ct);
+
+    [HttpPut("{id:guid}")]
+    public Task<Application.Templates.TemplateDto> Update(Guid id, Application.Templates.UpsertTemplateRequest request, CancellationToken ct) => templates.UpdateBuiltInAsync(id, request, ct);
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(204)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await templates.DeleteBuiltInAsync(id, ct);
+        return NoContent();
+    }
+}
+
+/// <summary>Stage 2 — workout logging limits and photo rules.</summary>
+[Route("api/admin/settings/workout-rules")]
+[Authorize(Roles = Roles.Admin)]
+public sealed class AdminWorkoutRulesController(Application.Settings.ISystemSettingsService settings) : AdminControllerBase
+{
+    [HttpGet]
+    public Task<Domain.Workouts.WorkoutRules> Get(CancellationToken ct) => settings.GetWorkoutRulesAsync(ct);
+
+    /// <summary>Replace all rules (validated ranges). Audited with before/after.</summary>
+    [HttpPut]
+    public Task<Domain.Workouts.WorkoutRules> Update(Domain.Workouts.WorkoutRules rules, CancellationToken ct) => settings.UpdateWorkoutRulesAsync(rules, ct);
+}
+
+/// <summary>Stage 2 — review queue for suspicious photo workouts. Moderators can decide too.</summary>
+[Route("api/admin/reviews")]
+public sealed class AdminReviewsController(Application.Workouts.IReviewService reviews) : AdminControllerBase
+{
+    [HttpGet]
+    public Task<PagedResult<Application.Workouts.ReviewItemDto>> List([FromQuery] Application.Workouts.ReviewQuery query, CancellationToken ct) => reviews.ListAsync(query, ct);
+
+    [HttpGet("count")]
+    public async Task<object> Count(CancellationToken ct) => new { pending = await reviews.PendingCountAsync(ct) };
+
+    [HttpPost("{workoutId:guid}/approve")]
+    public Task<Application.Workouts.ReviewItemDto> Approve(Guid workoutId, CancellationToken ct) => reviews.ApproveAsync(workoutId, ct);
+
+    [HttpPost("{workoutId:guid}/reject")]
+    public Task<Application.Workouts.ReviewItemDto> Reject(Guid workoutId, Application.Workouts.ReviewDecisionRequest request, CancellationToken ct) =>
+        reviews.RejectAsync(workoutId, request, ct);
+}

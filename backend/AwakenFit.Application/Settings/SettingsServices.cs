@@ -1,0 +1,87 @@
+using System.Text.Json;
+using AwakenFit.Application.Auditing;
+using AwakenFit.Application.Common;
+using AwakenFit.Domain.Auditing;
+using AwakenFit.Domain.Settings;
+using AwakenFit.Domain.Workouts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+
+namespace AwakenFit.Application.Settings;
+
+public interface ISystemSettingsService
+{
+    Task<WorkoutRules> GetWorkoutRulesAsync(CancellationToken ct = default);
+    Task<WorkoutRules> UpdateWorkoutRulesAsync(WorkoutRules rules, CancellationToken ct = default);
+}
+
+/// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
+public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit, IClock clock, ICurrentUser user, IMemoryCache cache)
+    : ISystemSettingsService
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private const string CacheKey = "settings:" + WorkoutRules.SettingKey;
+
+    public async Task<WorkoutRules> GetWorkoutRulesAsync(CancellationToken ct = default)
+    {
+        if (cache.TryGetValue(CacheKey, out WorkoutRules? cached) && cached is not null) return cached;
+        var row = await db.SystemSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == WorkoutRules.SettingKey, ct);
+        var rules = row is null ? new WorkoutRules() : JsonSerializer.Deserialize<WorkoutRules>(row.Json, Json) ?? new WorkoutRules();
+        cache.Set(CacheKey, rules, TimeSpan.FromSeconds(30));
+        return rules;
+    }
+
+    public async Task<WorkoutRules> UpdateWorkoutRulesAsync(WorkoutRules rules, CancellationToken ct = default)
+    {
+        rules.Validate();
+        var json = JsonSerializer.Serialize(rules, Json);
+        var row = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == WorkoutRules.SettingKey, ct);
+        var before = row?.Json;
+        if (row is null) db.SystemSettings.Add(SystemSetting.Create(WorkoutRules.SettingKey, json, clock.UtcNow, user.UserName));
+        else row.Set(json, clock.UtcNow, user.UserName);
+        audit.Record(AuditActions.SettingsUpdated, nameof(SystemSetting), WorkoutRules.SettingKey, before, json);
+        await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKey);
+        return rules;
+    }
+}
+
+public sealed record UserSettingsDto(WeightUnit WeightUnit, DistanceUnit DistanceUnit, double BarWeightKg,
+    IReadOnlyList<double> AvailablePlatesKg, int DefaultRestSeconds, IReadOnlyDictionary<string, int> RestOverrides,
+    bool RestSound, bool RestVibration, string? TimeZoneId)
+{
+    public static UserSettingsDto From(UserSettings s) => new(s.WeightUnit, s.DistanceUnit, s.BarWeightKg, s.AvailablePlatesKg,
+        s.DefaultRestSeconds, s.RestOverrides, s.RestSound, s.RestVibration, s.TimeZoneId);
+}
+
+public interface IUserSettingsService
+{
+    Task<UserSettingsDto> GetAsync(CancellationToken ct = default);
+    Task<UserSettingsDto> UpdateAsync(UserSettingsDto request, CancellationToken ct = default);
+}
+
+/// <summary>Units (I10), plates (I3) and rest timer preferences (I1) for the signed-in user.</summary>
+public sealed class UserSettingsService(IAppDbContext db, ICurrentUser user, IClock clock) : IUserSettingsService
+{
+    public async Task<UserSettingsDto> GetAsync(CancellationToken ct = default)
+    {
+        var id = user.RequireUserId();
+        var s = await db.UserSettings.AsNoTracking().FirstOrDefaultAsync(x => x.UserId == id, ct);
+        return UserSettingsDto.From(s ?? UserSettings.CreateDefault(id, clock.UtcNow));
+    }
+
+    public async Task<UserSettingsDto> UpdateAsync(UserSettingsDto r, CancellationToken ct = default)
+    {
+        var id = user.RequireUserId();
+        var s = await db.UserSettings.FirstOrDefaultAsync(x => x.UserId == id, ct);
+        if (s is null)
+        {
+            s = UserSettings.CreateDefault(id, clock.UtcNow);
+            db.UserSettings.Add(s);
+        }
+        s.Update(r.WeightUnit, r.DistanceUnit, r.BarWeightKg, r.AvailablePlatesKg ?? UserSettings.DefaultPlatesKg, r.DefaultRestSeconds,
+            r.RestOverrides, r.RestSound, r.RestVibration, r.TimeZoneId, clock.UtcNow);
+        await db.SaveChangesAsync(ct);
+        return UserSettingsDto.From(s);
+    }
+}

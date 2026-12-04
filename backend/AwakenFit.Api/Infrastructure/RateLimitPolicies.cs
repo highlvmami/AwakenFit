@@ -9,6 +9,7 @@ public static class RateLimitPolicies
     public const string Auth = "auth";
     public const string Refresh = "refresh";
     public const string ClientErrors = "client-errors";
+    public const string Uploads = "uploads";
 
     public static IServiceCollection AddAwakenRateLimits(this IServiceCollection services, IConfiguration config)
     {
@@ -21,6 +22,7 @@ public static class RateLimitPolicies
             Add(options, Auth, config.GetValue("RateLimits:AuthPerMinute", 10));
             Add(options, Refresh, config.GetValue("RateLimits:RefreshPerMinute", 30));
             Add(options, ClientErrors, config.GetValue("RateLimits:ClientErrorsPerMinute", 20));
+            Add(options, Uploads, config.GetValue("RateLimits:UploadsPerMinute", 10));
         });
         return services;
     }

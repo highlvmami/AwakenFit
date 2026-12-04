@@ -24,6 +24,8 @@ public sealed class AwakenFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminUserName", AdminLogin);
         builder.UseSetting("Seed:AdminPassword", AdminPassword);
         builder.UseSetting("RateLimits:AuthPerMinute", "1000");
+        builder.UseSetting("RateLimits:UploadsPerMinute", "1000");
+        builder.UseSetting("Storage:Root", Path.Combine(Path.GetTempPath(), _dbName));
         builder.UseSetting("Serilog:WriteTo:1:Name", "Console");
 
         builder.ConfigureTestServices(services =>

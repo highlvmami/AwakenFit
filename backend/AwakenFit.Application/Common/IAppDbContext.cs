@@ -1,8 +1,13 @@
 using AwakenFit.Domain.Auditing;
+using AwakenFit.Domain.Catalog;
 using AwakenFit.Domain.Diagnostics;
 using AwakenFit.Domain.FeatureFlags;
 using AwakenFit.Domain.Operations;
+using AwakenFit.Domain.Photos;
 using AwakenFit.Domain.Sessions;
+using AwakenFit.Domain.Settings;
+using AwakenFit.Domain.Templates;
+using AwakenFit.Domain.Workouts;
 using Microsoft.EntityFrameworkCore;
 
 namespace AwakenFit.Application.Common;
@@ -16,6 +21,14 @@ public interface IAppDbContext
     DbSet<ErrorLog> ErrorLogs { get; }
     DbSet<AppVersionInfo> AppVersionInfos { get; }
     DbSet<MaintenanceState> MaintenanceStates { get; }
+
+    DbSet<Sport> Sports { get; }
+    DbSet<Exercise> Exercises { get; }
+    DbSet<Workout> Workouts { get; }
+    DbSet<WorkoutTemplate> WorkoutTemplates { get; }
+    DbSet<WorkoutPhoto> WorkoutPhotos { get; }
+    DbSet<UserSettings> UserSettings { get; }
+    DbSet<SystemSetting> SystemSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

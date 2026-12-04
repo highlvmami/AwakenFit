@@ -37,3 +37,5 @@ appsettings.*.local.json
 .vscode/*
 !.vscode/extensions.json
 backend/AwakenFit.Api/wwwroot/
+backend/AwakenFit.Api/data/
+data/

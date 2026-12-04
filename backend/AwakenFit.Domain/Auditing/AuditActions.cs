@@ -9,4 +9,15 @@ public static class AuditActions
     public const string VersionUpdated = "version.updated";
     public const string MaintenanceChanged = "maintenance.changed";
     public const string SessionRevokedByAdmin = "session.revoked-by-admin";
+
+    public const string SportCreated = "sport.created";
+    public const string SportUpdated = "sport.updated";
+    public const string ExerciseCreated = "exercise.created";
+    public const string ExerciseUpdated = "exercise.updated";
+    public const string TemplateCreated = "template.created";
+    public const string TemplateUpdated = "template.updated";
+    public const string TemplateDeleted = "template.deleted";
+    public const string SettingsUpdated = "settings.updated";
+    public const string WorkoutApproved = "workout.review.approved";
+    public const string WorkoutRejected = "workout.review.rejected";
 }

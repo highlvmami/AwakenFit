@@ -1,0 +1,96 @@
+using AwakenFit.Application.Common;
+using AwakenFit.Application.Photos;
+using AwakenFit.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
+
+namespace AwakenFit.Infrastructure.Files;
+
+public sealed class StorageOptions
+{
+    public const string Section = "Storage";
+    /// <summary>Root folder for uploaded files. Outside wwwroot: files are only served through authorized endpoints.</summary>
+    public string Root { get; set; } = "data";
+}
+
+public sealed class LocalFileStorage(IOptions<StorageOptions> options) : IFileStorage
+{
+    private readonly string _root = Path.GetFullPath(options.Value.Root);
+
+    public async Task SaveAsync(string path, byte[] content, CancellationToken ct = default)
+    {
+        var full = Resolve(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        await File.WriteAllBytesAsync(full, content, ct);
+    }
+
+    public Task<Stream?> OpenReadAsync(string path, CancellationToken ct = default)
+    {
+        var full = Resolve(path);
+        return Task.FromResult<Stream?>(File.Exists(full) ? File.OpenRead(full) : null);
+    }
+
+    private string Resolve(string path)
+    {
+        var full = Path.GetFullPath(Path.Combine(_root, path));
+        if (!full.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidOperationException("Path escapes storage root");
+        return full;
+    }
+}
+
+/// <summary>
+/// Re-encodes uploads with ImageSharp: honours EXIF orientation, then drops every metadata profile
+/// (EXIF incl. GPS, IPTC, XMP, ICC) so nothing about the device or location is kept.
+/// </summary>
+public sealed class ImageSharpProcessor : IImageProcessor
+{
+    public ProcessedImage Process(byte[] input, int maxDimension, int jpegQuality)
+    {
+        Image<Rgb24> image;
+        try
+        {
+            image = Image.Load<Rgb24>(input);
+        }
+        catch (Exception e) when (e is UnknownImageFormatException or InvalidImageContentException or NotSupportedException)
+        {
+            throw new ValidationAppException("PHOTO_INVALID", "The file is not a supported image");
+        }
+
+        using (image)
+        {
+            if (image.Width < 64 || image.Height < 64) throw new ValidationAppException("PHOTO_INVALID", "Image is too small");
+            image.Mutate(x => x.AutoOrient());
+            if (image.Width > maxDimension || image.Height > maxDimension)
+                image.Mutate(x => x.Resize(new ResizeOptions { Mode = ResizeMode.Max, Size = new Size(maxDimension, maxDimension) }));
+            image.Metadata.ExifProfile = null;
+            image.Metadata.IptcProfile = null;
+            image.Metadata.XmpProfile = null;
+            image.Metadata.IccProfile = null;
+
+            using var output = new MemoryStream();
+            image.SaveAsJpeg(output, new JpegEncoder { Quality = jpegQuality, SkipMetadata = true });
+
+            using var thumb = image.CloneAs<L8>();
+            thumb.Mutate(x => x.Resize(8, 8));
+            var gray = new byte[64];
+            thumb.CopyPixelDataTo(gray);
+            return new ProcessedImage(output.ToArray(), image.Width, image.Height, gray);
+        }
+    }
+}
+
+public sealed class UserDirectory(UserManager<ApplicationUser> users) : IUserDirectory
+{
+    public async Task<IReadOnlyDictionary<Guid, string>> GetUserNamesAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+    {
+        var list = ids.Distinct().ToList();
+        return await users.Users.AsNoTracking().Where(u => list.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.UserName ?? "?", ct);
+    }
+}

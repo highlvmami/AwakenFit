@@ -1,5 +1,10 @@
 using AwakenFit.Application.Common;
 using AwakenFit.Domain.Auditing;
+using AwakenFit.Domain.Catalog;
+using AwakenFit.Domain.Photos;
+using AwakenFit.Domain.Settings;
+using AwakenFit.Domain.Templates;
+using AwakenFit.Domain.Workouts;
 using AwakenFit.Domain.Diagnostics;
 using AwakenFit.Domain.FeatureFlags;
 using AwakenFit.Domain.Operations;
@@ -20,6 +25,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ErrorLog> ErrorLogs => Set<ErrorLog>();
     public DbSet<AppVersionInfo> AppVersionInfos => Set<AppVersionInfo>();
     public DbSet<MaintenanceState> MaintenanceStates => Set<MaintenanceState>();
+    public DbSet<Sport> Sports => Set<Sport>();
+    public DbSet<Exercise> Exercises => Set<Exercise>();
+    public DbSet<Workout> Workouts => Set<Workout>();
+    public DbSet<WorkoutTemplate> WorkoutTemplates => Set<WorkoutTemplate>();
+    public DbSet<WorkoutPhoto> WorkoutPhotos => Set<WorkoutPhoto>();
+    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -23,7 +23,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             var (status, error) = ex switch
             {
                 AppException app => (StatusFor(app), new ApiError(app.Code, app.Message, traceId)),
-                DomainException d => (StatusCodes.Status400BadRequest, new ApiError("DOMAIN_RULE", d.Message, traceId)),
+                DomainException d => (StatusCodes.Status400BadRequest, new ApiError(d.Code, d.Message, traceId)),
                 OperationCanceledException when context.RequestAborted.IsCancellationRequested =>
                     (499, new ApiError("CANCELLED", "Request cancelled", traceId)),
                 _ => (StatusCodes.Status500InternalServerError, new ApiError("INTERNAL_ERROR", "An unexpected error occurred", traceId)),

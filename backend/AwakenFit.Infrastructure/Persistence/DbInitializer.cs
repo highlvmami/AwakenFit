@@ -45,6 +45,7 @@ public static class DbInitializer
             if (!await db.FeatureFlags.AnyAsync(f => f.Key == flag.Key, ct)) db.FeatureFlags.Add(flag);
         }
         await db.SaveChangesAsync(ct);
+        await Seed.TrainingSeed.SeedAsync(db, ct);
 
         await SeedAdminAsync(sp, logger);
     }
