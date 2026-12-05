@@ -1,30 +1,32 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { notify } from '../../system-ui/notificationStore'
 import { progressText } from '../quests/logic'
 import { adminQuestsApi } from '../quests/questsApi'
-import { CONTENT_TYPES, type ContentItem, type ContentType, type MotivationBalance } from '../quests/types'
+import { CONTENT_TYPES, QUEST_METRICS, type ContentItem, type ContentType, type MotivationBalance } from '../quests/types'
 import { loc, type Localized } from '../training/types'
+import { useExerciseMap, useSports } from '../training/catalog'
 import { Empty, ErrorText, PageTitle, tableClass } from './shared'
 
 const reward = { xp: 50, gold: 20, diamonds: 0, stats: { STR: 1 }, bonusPoints: 0 }
 const text = (tr: string, en: string) => ({ tr, en })
+const filter = { sportId: null, exerciseId: null, muscle: null, category: null }
 
 /** Starting point for a new item of each type; the server validates the full spec. */
 export const CONTENT_TEMPLATES: Record<ContentType, Record<string, unknown>> = {
   quest: {
-    name: text('Yeni görev', 'New quest'), description: text('', ''), hint: null, icon: '⚔️', kind: 'Daily', metric: 'Workouts',
-    filter: {}, baseTarget: 1, targetPerLevel: 0, minTarget: 1, maxTarget: 100, window: 'Day', reward, minLevel: 1, weight: 10,
+    name: text('Yeni görev', 'New quest'), description: text('', ''), hint: text('', ''), icon: '⚔️', kind: 'Daily', metric: 'Workouts',
+    filter, baseTarget: 1, targetPerLevel: 0, minTarget: 1, maxTarget: 100, window: 'Day', reward, minLevel: 1, weight: 10, alwaysOffered: false,
   },
   achievement: {
-    name: text('Yeni başarım', 'New achievement'), description: text('', ''), icon: '🏅', category: 'training', metric: 'Workouts', filter: {},
+    name: text('Yeni başarım', 'New achievement'), description: text('', ''), icon: '🏅', category: 'training', metric: 'Workouts', filter,
     secret: false, tiers: [{ tier: 'Bronze', threshold: 10, reward }, { tier: 'Silver', threshold: 50, reward }, { tier: 'Gold', threshold: 200, reward }],
   },
   chain: {
     name: text('Yeni zincir', 'New chain'), description: text('', ''), icon: '🔗', minLevel: 2,
-    steps: [{ name: text('Adım 1', 'Step 1'), metric: 'DistanceKm', filter: {}, target: 3, reward }],
+    steps: [{ name: text('Adım 1', 'Step 1'), metric: 'DistanceKm', filter, target: 3, reward }],
   },
   combo: {
     name: text('Yeni kombo', 'New combo'), description: text('', ''), icon: '✨', minDistinctSports: 2, requiredCategories: [], reward,
@@ -58,6 +60,15 @@ export function AdminContent() {
   const [filter, setFilter] = useState('')
   const [editing, setEditing] = useState<{ item: ContentItem | null; key: string; json: string; active: boolean; sort: number } | null>(null)
   const [jsonError, setJsonError] = useState<string | null>(null)
+  const [mode, setMode] = useState<'form' | 'json'>('form')
+  const sports = useSports()
+  const { map: exerciseMap } = useExerciseMap()
+  const pickers = {
+    sports: (sports.data ?? []).map((x) => ({ id: x.id, label: `${x.icon} ${loc(x.name, i18n.language)}` })),
+    exercises: [...exerciseMap.values()].map((x) => ({ id: x.id, label: loc(x.name, i18n.language) })).sort((a, b) => a.label.localeCompare(b.label)),
+  }
+  let parsed: Record<string, Json> | null = null
+  try { parsed = editing ? JSON.parse(editing.json) as Record<string, Json> : null } catch { parsed = null }
   const [del, setDel] = useState<ContentItem | null>(null)
   const q = useQuery({ queryKey: ['admin', 'content', type], queryFn: () => adminQuestsApi.content(type) })
   const refresh = () => void qc.invalidateQueries({ queryKey: ['admin', 'content', type] })
@@ -153,9 +164,25 @@ export function AdminContent() {
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} />{t('admin.content.active')}
             </label>
-            <label className="text-sm">{t('admin.content.spec')}
-              <textarea className="system-input h-80 font-mono text-xs" spellCheck={false} value={editing.json} onChange={(e) => setEditing({ ...editing, json: e.target.value })} />
-            </label>
+            <div className="flex gap-1" role="tablist">
+              {(['form', 'json'] as const).map((m) => (
+                <button key={m} type="button" role="tab" aria-selected={mode === m} disabled={m === 'form' && !parsed} onClick={() => setMode(m)}
+                  className={`rounded-sm px-3 py-1 text-xs ${mode === m ? 'bg-sky-400/15 text-sky-200' : 'text-slate-400'} disabled:opacity-40`}>{t(`admin.content.mode.${m}`)}</button>
+              ))}
+            </div>
+            {mode === 'form' && parsed ? (
+              <PickerContext.Provider value={pickers}>
+                <div className="grid max-h-[55vh] gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
+                  {Object.entries(parsed).map(([k, v]) => (
+                    <JsonFields key={k} value={v} path={k} onChange={(nv) => setEditing({ ...editing, json: JSON.stringify({ ...parsed, [k]: nv }, null, 2) })} />
+                  ))}
+                </div>
+              </PickerContext.Provider>
+            ) : (
+              <label className="text-sm">{t('admin.content.spec')}
+                <textarea className="system-input h-80 font-mono text-xs" spellCheck={false} value={editing.json} onChange={(e) => setEditing({ ...editing, json: e.target.value })} />
+              </label>
+            )}
             <p className="text-xs text-slate-400">{t(`admin.content.fields.${type}`)}</p>
             {jsonError && <p role="alert" className="text-sm text-red-300">JSON: {jsonError}</p>}
             <ErrorText error={save.error} />
@@ -176,15 +203,37 @@ export function AdminContent() {
 }
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
-const ENUMS: Record<string, string[]> = { rule: ['NoQuestCompleted', 'NotAllCompleted', 'NoWorkout'] }
+export type { Json }
+const CATEGORIES = ['Strength', 'Cardio', 'Mobility', 'Team', 'Racket', 'Combat']
+/** Fields edited with a dropdown, by key (or by parent key for list items). */
+const ENUMS: Record<string, string[]> = {
+  rule: ['NoQuestCompleted', 'NotAllCompleted', 'NoWorkout'],
+  kind: ['Daily', 'Weekly', 'Hidden'],
+  metric: [...QUEST_METRICS],
+  window: ['Day', 'Week', 'AllTime'],
+  tier: ['Bronze', 'Silver', 'Gold'],
+  requiredCategories: CATEGORIES,
+}
+/** Keys whose empty value means "none" (sent as null). */
+const NULLABLE = new Set(['hint', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date'])
+/** Read-only values the server derives (old rows may still carry them); hidden from the form. */
+const COMPUTED_KEYS = new Set(['isEmpty'])
+
+/** Catalog options for id fields (sports, exercises) inside the form editor. */
+export const PickerContext = createContext<{ sports: { id: string; label: string }[]; exercises: { id: string; label: string }[] }>({ sports: [], exercises: [] })
 
 /** Edits any nested settings object: numbers, text, enums, lists (add/remove rows) and sub-sections. */
-function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json) => void; path: string }) {
+export function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json) => void; path: string }) {
   const { t } = useTranslation()
-  const key = path.split('.').pop() ?? ''
-  const label = t(`admin.motivationKeys.${key}`, { defaultValue: key })
+  const pickers = useContext(PickerContext)
+  const parts = path.split('.')
+  const key = parts[parts.length - 1] ?? ''
+  const parentKey = parts.length > 1 ? parts[parts.length - 2] : ''
+  const isIndex = /^\d+$/.test(key)
+  const enumKey = isIndex ? parentKey : key
+  const label = isIndex ? `${Number(key) + 1}` : t(`admin.motivationKeys.${key}`, { defaultValue: key })
   if (Array.isArray(value)) {
-    const blank = value.length > 0 ? JSON.parse(JSON.stringify(value[value.length - 1])) as Json : 0
+    const blank = value.length > 0 ? JSON.parse(JSON.stringify(value[value.length - 1])) as Json : (ENUMS[key]?.[0] ?? 0)
     return (
       <fieldset className="rounded border border-slate-700 p-2 sm:col-span-3">
         <legend className="px-1 text-xs text-sky-300">{label}</legend>
@@ -209,7 +258,7 @@ function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json
       <fieldset className="rounded border border-slate-700/60 p-2 sm:col-span-3">
         <legend className="px-1 text-xs text-sky-300">{label}</legend>
         <div className="grid gap-2 sm:grid-cols-3">
-          {Object.entries(value).map(([k, v]) => (
+          {Object.entries(value).filter(([k]) => !COMPUTED_KEYS.has(k)).map(([k, v]) => (
             <JsonFields key={k} value={v} path={`${path}.${k}`} onChange={(nv) => onChange({ ...value, [k]: nv })} />
           ))}
           {isStats && (
@@ -224,20 +273,32 @@ function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json
       </fieldset>
     )
   }
+  if (value === null && key === 'hint') {
+    return <button type="button" className="system-button-ghost self-end px-2 py-1 text-xs" onClick={() => onChange({ tr: '', en: '' })}>+ {label}</button>
+  }
   if (typeof value === 'boolean') {
     return <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>
   }
-  if (typeof value === 'string' && ENUMS[key]) {
+  const options = key === 'sportId' ? pickers.sports : key === 'exerciseId' ? pickers.exercises
+    : (key === 'category' && parentKey === 'filter') ? CATEGORIES.map((c) => ({ id: c, label: t(`quests.categories.${c}`) }))
+      : ENUMS[enumKey]?.map((o) => ({ id: o, label: t(`admin.motivationEnums.${o}`, { defaultValue: enumKey === 'metric' ? t(`quests.metrics.${o}`) : o }) }))
+  if (options && (typeof value === 'string' || value === null)) {
     return (
       <label className="text-xs text-slate-300">{label}
-        <select className="system-input" value={value} onChange={(e) => onChange(e.target.value)}>
-          {ENUMS[key].map((o) => <option key={o} value={o}>{t(`admin.motivationEnums.${o}`, { defaultValue: o })}</option>)}
+        <select className="system-input" value={value ?? ''} onChange={(e) => onChange(e.target.value === '' && NULLABLE.has(key) ? null : e.target.value)}>
+          {(value === null || NULLABLE.has(key)) && <option value="">—</option>}
+          {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </select>
       </label>
     )
   }
   if (typeof value === 'string' || value === null) {
-    return <label className="text-xs text-slate-300">{label}<input className="system-input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} /></label>
+    return (
+      <label className="text-xs text-slate-300">{label}
+        <input className="system-input" type={key === 'date' ? 'date' : 'text'} value={value ?? ''}
+          onChange={(e) => onChange(e.target.value === '' && (value === null || NULLABLE.has(key)) ? null : e.target.value)} />
+      </label>
+    )
   }
   return (
     <label className="text-xs text-slate-300">{label}

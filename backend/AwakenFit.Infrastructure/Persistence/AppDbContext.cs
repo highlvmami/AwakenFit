@@ -23,6 +23,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IAppDbContext
 {
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public void DiscardChanges() => ChangeTracker.Clear();
     public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
     public DbSet<UserSession> UserSessions => Set<UserSession>();
     public DbSet<ErrorLog> ErrorLogs => Set<ErrorLog>();

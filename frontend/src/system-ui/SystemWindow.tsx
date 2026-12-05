@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 export type SystemVariant = 'info' | 'success' | 'warning' | 'danger'
 
 const variantStyles: Record<SystemVariant, { border: string; title: string; glow: string }> = {
-  info: { border: 'border-sky-400/80', title: 'text-sky-200', glow: 'shadow-[0_0_40px_#38bdf855]' },
+  info: { border: 'border-sky-400/80', title: 'text-sky-200', glow: 'shadow-[0_0_40px_color-mix(in_srgb,var(--glow)_33%,transparent)]' },
   success: { border: 'border-emerald-400/80', title: 'text-emerald-200', glow: 'shadow-[0_0_40px_#34d39955]' },
   warning: { border: 'border-amber-400/80', title: 'text-amber-200', glow: 'shadow-[0_0_40px_#fbbf2455]' },
   danger: { border: 'border-red-400/80', title: 'text-red-200', glow: 'shadow-[0_0_40px_#f8717155]' },
@@ -31,15 +31,30 @@ export function SystemWindow({ title, children, variant = 'info', actions, modal
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
   const style = variantStyles[variant]
+  // Kept in a ref so a new onClose on every render does not re-run the focus effect (it would steal focus from inputs).
+  const closeRef = useRef(onClose)
+  useEffect(() => { closeRef.current = onClose })
 
   useEffect(() => {
     if (!modal) return
+    // M10 — keyboard: focus moves into the window, Tab stays inside it, Escape closes, focus returns afterwards.
+    const previous = document.activeElement as HTMLElement | null
     ref.current?.focus()
-    if (!onClose) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && closeRef.current) { closeRef.current(); return }
+      if (e.key !== 'Tab' || !ref.current) return
+      const focusable = [...ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      if (focusable.length === 0) { e.preventDefault(); return }
+      const first = focusable[0], last = focusable[focusable.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [modal, onClose])
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (previous && document.contains(previous)) previous.focus()
+    }
+  }, [modal])
 
   const panel = (
     <div
@@ -49,7 +64,7 @@ export function SystemWindow({ title, children, variant = 'info', actions, modal
       aria-labelledby={titleId}
       tabIndex={modal ? -1 : undefined}
       data-variant={variant}
-      className={`system-scanline animate-system-open relative w-full max-w-md overflow-hidden rounded-sm border-2 ${style.border} ${style.glow} bg-gradient-to-b from-[#0d1f3d]/95 to-[#071226]/95 p-5 text-slate-100 backdrop-blur ${className}`}
+      className={`system-scanline animate-system-open relative w-full max-w-md overflow-hidden rounded-sm border-2 ${style.border} ${style.glow} bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--bg-glow)_92%,transparent),color-mix(in_srgb,var(--bg-base)_95%,transparent))] p-5 text-slate-100 backdrop-blur ${className}`}
     >
       <span aria-hidden className={`pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 ${style.border}`} />
       <span aria-hidden className={`pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 ${style.border}`} />

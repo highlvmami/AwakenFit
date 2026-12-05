@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<Motivation.IContentService, Motivation.ContentService>();
         services.AddScoped<Motivation.IMotivationEngine, Motivation.MotivationEngine>();
         services.AddScoped<Motivation.IMotivationService, Motivation.MotivationService>();
+        services.AddScoped<IUiService, UiService>();
         return services;
     }
 }

@@ -19,6 +19,8 @@ public interface ISystemSettingsService
     Task<GameBalance> UpdateGameBalanceAsync(GameBalance balance, CancellationToken ct = default);
     Task<MotivationBalance> GetMotivationBalanceAsync(CancellationToken ct = default);
     Task<MotivationBalance> UpdateMotivationBalanceAsync(MotivationBalance balance, CancellationToken ct = default);
+    Task<UiDefaults> GetUiDefaultsAsync(CancellationToken ct = default);
+    Task<UiDefaults> UpdateUiDefaultsAsync(UiDefaults defaults, CancellationToken ct = default);
 }
 
 /// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
@@ -53,6 +55,15 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
         balance.Validate();
         await SetAsync(MotivationBalance.SettingKey, balance, ct);
         return balance;
+    }
+
+    public Task<UiDefaults> GetUiDefaultsAsync(CancellationToken ct = default) => GetAsync<UiDefaults>(UiDefaults.SettingKey, ct);
+
+    public async Task<UiDefaults> UpdateUiDefaultsAsync(UiDefaults defaults, CancellationToken ct = default)
+    {
+        defaults.Validate();
+        await SetAsync(UiDefaults.SettingKey, defaults, ct);
+        return defaults;
     }
 
     private async Task<T> GetAsync<T>(string key, CancellationToken ct) where T : class, new()

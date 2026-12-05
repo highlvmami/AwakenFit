@@ -33,6 +33,39 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 
 ## Ekran görüntüleri
 
+### İlk giriş ve görünüm
+
+<p>
+  <img src="docs/screenshots/mobile-onboarding-awaken.png" alt="Uyanış" width="24%" />
+  <img src="docs/screenshots/mobile-onboarding-hunter.png" alt="Avcı kaydı" width="24%" />
+  <img src="docs/screenshots/mobile-onboarding-system.png" alt="Sistem nasıl çalışır" width="24%" />
+  <img src="docs/screenshots/mobile-empty-history.png" alt="Boş geçmiş" width="24%" />
+</p>
+
+İlk girişte Sistem seni "Oyuncu" olarak seçer. Sağlık uyarısını onaylarsın, favori sporlarını, birimini ve rengini
+seçersin, sonra ilk görevin gelir. Tanıtım istenirse atlanabilir, Görünüm sayfasından tekrar izlenebilir.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/appearance.png" alt="Görünüm ayarları" /></td>
+    <td width="50%"><img src="docs/screenshots/theme-crimson.png" alt="Kızıl Kapı teması" /></td>
+  </tr>
+  <tr>
+    <td>Tema, yazı boyutu, renk körlüğü dostu palet, animasyon, ses ve müzik</td>
+    <td>Kızıl Kapı teması</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-shadow.png" alt="Gölge teması" /></td>
+    <td><img src="docs/screenshots/skeleton.png" alt="Yükleniyor" /></td>
+  </tr>
+  <tr>
+    <td>Gölge teması</td>
+    <td>Veri gelirken iskelet görünüm</td>
+  </tr>
+</table>
+
+Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sola kaydırınca silme açılır (geri alınabilir).
+
 ### Görevler ve motivasyon
 
 <table>
@@ -120,6 +153,9 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
   <img src="docs/screenshots/mobile-body.png" alt="Mobil kas haritası" width="24%" />
   <img src="docs/screenshots/mobile-train.png" alt="Mobil antrenman" width="24%" />
 </p>
+<p>
+  <img src="docs/screenshots/mobile-swipe.png" alt="Kaydırarak silme" width="24%" />
+</p>
 
 ### Yönetim paneli
 
@@ -139,6 +175,14 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
   <tr>
     <td>Görev, başarım, zincir, kombo, mesaj ve kilitleri kod yazmadan ekleme</td>
     <td>Bir kullanıcının görevleri: cezayı kaldır, yeniden çek, altın/elmas gönder</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-content-form.png" alt="İçerik formu" /></td>
+    <td><img src="docs/screenshots/admin-interface.png" alt="Arayüz varsayılanları" /></td>
+  </tr>
+  <tr>
+    <td>İçerik düzenleme formu (istenirse JSON)</td>
+    <td>Arayüz varsayılanları: tema, ses, tanıtım ve sağlık uyarısı metni</td>
   </tr>
 </table>
 
@@ -199,8 +243,8 @@ Proje 14 aşamada geliştiriliyor.
 | 2 | Antrenman kaydı: çoklu spor, programlar, dinlenme sayacı, süper set, RPE, 1RM, çevrimdışı kayıt | Tamamlandı |
 | 3 | XP, statlar ve profil: seviye, puan dağıtma, İncele ve radar, rekorlar, yorgunluk, kas haritası, hile koruması | Tamamlandı |
 | 4 | Görevler ve motivasyon: günlük ve haftalık görevler, seri, ceza zindanı, gizli görevler, başarımlar, zincirler, hedefler, haftalık rapor | Tamamlandı |
-| 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | Sırada |
-| 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura | |
+| 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | Tamamlandı |
+| 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura | Sırada |
 | 7 | Ekipman ve ekonomi: eşyalar, sandıklar, market | |
 | 8 | Savaş: kapılar, boss'lar, rütbe, uyanış ve sınıflar | |
 | 9 | Sosyal: arkadaşlar, sohbet, akış | |
@@ -250,8 +294,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 183 test
-cd frontend && npm test          # frontend: 71 test
+dotnet test                      # backend: 195 test
+cd frontend && npm test          # frontend: 81 test
 ```
 
 ### Android APK

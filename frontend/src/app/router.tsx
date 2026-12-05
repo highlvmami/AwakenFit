@@ -26,9 +26,13 @@ import { AccountSettingsPage, BodyPage, ProfileEditPage, RecordsPage, StatDetail
 import { SystemNotifications } from '../system-ui/SystemNotifications'
 import { AppLayout } from './AppLayout'
 import { BootGate } from './BootGate'
+import { useUiPrefsSync } from '../features/ui/hooks'
+import { AppearancePage } from '../features/ui/AppearancePage'
+import { AdminInterface } from '../features/admin/AdminInterface'
 import { NotFoundPage } from './NotFoundPage'
 
 function Root() {
+  useUiPrefsSync()
   return (
     <BootGate>
       <Outlet />
@@ -61,6 +65,7 @@ export const routes = [
           { path: '/profile/body', element: <BodyPage /> },
           { path: '/profile/records', element: <RecordsPage /> },
           { path: '/settings/account', element: <AccountSettingsPage /> },
+          { path: '/settings/appearance', element: <AppearancePage /> },
           { path: '/quests', element: <QuestsPage /> },
           { path: '/quests/achievements', element: <AchievementsPage /> },
           { path: '/quests/chains', element: <ChainsPage /> },
@@ -85,6 +90,7 @@ export const routes = [
               { path: 'balance', element: <AdminBalance /> },
               { path: 'content', element: <AdminContent /> },
               { path: 'motivation-balance', element: <AdminMotivationBalance /> },
+              { path: 'interface', element: <AdminInterface /> },
             ],
           },
         ],

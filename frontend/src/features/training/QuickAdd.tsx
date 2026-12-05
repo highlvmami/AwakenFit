@@ -31,7 +31,7 @@ export function QuickAddFab() {
   return (
     <>
       <button type="button" aria-label={t('training.quickAdd')} onClick={() => (draft ? navigate('/train/log') : setOpen(true))}
-        className="fixed right-5 bottom-5 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-sky-300 bg-sky-500/30 text-3xl text-sky-50 shadow-[0_0_24px_#38bdf8aa] backdrop-blur transition hover:scale-105">
+        className="fixed right-5 bottom-5 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-sky-300 bg-sky-500/30 text-3xl text-sky-50 shadow-[0_0_24px_color-mix(in_srgb,var(--glow)_67%,transparent)] backdrop-blur transition hover:scale-105">
         {draft ? '▶' : '+'}
       </button>
       {open && (

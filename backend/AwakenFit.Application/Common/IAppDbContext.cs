@@ -48,4 +48,7 @@ public interface IAppDbContext
     DbSet<SleepLog> SleepLogs { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Forgets tracked, unsaved changes (used to retry after losing a race with a parallel request).</summary>
+    void DiscardChanges();
 }

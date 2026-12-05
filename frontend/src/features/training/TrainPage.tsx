@@ -6,6 +6,7 @@ import { useSports, useTemplates } from './catalog'
 import { draftFromTemplate, draftFromWorkout, newDraft, useDraftStore } from './draft'
 import { trainingApi } from './trainingApi'
 import { loc, type Sport, type Template } from './types'
+import { EmptyState, SkeletonGrid } from '../../system-ui/states'
 
 /** Start screen: continue a draft, pick a sport (M5), start from a template/program (B4) or repeat last (I2). */
 export function TrainPage() {
@@ -73,11 +74,11 @@ export function TrainPage() {
 
       <section>
         <h2 className="mb-3 text-sm tracking-[0.2em] text-sky-300 uppercase">{t('training.pickSport')}</h2>
-        {sports.isLoading && <p className="text-slate-400">{t('common.loading')}</p>}
+        {sports.isLoading && <SkeletonGrid cells={8} className="grid grid-cols-2 gap-3 sm:grid-cols-4" />}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {(sports.data ?? []).map((s) => (
             <button key={s.id} type="button" onClick={() => start(s)}
-              className="system-card flex flex-col items-center gap-1 py-4 transition hover:border-sky-300 hover:shadow-[0_0_24px_#38bdf844]">
+              className="system-card flex flex-col items-center gap-1 py-4 transition hover:border-sky-300 hover:shadow-[0_0_24px_color-mix(in_srgb,var(--glow)_27%,transparent)]">
               <span className="text-3xl" aria-hidden>{s.icon}</span>
               <span className="text-center font-semibold">{loc(s.name, lang)}</span>
               {s.requiresPhoto && <span className="text-[11px] text-amber-300">📷 {t('training.photoRequired')}</span>}
@@ -110,6 +111,9 @@ export function TrainPage() {
         </section>
       )}
 
+      {templates.data && mine.length === 0 && (
+        <EmptyState icon="🗂️" title={t('empty.templates.title')} body={t('empty.templates.body')} />
+      )}
       {mine.length > 0 && (
         <section className="system-card">
           <h2 className="mb-3 text-sm tracking-[0.2em] text-sky-300 uppercase">{t('training.myTemplates')}</h2>

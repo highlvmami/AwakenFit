@@ -6,6 +6,7 @@ import { notify } from '../../system-ui/notificationStore'
 import { adminProgressApi } from '../progress/progressApi'
 import { STAT_CODES, type GameBalance } from '../progress/types'
 import { ErrorText, PageTitle } from './shared'
+import { adminUiApi } from '../ui/uiApi'
 
 /** Stage 3 — edit one user's level/XP, training stats and bonus points; temporary password; reset. Everything is audited. */
 export function AdminUserProgressPanel({ userId, userName, onClose }: { userId: string; userName: string; onClose: () => void }) {
@@ -36,6 +37,7 @@ export function AdminUserProgressPanel({ userId, userName, onClose }: { userId: 
   })
   const reset = useMutation({ mutationFn: () => adminProgressApi.reset(userId), onSuccess: () => { setConfirmReset(false); onDone(t('admin.progress.resetDone')) } })
   const tempPw = useMutation({ mutationFn: () => adminProgressApi.temporaryPassword(userId), onSuccess: (r) => setTemp(r.password) })
+  const onboarding = useMutation({ mutationFn: () => adminUiApi.resetOnboarding(userId), onSuccess: () => notify({ variant: 'success', title: t('admin.interface.onboardingReset') }) })
 
   return (
     <section className="system-card mt-4" aria-label={t('admin.progress.title', { name: userName })}>
@@ -43,7 +45,7 @@ export function AdminUserProgressPanel({ userId, userName, onClose }: { userId: 
         <h2 className="font-semibold text-sky-200">{t('admin.progress.title', { name: userName })}</h2>
         <button type="button" className="system-button-ghost px-2 py-1 text-xs" onClick={onClose}>{t('common.close')}</button>
       </div>
-      <ErrorText error={q.error ?? save.error ?? reset.error ?? tempPw.error} />
+      <ErrorText error={q.error ?? save.error ?? reset.error ?? tempPw.error ?? onboarding.error} />
       {q.data && (
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
           <p className="text-sm text-slate-300">{t('admin.progress.summary', { level: q.data.level, xp: q.data.totalXp, free: q.data.freePoints })}</p>
@@ -61,6 +63,7 @@ export function AdminUserProgressPanel({ userId, userName, onClose }: { userId: 
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="system-button" disabled={save.isPending}>{t('common.save')}</button>
             <button type="button" className="system-button-ghost" onClick={() => tempPw.mutate()} disabled={tempPw.isPending}>{t('admin.progress.tempPassword')}</button>
+            <button type="button" className="system-button-ghost" onClick={() => onboarding.mutate()} disabled={onboarding.isPending}>{t('admin.interface.resetOnboarding')}</button>
             <button type="button" className="system-button-danger" onClick={() => setConfirmReset(true)}>{t('admin.progress.reset')}</button>
           </div>
         </form>

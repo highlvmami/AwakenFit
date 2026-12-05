@@ -176,6 +176,21 @@ public sealed class ProgressionService(
 
     public async Task<ProgressChange> RebuildAsync(Guid userId, DateTimeOffset? from, CancellationToken ct = default)
     {
+        try
+        {
+            return await RebuildOnceAsync(userId, from, ct);
+        }
+        catch (DbUpdateException)
+        {
+            // A parallel request (e.g. the first screens of a new user) created the same rows first. Callers save their own
+            // changes before rebuilding, so dropping ours and rebuilding from the stored state is safe.
+            db.DiscardChanges();
+            return await RebuildOnceAsync(userId, from, ct);
+        }
+    }
+
+    private async Task<ProgressChange> RebuildOnceAsync(Guid userId, DateTimeOffset? from, CancellationToken ct)
+    {
         var b = await settings.GetGameBalanceAsync(ct);
         var now = clock.UtcNow;
         var progress = await db.UserProgress.FirstOrDefaultAsync(p => p.UserId == userId, ct);

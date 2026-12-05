@@ -12,7 +12,7 @@ export const STAT_ICONS: Record<string, string> = {
 /** Horizontal bar with a glowing fill. */
 export function Bar({ value, max, color = 'sky', label, height = 'h-2.5' }: { value: number; max: number; color?: 'sky' | 'red' | 'blue' | 'amber'; label: string; height?: string }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
-  const colors = { sky: 'from-sky-500 to-cyan-300 shadow-[0_0_10px_#38bdf8]', red: 'from-rose-600 to-red-400 shadow-[0_0_8px_#f43f5e]',
+  const colors = { sky: 'from-sky-500 to-cyan-300 shadow-[0_0_10px_var(--glow)]', red: 'from-rose-600 to-red-400 shadow-[0_0_8px_#f43f5e]',
     blue: 'from-indigo-600 to-blue-400 shadow-[0_0_8px_#6366f1]', amber: 'from-amber-500 to-yellow-300 shadow-[0_0_8px_#f59e0b]' }
   return (
     <div className={`w-full overflow-hidden rounded-full bg-slate-800/80 ${height}`} role="progressbar" aria-label={label}
@@ -30,7 +30,7 @@ export function LevelBadge() {
   return (
     <Link to="/profile" className="flex min-w-28 items-center gap-2 rounded border border-sky-400/30 px-2 py-1 hover:border-sky-300" aria-label={t('progress.openProfile')}>
       <span className="text-xs text-slate-400">{t('progress.lvShort')}</span>
-      <span className="text-lg font-bold text-sky-200 drop-shadow-[0_0_6px_#38bdf8]"><CountUp value={data.level} /></span>
+      <span className="text-lg font-bold text-sky-200 drop-shadow-[0_0_6px_var(--glow)]"><CountUp value={data.level} /></span>
       <span className="flex w-16 flex-col gap-0.5">
         <Bar value={levelPercent(data)} max={100} label={t('progress.xp')} height="h-1.5" />
         {data.freePoints > 0 && <span className="text-[10px] text-amber-300">+{data.freePoints} {t('progress.pointsShort')}</span>}
@@ -56,7 +56,7 @@ export function RadarChart({ values, previous, size = 260 }: { values: Record<st
       {rings.map((k) => <polygon key={k} points={poly(radarPoints(STAT_CODES.map(() => max * k), max, r, c, c))} fill="none" stroke="#1e3a5f" />)}
       {axis.map(([x, y], i) => <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#1e3a5f" />)}
       {then && <polygon points={poly(radarPoints(then, max, r, c, c))} fill="#64748b33" stroke="#94a3b8" strokeDasharray="4 3" />}
-      <polygon points={poly(radarPoints(now, max, r, c, c))} fill="#38bdf833" stroke="#38bdf8" strokeWidth={2} style={{ filter: 'drop-shadow(0 0 6px #38bdf8)' }} />
+      <polygon points={poly(radarPoints(now, max, r, c, c))} strokeWidth={2} style={{ fill: 'color-mix(in srgb, var(--glow) 20%, transparent)', stroke: 'var(--glow)', filter: 'drop-shadow(0 0 6px var(--glow))' }} />
       {labels.map(([x, y], i) => (
         <text key={i} x={x} y={y + 4} textAnchor="middle" className="fill-sky-200 text-[11px] font-semibold">{STAT_CODES[i]}</text>
       ))}
@@ -82,7 +82,7 @@ export function StatHistoryChart({ points }: { points: { date: string; value: nu
       <line x1={P} y1={H - P} x2={W - P} y2={H - P} stroke="#334155" />
       <text x={4} y={y(max) + 4} className="fill-slate-400 text-[10px]">{max}</text>
       <text x={4} y={y(min) + 4} className="fill-slate-400 text-[10px]">{min}</text>
-      <path d={path} fill="none" stroke="#38bdf8" strokeWidth={2} style={{ filter: 'drop-shadow(0 0 4px #38bdf8)' }} />
+      <path d={path} fill="none" strokeWidth={2} style={{ stroke: 'var(--glow)', filter: 'drop-shadow(0 0 4px var(--glow))' }} />
       <text x={P} y={H - 8} className="fill-slate-500 text-[10px]">{fmt(points[0].date)}</text>
       <text x={W - P} y={H - 8} textAnchor="end" className="fill-slate-500 text-[10px]">{fmt(points[points.length - 1].date)}</text>
     </svg>
@@ -93,10 +93,10 @@ export function StatHistoryChart({ points }: { points: { date: string; value: nu
 export function Avatar({ userId, hasAvatar, name, size = 'h-16 w-16', version = 0 }: { userId: string; hasAvatar: boolean; name: string; size?: string; version?: number }) {
   if (hasAvatar) {
     return <AuthImage key={version} path={`/api/users/${userId}/avatar?v=${version}`} alt={name}
-      className={`${size} rounded-full border-2 border-sky-400/60 object-cover shadow-[0_0_12px_#38bdf8]`} />
+      className={`${size} rounded-full border-2 border-sky-400/60 object-cover shadow-[0_0_12px_var(--glow)]`} />
   }
   return (
-    <span className={`${size} flex items-center justify-center rounded-full border-2 border-sky-400/60 bg-slate-900 text-2xl font-bold text-sky-200 shadow-[0_0_12px_#38bdf8]`} aria-hidden>
+    <span className={`${size} flex items-center justify-center rounded-full border-2 border-sky-400/60 bg-slate-900 text-2xl font-bold text-sky-200 shadow-[0_0_12px_var(--glow)]`} aria-hidden>
       {name.slice(0, 1).toUpperCase()}
     </span>
   )
@@ -109,10 +109,10 @@ export function CharacterPlaceholder({ level }: { level: number }) {
   return (
     <div className="system-card relative flex h-full min-h-56 lg:min-h-72 flex-col items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,#0ea5e933,transparent_60%)]" aria-hidden />
-      <svg viewBox="0 0 120 220" className="relative h-44 lg:h-64" aria-hidden style={{ filter: `drop-shadow(0 0 ${glow}px #38bdf8)` }}>
-        <circle cx="60" cy="26" r="16" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+      <svg viewBox="0 0 120 220" className="relative h-44 lg:h-64" aria-hidden style={{ filter: `drop-shadow(0 0 ${glow}px var(--glow))` }}>
+        <circle cx="60" cy="26" r="16" fill="#0f172a" style={{ stroke: 'var(--glow)' }} strokeWidth="2" />
         <path d="M34 50 Q60 40 86 50 L94 110 L82 112 L78 76 L76 130 L84 206 L68 206 L60 140 L52 206 L36 206 L44 130 L42 76 L38 112 L26 110 Z"
-          fill="#0f172a" stroke="#38bdf8" strokeWidth="2" strokeLinejoin="round" />
+          fill="#0f172a" style={{ stroke: 'var(--glow)' }} strokeWidth="2" strokeLinejoin="round" />
       </svg>
       <p className="relative mt-2 text-center text-xs tracking-widest text-sky-300/80 uppercase">{t('progress.characterSoon')}</p>
     </div>
@@ -161,7 +161,7 @@ export function MuscleMap({ values, mode }: { values: Record<string, number>; mo
   const draw = (shapes: MuscleShape[], side: string) => (
     <figure className="flex flex-col items-center">
       <svg viewBox="0 0 120 230" className="h-72" role="img" aria-label={t(`progress.body.${side}`)}>
-        <path d={SILHOUETTE} fill="#0b1220" stroke="#38bdf855" />
+        <path d={SILHOUETTE} fill="#0b1220" style={{ stroke: 'color-mix(in srgb, var(--glow) 33%, transparent)' }} />
         {shapes.map((s, i) => {
           const fill = color(h[s.id] ?? 0, mode)
           const title = <title>{`${t(`training.muscles.${s.id}`)}: ${Math.round(values[s.id] ?? 0)}`}</title>

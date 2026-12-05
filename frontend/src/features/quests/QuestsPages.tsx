@@ -13,6 +13,7 @@ import { loc } from '../training/types'
 import { calendarGrid, compareWeeks, daysLeft, defaultDeadline, progressText, questPercent, rewardParts, weekStart } from './logic'
 import { questsApi } from './questsApi'
 import { GOAL_METRICS, type Achievement, type Chain, type FeatureLock, type Goal, type MetricFilter, type Quest, type QuestMetric, type Reward, type Today } from './types'
+import { EmptyState, SkeletonGrid, SkeletonList } from '../../system-ui/states'
 
 export const TODAY_KEY = ['motivation', 'today'] as const
 
@@ -158,7 +159,7 @@ export function QuestsPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <QuestsNav />
       <ErrorText error={today.error ?? claim.error ?? rest.error ?? logSleep.error} />
-      {!d ? <p className="text-slate-400">{t('common.loading')}</p> : (
+      {!d ? <SkeletonList rows={5} /> : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Wallet gold={d.gold} diamonds={d.diamonds} />
@@ -305,7 +306,8 @@ export function AchievementsPage() {
     <div className="mx-auto max-w-3xl">
       <QuestsNav />
       <ErrorText error={q.error} />
-      <p className="mb-3 text-sm text-slate-400">{t('quests.achievements.summary', { got, total })}</p>
+      {q.isLoading && <SkeletonGrid />}
+      {q.data && <p className="mb-3 text-sm text-slate-400">{t('quests.achievements.summary', { got, total })}</p>}
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {q.data?.map((a) => {
           const best = [...a.tiers].reverse().find((x) => x.unlocked)
@@ -356,6 +358,7 @@ export function ChainsPage() {
     <div className="mx-auto max-w-3xl">
       <QuestsNav />
       <ErrorText error={q.error} />
+      {q.isLoading && <SkeletonList rows={3} />}
       <div className="grid gap-4">
         {q.data?.map((c: Chain) => (
           <section key={c.id} className={`system-card ${c.locked ? 'opacity-60' : ''}`} aria-label={loc(c.name, i18n.language)}>
@@ -369,7 +372,7 @@ export function ChainsPage() {
                 const current = i === c.currentStep && !c.locked
                 return (
                   <li key={i} className={`text-sm ${s.done ? 'text-emerald-200' : current ? 'text-sky-100' : 'text-slate-500'}`}>
-                    <span className={`absolute -left-1.5 mt-1 h-3 w-3 rounded-full ${s.done ? 'bg-emerald-400' : current ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]' : 'bg-slate-700'}`} aria-hidden="true" />
+                    <span className={`absolute -left-1.5 mt-1 h-3 w-3 rounded-full ${s.done ? 'bg-emerald-400' : current ? 'bg-sky-400 shadow-[0_0_8px_var(--glow)]' : 'bg-slate-700'}`} aria-hidden="true" />
                     <div className="flex justify-between gap-2"><span>{loc(s.name, i18n.language)}</span><span className="text-xs">{s.done ? '✓' : progressText(s.value, s.target)}</span></div>
                     {current && <p className="text-xs text-slate-400">{label(s.metric, s.filter)} · <span className="text-amber-200/80">{reward(s.reward)}</span></p>}
                   </li>
@@ -440,7 +443,7 @@ export function GoalsPage() {
         <div className="sm:col-span-2"><button type="submit" className="system-button" disabled={create.isPending || (lock && !lock.unlocked)}>{t('quests.goals.create')}</button></div>
       </form>
       <ul className="grid gap-3">
-        {goals.data?.length === 0 && <li className="text-center text-slate-500">{t('quests.goals.empty')}</li>}
+        {goals.data?.length === 0 && <li><EmptyState icon="🎯" title={t('quests.goals.empty')} body={t('empty.goals.body')} /></li>}
         {goals.data?.map((g) => (
           <li key={g.id} className={`system-card ${g.status === 'Active' ? '' : 'opacity-70'}`}>
             <div className="flex items-start justify-between gap-2">
@@ -493,7 +496,7 @@ export function ReportPage() {
   const r = report.data
   const diff = r ? compareWeeks(r.this, r.previous) : null
   const grid = calendar.data ? calendarGrid(calendar.data.from, calendar.data.to, calendar.data.days, calendar.data.restDays) : []
-  const shades = ['bg-slate-800', 'bg-sky-900', 'bg-sky-700', 'bg-sky-500', 'bg-sky-300 shadow-[0_0_6px_#38bdf8]']
+  const shades = ['bg-slate-800', 'bg-sky-900', 'bg-sky-700', 'bg-sky-500', 'bg-sky-300 shadow-[0_0_6px_var(--glow)]']
   const rows: [string, keyof NonNullable<typeof diff>, (v: number) => string][] = [
     ['workouts', 'workouts', (v) => String(v)],
     ['minutes', 'minutes', (v) => String(Math.round(v))],

@@ -10,6 +10,8 @@ import { LevelUpCinematic } from '../features/progress/LevelUp'
 import { ChangePasswordForm } from '../features/progress/ProfileSubPages'
 import { SystemWindow } from '../system-ui/SystemWindow'
 import { APP_NAME } from './config'
+import { OnboardingGate } from '../features/ui/Onboarding'
+import { PullToRefresh } from '../system-ui/gestures'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -33,8 +35,9 @@ export function AppLayout() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col">
+      <a href="#main" className="skip-link system-button">{t('a11y.skipToContent')}</a>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/20 px-4 py-3">
-        <span lang="en" className="text-lg font-bold tracking-[0.3em] text-sky-200 uppercase drop-shadow-[0_0_8px_#38bdf8]">{APP_NAME}</span>
+        <span lang="en" className="text-lg font-bold tracking-[0.3em] text-sky-200 uppercase drop-shadow-[0_0_8px_var(--glow)]">{APP_NAME}</span>
         <nav className="-mx-1 flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap md:flex-wrap" aria-label="main">
           <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
           <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
@@ -43,6 +46,7 @@ export function AppLayout() {
           <NavLink to="/history" className={linkClass}>{t('nav.history')}</NavLink>
           <NavLink to="/library" className={linkClass}>{t('nav.library')}</NavLink>
           <NavLink to="/settings/training" className={linkClass}>{t('nav.settings')}</NavLink>
+          <NavLink to="/settings/appearance" className={linkClass}>{t('nav.appearance')}</NavLink>
           <NavLink to="/settings/account" className={linkClass}>{t('nav.account')}</NavLink>
           <NavLink to="/settings/sessions" className={linkClass}>{t('nav.sessions')}</NavLink>
           {isStaff(user) && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
@@ -53,13 +57,14 @@ export function AppLayout() {
           <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={logout}>{t('nav.logout')}</button>
         </div>
       </header>
-      <main className="flex-1 p-4">
-        {user?.mustChangePassword ? <PasswordRequired /> : <Outlet />}
+      <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none">
+        {user?.mustChangePassword ? <PasswordRequired /> : <PullToRefresh><Outlet /></PullToRefresh>}
       </main>
       {!user?.mustChangePassword && <>
         <QuickAddFab />
         <TrainingBackground />
         <LevelUpCinematic />
+        <OnboardingGate />
       </>}
     </div>
   )

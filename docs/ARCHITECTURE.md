@@ -233,7 +233,46 @@ Hepsi denetim kaydına yazılır.
 Antrenman kaydının yanıtındaki `reward.earned` listesi, o kayıtla kazanılan görev, başarım ve kombo pencerelerini
 istemcide sırayla gösterir.
 
-## 12. Yayın (Render)
+## 12. Arayüz cilası (Aşama 5)
+
+### Temalar ve erişilebilirlik (G4, M10)
+
+* Tercihler `UserSettings.Ui` (JSON) alanında durur, böylece her cihazda aynı görünür. Kullanıcı bir şey seçmediyse
+  yönetimdeki `ui-defaults` ayarı geçerlidir. Tarayıcı son seçimi `localStorage`'da tutar, ilk boyama sunucuyu beklemez.
+* Tercihler `<html>` üzerinde `data-theme`, `data-text-size`, `data-palette`, `data-motion` olarak yazılır. Temalar
+  Tailwind'in `--color-sky-*` ve `--color-cyan-*` değişkenlerini ve `--glow`, `--bg-base` değişkenlerini değiştirir.
+  Bileşenlerde tema kodu yok, sabit renk yerine `var(--glow)` kullanılır.
+* Renk körlüğü paleti yeşil/kırmızıyı maviye/turuncuya çevirir. Yazı boyutu kök `font-size` ile büyür.
+  `data-motion="reduced"` animasyonları kapatır, `auto` işletim sisteminin ayarını izler.
+* Modal pencereler odağı içeride tutar ve kapanınca eski yere döner. "İçeriğe geç" bağlantısı ve `main` odağı var.
+
+### Ses ve müzik (G5)
+
+Ses dosyası yok. Efektler ve arka plan müziği Web Audio ile üretilir (indirme yok, lisans derdi yok). Tarayıcı kuralı
+gereği ses ilk dokunuşta açılır. Bildirimler türüne göre ses çalar (görev, rekor, seviye atlama, uyarı).
+
+### İlk giriş (G6) ve boş durumlar (M2, M3, M9)
+
+* `OnboardingCompletedAt` ve `HealthNoticeAcceptedAt` sunucuda tutulur. Yönetim tanıtımı kapatsa bile sağlık uyarısı
+  onaylanmadan geçilmez. Yönetim bir kullanıcıya tanıtımı yeniden gösterebilir.
+* Listelerde yükleniyor iskeleti ve eylem düğmeli boş durum bileşenleri ortak (`system-ui/states.tsx`).
+* Aşağı çekip yenileme etkin sorguları yeniden çeker. Geçmişte sola kaydırma silmeyi açar, mevcut geri alma ile çalışır.
+
+### API
+
+* `GET /api/me/ui`, `PUT /api/me/ui/preferences`, `POST /api/me/ui/onboarding`, `POST /api/me/ui/health-notice`
+* `GET /api/ui/defaults` (girişsiz, giriş ekranının teması ve sağlık metni)
+* Yönetim: `GET|PUT /api/admin/settings/ui-defaults`, `POST /api/admin/users/{id}/reset-onboarding`
+
+Bu aşamada yeni paket eklenmedi.
+
+### Eşzamanlı ilk istekler
+
+Yeni bir kullanıcının ilk ekranı ilerleme ve görev isteklerini aynı anda atar. İkisi de ilk kayıtları oluşturmaya
+çalışırsa biri benzersizlik hatası alır. `RebuildAsync` bu durumda kendi kaydedilmemiş değişikliklerini bırakıp
+kayıtlı durumdan bir kez daha hesaplar. Çağıranlar kendi değişikliklerini önceden kaydettiği için bu güvenlidir.
+
+## 13. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -242,7 +281,7 @@ istemcide sırayla gösterir.
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 13. Bağımlılıklar ve nedenleri
+## 14. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|

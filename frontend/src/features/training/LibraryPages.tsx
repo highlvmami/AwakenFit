@@ -7,6 +7,7 @@ import { E1rmChart, PlateCalculator } from './components'
 import { trainingApi } from './trainingApi'
 import { loc, MUSCLES, STATS } from './types'
 import { toDisplayWeight, weightLabel } from './units'
+import { EmptyState, SkeletonList } from '../../system-ui/states'
 
 /** I5 — exercise library with muscle filter. */
 export function LibraryPage() {
@@ -27,6 +28,8 @@ export function LibraryPage() {
           {MUSCLES.map((m) => <option key={m} value={m}>{t(`training.muscles.${m}`)}</option>)}
         </select>
       </div>
+      {exercises.isLoading && !exercises.data && <SkeletonList rows={4} />}
+      {exercises.data && list.length === 0 && <EmptyState icon="🔍" title={t('empty.library.title')} body={t('empty.library.body')} />}
       <ul className="grid gap-2 sm:grid-cols-2">
         {list.map((e) => (
           <li key={e.id}>
@@ -52,7 +55,7 @@ export function ExerciseDetailPage() {
   const [plates, setPlates] = useState(false)
   const e = fresh.data ?? exercises.data?.find((x) => x.id === id)
   const lang = i18n.language
-  if (!e) return <p className="text-center text-slate-400">{t('common.loading')}</p>
+  if (!e) return <SkeletonList rows={3} />
   const unit = settings.weightUnit
   const lines = (s: string) => s.split('\n').filter(Boolean)
   return (

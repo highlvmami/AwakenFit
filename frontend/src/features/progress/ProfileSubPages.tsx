@@ -13,9 +13,9 @@ import { formatDuration, toDisplayWeight, weightLabel } from '../training/units'
 import { Avatar, Bar, MuscleMap, RadarChart, STAT_ICONS, StatHistoryChart } from './components'
 import { CountUp, useInvalidateProgress, useProgress, useSourceName } from './hooks'
 import { formatDerived } from './logic'
-import { usePrefsStore } from './haptics'
 import { progressApi } from './progressApi'
 import type { PersonalRecord, ProfileVisibility } from './types'
+import { EmptyState, SkeletonList } from '../../system-ui/states'
 
 const Back = ({ to = '/profile' }: { to?: string }) => {
   const { t } = useTranslation()
@@ -32,7 +32,7 @@ export function StatDetailPage() {
   const { data: progress } = useProgress()
   const detail = useQuery({ queryKey: ['stat', code, progress?.totalXp], queryFn: () => progressApi.stat(code) })
   const name = useSourceName()
-  if (!detail.data || !progress) return <p className="text-slate-400">{t('common.loading')}</p>
+  if (!detail.data || !progress) return <SkeletonList rows={3} />
   const s = detail.data.stat
   const sources = [['training', s.training], ['allocated', s.allocated], ['equipment', s.equipment], ['title', s.title], ['class', s.class], ['companion', s.companion]] as const
   const maxSource = Math.max(1, ...detail.data.topSources.map((x) => x.amount))
@@ -44,7 +44,7 @@ export function StatDetailPage() {
         <div className="flex items-center gap-4">
           <span className="text-5xl">{STAT_ICONS[s.code]}</span>
           <div>
-            <p className="text-5xl font-black text-sky-100 drop-shadow-[0_0_12px_#38bdf8]"><CountUp value={s.total} /></p>
+            <p className="text-5xl font-black text-sky-100 drop-shadow-[0_0_12px_var(--glow)]"><CountUp value={s.total} /></p>
             <p className="text-sm text-slate-400">{t(`progress.statHelp.${s.code}`)}</p>
           </div>
         </div>
@@ -108,7 +108,7 @@ export function BodyPage() {
   const { t, i18n } = useTranslation()
   const [mode, setMode] = useState<'week' | 'fatigue'>('week')
   const body = useQuery({ queryKey: ['body'], queryFn: progressApi.body })
-  if (!body.data) return <p className="text-slate-400">{t('common.loading')}</p>
+  if (!body.data) return <SkeletonList rows={3} />
   const values = mode === 'week' ? body.data.weeklyLoad : body.data.fatigue
   const rows = Object.entries(values).sort((a, b) => b[1] - a[1])
   return (
@@ -165,7 +165,7 @@ export function RecordsPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <Back />
       <SystemWindow title={t('progress.records.title')}>
-        {records.data?.length === 0 && <p className="text-sm text-slate-400">{t('progress.records.empty')}</p>}
+        {records.data?.length === 0 && <EmptyState icon="🏆" title={t('empty.records.title')} body={t('progress.records.empty')} action={{ to: '/train', label: t('empty.history.action') }} />}
         <ul className="divide-y divide-slate-800">
           {records.data?.map((r) => (
             <li key={`${r.sourceId}-${r.type}`} className="flex items-center justify-between gap-2 py-2 text-sm">
@@ -210,7 +210,7 @@ export function ProfileEditPage() {
     onSuccess: (p) => { qc.setQueryData(['profile'], p); setAvatarVersion((v) => v + 1) },
   })
 
-  if (!profile.data) return <p className="text-slate-400">{t('common.loading')}</p>
+  if (!profile.data) return <SkeletonList rows={3} />
   const toggle = (id: string) => setFavs((f) => f.includes(id) ? f.filter((x) => x !== id) : f.length >= 5 ? f : [...f, id])
 
   return (
@@ -261,7 +261,6 @@ export function ProfileEditPage() {
 export function AccountSettingsPage() {
   const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
-  const { haptics, setHaptics } = usePrefsStore()
   const invalidate = useInvalidateProgress()
   const qc = useQueryClient()
   const [mode, setMode] = useState<'GameOnly' | 'Everything'>('GameOnly')
@@ -285,10 +284,8 @@ export function AccountSettingsPage() {
 
       <section className="system-card">
         <h2 className="mb-2 text-sm font-semibold tracking-widest text-sky-300 uppercase">{t('account.prefs')}</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={haptics} onChange={(e) => setHaptics(e.target.checked)} />{t('account.haptics')}
-        </label>
-        <p className="mt-2 text-xs text-slate-500">{t('account.health')}</p>
+        <p className="text-sm text-slate-300">{t('account.prefsMoved')}</p>
+        <Link to="/settings/appearance" className="system-button-ghost mt-2 px-3 py-1 text-sm">{t('nav.appearance')}</Link>
       </section>
 
       <section className="system-card border-red-500/40">

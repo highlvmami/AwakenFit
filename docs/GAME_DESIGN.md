@@ -310,3 +310,20 @@ aynı gün. Her kombo günde bir kez verilir.
 ### Para birimleri (E1)
 
 Altın ve elmas Aşama 4'ten itibaren görev ve başarım ödüllerinden birikir. Harcama market ile birlikte Aşama 7'de açılır.
+
+## 8. Arayüz varsayılanları (Aşama 5)
+
+**Yönetim → Arayüz** ekranından değişir. Kullanıcı kendi seçimini yaptıysa onunki geçerlidir.
+
+| Ayar | Varsayılan | Seçenekler |
+|---|---|---|
+| Tema | Sistem (mavi) | Sistem, Kızıl Kapı, Gölge, Zümrüt |
+| Yazı boyutu | Normal | Normal, Büyük (%112,5), Çok büyük (%125) |
+| Renk paleti | Varsayılan | Varsayılan, renk körlüğü dostu |
+| Animasyonlar | Cihaz ayarına uy | Cihaza uy, azalt, tam |
+| Ses efektleri | Açık, %60 | 0-100 |
+| Arka plan müziği | Kapalı, %30 | 0-100 |
+| İlk giriş tanıtımı | Açık | Açık, kapalı (sağlık uyarısı her durumda gösterilir) |
+
+Ses efektleri: tıklama, pencere açılışı, bildirim, başarı, uyarı, tehlike, görev tamamlama, rekor ve seviye atlama.
+Müzik dört akorluk (Am, F, G, E) yavaş bir döngüdür, her akor 8 saniye sürer.

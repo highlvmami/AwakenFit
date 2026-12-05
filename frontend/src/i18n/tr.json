@@ -32,7 +32,8 @@
     "settings": "Ayarlar",
     "profile": "Profil",
     "account": "Hesap",
-    "quests": "Görevler"
+    "quests": "Görevler",
+    "appearance": "Görünüm"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -94,7 +95,7 @@
   "home": {
     "title": "Sistem Durumu",
     "greeting": "Uyanış başladı, {{name}}.",
-    "stage": "Aşama 4: görevler, seriler, başarımlar ve haftalık rapor açık.",
+    "stage": "Aşama 5: temalar, ses, erişilebilirlik ve Uyanış tanıtımı açık.",
     "version": "Sürüm",
     "webVersion": "Web sürümü",
     "nativeVersion": "Uygulama sürümü",
@@ -304,6 +305,10 @@
         "combo": "Aynı gün en az minDistinctSports farklı spor ve requiredCategories kategorileri (Strength, Cardio, Mobility, Team, Racket, Combat)",
         "message": "text: [SİSTEM] mesajı · weight: seçilme ağırlığı · date: sadece o gün gösterilir (YYYY-AA-GG) veya null",
         "lock": "feature: özellik anahtarı (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: açılış seviyesi"
+      },
+      "mode": {
+        "form": "Form",
+        "json": "JSON"
       }
     },
     "motivationBalance": {
@@ -364,12 +369,59 @@
       "gold": "Altın",
       "diamonds": "Elmas",
       "stats": "Stat",
-      "bonusPoints": "Bonus puan"
+      "bonusPoints": "Bonus puan",
+      "name": "Ad",
+      "description": "Açıklama",
+      "hint": "İpucu",
+      "icon": "Simge",
+      "kind": "Tür",
+      "metric": "Ölçüt",
+      "filter": "Filtre",
+      "sportId": "Spor",
+      "exerciseId": "Hareket",
+      "muscle": "Kas",
+      "category": "Kategori",
+      "baseTarget": "Taban hedef",
+      "targetPerLevel": "Seviye başına hedef",
+      "minTarget": "En düşük hedef",
+      "maxTarget": "En yüksek hedef",
+      "window": "Zaman penceresi",
+      "minLevel": "En düşük seviye",
+      "weight": "Seçilme ağırlığı",
+      "tiers": "Kademeler",
+      "tier": "Kademe",
+      "threshold": "Eşik",
+      "secret": "Gizli",
+      "steps": "Adımlar",
+      "target": "Hedef",
+      "minDistinctSports": "En az farklı spor",
+      "requiredCategories": "Gerekli kategoriler",
+      "text": "Metin",
+      "date": "Tarih",
+      "feature": "Özellik",
+      "tr": "Türkçe",
+      "en": "İngilizce",
+      "alwaysOffered": "Herkese sun (son antrenmana bakmadan)"
     },
     "motivationEnums": {
       "NoQuestCompleted": "Hiç günlük görev yapılmazsa",
       "NotAllCompleted": "Bir görev bile eksik kalırsa",
-      "NoWorkout": "Hiç antrenman yapılmazsa"
+      "NoWorkout": "Hiç antrenman yapılmazsa",
+      "Daily": "Günlük",
+      "Weekly": "Haftalık",
+      "Hidden": "Gizli",
+      "Day": "Gün",
+      "Week": "Hafta",
+      "AllTime": "Tüm zamanlar",
+      "Bronze": "Bronz",
+      "Silver": "Gümüş",
+      "Gold": "Altın",
+      "Strength": "Kuvvet",
+      "Cardio": "Kardiyo",
+      "Mobility": "Mobilite",
+      "Team": "Takım sporu",
+      "Racket": "Raket sporu",
+      "Combat": "Dövüş sporu"
     },
     "userMotivation": {
       "title": "{{name}} · görevler",
@@ -383,6 +435,18 @@
       "cleared": "Ceza kaldırıldı.",
       "rerolled": "Görevler yeniden çekildi.",
       "granted": "Ödül gönderildi."
+    },
+    "interface": {
+      "title": "Arayüz",
+      "help": "Yeni kullanıcıların varsayılan teması, yazı boyutu ve sesi; tanıtım ve sağlık uyarısı. Kullanıcı kendi seçimini yaparsa onunki geçerlidir.",
+      "defaults": "Varsayılan görünüm",
+      "onboarding": "Tanıtım ve sağlık uyarısı",
+      "onboardingEnabled": "Yeni kullanıcılara Uyanış tanıtımını göster",
+      "onboardingHelp": "Kapalıyken de sağlık uyarısı ilk girişte bir kez gösterilir.",
+      "healthTr": "Sağlık uyarısı (Türkçe)",
+      "healthEn": "Sağlık uyarısı (İngilizce)",
+      "resetOnboarding": "Tanıtımı yeniden göster",
+      "onboardingReset": "Kullanıcı bir sonraki açılışta tanıtımı görecek."
     }
   },
   "errors": {
@@ -442,7 +506,8 @@
     "GRANT_INVALID": "Gönderilecek değerler geçersiz.",
     "DIFFICULTY_INVALID": "Zorluk izin verilen aralıkta olmalı.",
     "CONTENT_INVALID": "İçerik tanımı geçersiz.",
-    "CONTENT_TYPE_UNKNOWN": "Bilinmeyen içerik türü."
+    "CONTENT_TYPE_UNKNOWN": "Bilinmeyen içerik türü.",
+    "UI_INVALID": "Görünüm ayarı geçersiz."
   },
   "notFound": {
     "title": "Kapı Bulunamadı",
@@ -653,7 +718,8 @@
       "mismatch": "Yeni şifreler eşleşmiyor.",
       "requiredTitle": "Şifreni değiştirmen gerekiyor",
       "requiredBody": "Yönetici sana geçici bir şifre verdi. Devam etmek için kendi şifreni belirle."
-    }
+    },
+    "prefsMoved": "Tema, ses, yazı boyutu ve titreşim ayarları Görünüm sayfasında."
   },
   "progress": {
     "title": "Avcı Profili",
@@ -1041,5 +1107,127 @@
     },
     "homeTitle": "Bugünün görevleri",
     "homeSummary": "{{total}} günlük görevden {{done}} tanesi tamam."
+  },
+  "a11y": {
+    "skipToContent": "İçeriğe atla"
+  },
+  "gestures": {
+    "pull": "Yenilemek için çek",
+    "release": "Bırak",
+    "refreshing": "Yenileniyor"
+  },
+  "empty": {
+    "history": {
+      "title": "Henüz antrenman yok",
+      "body": "İlk kapın seni bekliyor, Avcı. İlk antrenmanını kaydet ve XP kazan.",
+      "action": "Antrenmana başla"
+    },
+    "records": {
+      "title": "Rekor yok"
+    },
+    "goals": {
+      "body": "Bir hedef koy, Sistem sana her hafta yardımcı bir görev versin."
+    },
+    "library": {
+      "title": "Hareket bulunamadı",
+      "body": "Aramayı veya kas filtresini değiştir."
+    },
+    "templates": {
+      "title": "Kendi programın yok",
+      "body": "Geçmişten bir antrenmanı açıp \"Şablon olarak kaydet\" ile kendi programını oluşturabilirsin."
+    }
+  },
+  "appearance": {
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistem (mavi)",
+      "crimson": "Kızıl Kapı",
+      "shadow": "Gölge",
+      "emerald": "Zümrüt"
+    },
+    "accessibility": "Erişilebilirlik",
+    "textSize": "Yazı boyutu",
+    "textSizes": {
+      "normal": "Normal",
+      "large": "Büyük",
+      "xlarge": "Çok büyük"
+    },
+    "palette": "Renk paleti",
+    "palettes": {
+      "default": "Varsayılan",
+      "colorblind": "Renk körlüğü dostu"
+    },
+    "sampleSuccess": "Başarı rengi",
+    "sampleDanger": "Tehlike rengi",
+    "motion": "Animasyonlar",
+    "motions": {
+      "auto": "Cihaz ayarına uy",
+      "reduced": "Azalt",
+      "full": "Tam"
+    },
+    "sound": "Ses ve müzik",
+    "effects": "Ses efektleri",
+    "effectsVolume": "Efekt sesi",
+    "sounds": {
+      "notify": "Bildirim",
+      "quest": "Görev",
+      "levelUp": "Seviye atlama"
+    },
+    "music": "Arka plan müziği",
+    "musicVolume": "Müzik sesi",
+    "health": "Sağlık uyarısı",
+    "replayOnboarding": "Tanıtımı tekrar izle"
+  },
+  "onboarding": {
+    "title": "Uyanış",
+    "progress": "Adım {{n}}/{{total}}",
+    "skip": "Tanıtımı atla",
+    "healthFallback": "AwakenFit tıbbi tavsiye vermez. Ağrı veya rahatsızlık hissedersen antrenmanı bırak.",
+    "awaken": {
+      "title": "SİSTEM",
+      "line1": "[SİSTEM] {{name}}, Oyuncu olma koşullarını sağladın.",
+      "line2": "Bundan sonra yaptığın her antrenman seni güçlendirecek. Kabul ediyor musun?",
+      "accept": "Kabul ediyorum",
+      "refuse": "Reddet",
+      "refused": "[SİSTEM] Reddetme seçeneği bulunmuyor. Tekrar dene, Avcı."
+    },
+    "health": {
+      "title": "SAĞLIK UYARISI",
+      "agree": "Okudum ve anladım.",
+      "accept": "Devam et"
+    },
+    "hunter": {
+      "title": "AVCI KAYDI",
+      "sports": "Favori sporların (en fazla 5):",
+      "unit": "Ağırlık birimi:",
+      "theme": "Sistem rengi:",
+      "character": "3D karakterini Aşama 6'da tasarlayacaksın. Şimdilik Sistem seni bu bilgilerle tanıyacak."
+    },
+    "system": {
+      "title": "SİSTEM NASIL ÇALIŞIR",
+      "train": {
+        "title": "Antrenman yap",
+        "body": "Her spor kaydedilir: set, tekrar, süre, mesafe. Kayıt çevrimdışı da çalışır."
+      },
+      "stats": {
+        "title": "Statların büyür",
+        "body": "Yaptığın hareket ilgili statı geliştirir. Yüksek statlar giderek zorlaşır."
+      },
+      "quests": {
+        "title": "Görevleri bitir",
+        "body": "Günlük görevler, seri ve başarımlar ekstra ödül verir. Görev kaçarsa ceza zindanı açılır."
+      },
+      "level": {
+        "title": "Seviye atla",
+        "body": "XP biriktikçe seviye atlarsın, her seviyede 5 stat puanı dağıtırsın."
+      }
+    },
+    "quest": {
+      "title": "İLK GÖREV",
+      "line": "[GÖREV] İlk antrenmanını kaydet.",
+      "body": "Ödül: XP, stat ilerlemesi ve Sistem'in güveni.",
+      "start": "Antrenmana başla",
+      "later": "Sonra"
+    }
   }
 }

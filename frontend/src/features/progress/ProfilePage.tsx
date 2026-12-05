@@ -12,6 +12,7 @@ import { CountUp, PROGRESS_KEY, useProgress } from './hooks'
 import { formatDerived, levelPercent, pendingTotal, previewAllocation } from './logic'
 import { progressApi } from './progressApi'
 import type { Progress, Stat, StatCode } from './types'
+import { SkeletonList } from '../../system-ui/states'
 
 /**
  * Profile tab (spec §9): 3D character area (placeholder until stage 6) on the left, identity, level, XP/HP/MP and the
@@ -25,7 +26,7 @@ export function ProfilePage() {
   const [compare, setCompare] = useState(false)
 
   if (error) return <p className="text-red-300">{t('errors.generic')}</p>
-  if (!progress || !profile.data) return <p className="text-slate-400">{t('common.loading')}</p>
+  if (!progress || !profile.data) return <SkeletonList rows={4} />
   const p = profile.data
   const maxHp = progress.derived.find((d) => d.key === 'maxHp')?.value ?? 0
   const maxMp = progress.derived.find((d) => d.key === 'maxMp')?.value ?? 0

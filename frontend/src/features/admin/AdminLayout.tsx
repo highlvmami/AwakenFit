@@ -18,6 +18,7 @@ export function AdminLayout() {
     { to: '/admin/balance', label: t('admin.balance') },
     { to: '/admin/content', label: t('admin.content.title') },
     { to: '/admin/motivation-balance', label: t('admin.motivationBalance.title') },
+    { to: '/admin/interface', label: t('admin.interface.title') },
     { to: '/admin/audit', label: t('admin.audit') },
     { to: '/admin/flags', label: t('admin.flags') },
     { to: '/admin/version', label: t('admin.version') },

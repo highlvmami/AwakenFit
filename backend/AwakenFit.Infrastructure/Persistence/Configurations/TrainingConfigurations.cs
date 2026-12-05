@@ -183,6 +183,7 @@ internal sealed class UserSettingsConfiguration : IEntityTypeConfiguration<UserS
         b.Property(s => s.AvailablePlatesKg).AsJson().HasMaxLength(400);
         b.Property(s => s.RestOverrides).AsJson().HasMaxLength(12000);
         b.Property(s => s.TimeZoneId).HasMaxLength(64);
+        b.Property(s => s.Ui).AsJson().HasMaxLength(1000);
     }
 }
 

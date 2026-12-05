@@ -22,7 +22,7 @@ function Toast({ item }: { item: SystemNotification }) {
   return (
     <div
       role="status"
-      className={`animate-system-toast pointer-events-auto w-full max-w-sm rounded-sm border bg-[#071226]/95 px-4 py-3 shadow-[0_0_24px_#38bdf833] backdrop-blur ${border[item.variant]}`}
+      className={`animate-system-toast pointer-events-auto w-full max-w-sm rounded-sm border bg-[#071226]/95 px-4 py-3 shadow-[0_0_24px_color-mix(in_srgb,var(--glow)_20%,transparent)] backdrop-blur ${border[item.variant]}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>

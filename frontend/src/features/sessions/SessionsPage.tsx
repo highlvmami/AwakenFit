@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { notify } from '../../system-ui/notificationStore'
 import { useAuthStore } from '../auth/authStore'
+import { SkeletonList } from '../../system-ui/states'
 
 interface Session {
   id: string
@@ -49,7 +50,7 @@ export function SessionsPage() {
       <h1 className="text-xl font-bold tracking-[0.2em] text-sky-200 uppercase">{t('sessions.title')}</h1>
       <p className="text-sm text-slate-400">{t('sessions.subtitle')}</p>
 
-      {sessions.isLoading && <p>{t('common.loading')}</p>}
+      {sessions.isLoading && <SkeletonList rows={2} />}
       <ul className="space-y-3">
         {sessions.data?.map((s) => (
           <li key={s.id} className="system-card flex flex-wrap items-center justify-between gap-3">

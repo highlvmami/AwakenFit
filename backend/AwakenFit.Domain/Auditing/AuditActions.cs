@@ -28,4 +28,5 @@ public static class AuditActions
     public const string ContentUpdated = "content.updated";
     public const string ContentDeleted = "content.deleted";
     public const string MotivationAdjusted = "motivation.adjusted";
+    public const string OnboardingReset = "user.onboarding-reset";
 }

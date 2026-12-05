@@ -16,6 +16,7 @@ import { useInvalidateProgress, useSourceName } from '../progress/hooks'
 import { trainingApi } from './trainingApi'
 import { loc, type Exercise, type GroupType, type Intensity, type Sport, type WeightUnit } from './types'
 import { distanceLabel, formatDuration, fromDisplayDistance, pace, toDisplayDistance, toDisplayWeight, weightLabel } from './units'
+import { SkeletonList } from '../../system-ui/states'
 
 const WARMUP_DISMISSED = 'af-warmup-dismissed'
 
@@ -51,7 +52,7 @@ export function LoggerPage() {
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
 
   if (!draft) return finished.current ? null : <Navigate to="/train" replace />
-  if (!sport) return <p className="text-center text-slate-400">{t('common.loading')}</p>
+  if (!sport) return <SkeletonList rows={3} />
 
   const isSession = sport.loggingMode === 'Session'
   const updateExercise = (uid: string, fn: (e: DraftExercise) => DraftExercise) =>

@@ -20,6 +20,11 @@ public class UserSettings
     public bool RestVibration { get; private set; } = true;
     public string? TimeZoneId { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
+    /// <summary>G4/G5/M10 — null until the user changes something; the admin defaults apply until then.</summary>
+    public UiPreferences? Ui { get; private set; }
+    /// <summary>G6 — when the Awakening onboarding was finished or skipped.</summary>
+    public DateTimeOffset? OnboardingCompletedAt { get; private set; }
+    public DateTimeOffset? HealthNoticeAcceptedAt { get; private set; }
 
     private UserSettings() { }
 
@@ -51,6 +56,32 @@ public class UserSettings
         RestSound = restSound;
         RestVibration = restVibration;
         TimeZoneId = string.IsNullOrWhiteSpace(timeZoneId) ? null : timeZoneId.Trim();
+        UpdatedAt = now;
+    }
+
+    public void SetUi(UiPreferences ui, DateTimeOffset now)
+    {
+        ui.Validate();
+        Ui = ui;
+        UpdatedAt = now;
+    }
+
+    public void CompleteOnboarding(DateTimeOffset now)
+    {
+        OnboardingCompletedAt ??= now;
+        UpdatedAt = now;
+    }
+
+    public void AcceptHealthNotice(DateTimeOffset now)
+    {
+        HealthNoticeAcceptedAt = now;
+        UpdatedAt = now;
+    }
+
+    public void ResetOnboarding(DateTimeOffset now)
+    {
+        OnboardingCompletedAt = null;
+        HealthNoticeAcceptedAt = null;
         UpdatedAt = now;
     }
 }

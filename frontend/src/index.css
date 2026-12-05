@@ -15,12 +15,13 @@
 }
 
 html, body, #root { min-height: 100%; }
+html { overscroll-behavior-y: contain; }
 body {
   margin: 0;
   font-family: var(--font-system);
   background:
-    radial-gradient(1200px 600px at 50% -20%, #0e2a52 0%, transparent 60%),
-    var(--color-system-bg);
+    radial-gradient(1200px 600px at 50% -20%, var(--bg-glow) 0%, transparent 60%),
+    var(--bg-base);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -30,7 +31,7 @@ body {
   @apply w-full rounded-sm border border-sky-400/40 bg-slate-950/60 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:border-sky-300 focus:outline-none;
 }
 .system-button {
-  @apply inline-flex items-center justify-center gap-2 rounded-sm border border-sky-400/70 bg-sky-400/10 px-4 py-2 font-semibold tracking-wider text-sky-200 uppercase transition hover:bg-sky-400/20 hover:shadow-[0_0_16px_#38bdf866] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-sm border border-sky-400/70 bg-sky-400/10 px-4 py-2 font-semibold tracking-wider text-sky-200 uppercase transition hover:bg-sky-400/20 hover:shadow-[0_0_16px_color-mix(in_srgb,var(--glow)_40%,transparent)] disabled:cursor-not-allowed disabled:opacity-50;
 }
 .system-button-ghost {
   @apply inline-flex items-center justify-center gap-2 rounded-sm border border-slate-500/40 px-4 py-2 text-slate-300 transition hover:border-sky-400/60 hover:text-sky-200 disabled:opacity-50;
@@ -39,7 +40,7 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-sm border border-red-400/70 bg-red-400/10 px-4 py-2 font-semibold text-red-200 uppercase transition hover:bg-red-400/20 disabled:opacity-50;
 }
 .system-card {
-  @apply rounded-sm border border-sky-400/30 bg-system-panel/70 p-4 shadow-[0_0_24px_#38bdf81a] backdrop-blur;
+  @apply rounded-sm border border-sky-400/30 bg-system-panel/70 p-4 shadow-[0_0_24px_color-mix(in_srgb,var(--glow)_10%,transparent)] backdrop-blur;
 }
 
 /* A1 — System window animation */
@@ -78,3 +79,158 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-levelup-dim, .animate-levelup-burst, .animate-levelup-text { animation: none; }
 }
+
+/* ---------- Stage 5 ---------- */
+
+/* G4 — themes. Every component uses the sky/cyan scale, so a theme re-maps that scale (and the glow colour). */
+:root { --glow: #38bdf8; --bg-base: #050b1a; --bg-glow: #0e2a52; }
+:root[data-theme="crimson"] {
+  --color-system-panel: #1f0a10;
+  --glow: #fb7185; --bg-base: #1a0509; --bg-glow: #3d0a16;
+  --color-system-line: #fb7185; --color-system-glow: #fda4af;
+  --color-sky-50: #fff1f2;
+  --color-sky-100: #ffe4e6;
+  --color-sky-200: #fecdd3;
+  --color-sky-300: #fda4af;
+  --color-sky-400: #fb7185;
+  --color-sky-500: #f43f5e;
+  --color-sky-600: #e11d48;
+  --color-sky-700: #be123c;
+  --color-sky-800: #9f1239;
+  --color-sky-900: #881337;
+  --color-sky-950: #4c0519;
+  --color-cyan-50: #fff1f2;
+  --color-cyan-100: #ffe4e6;
+  --color-cyan-200: #fecdd3;
+  --color-cyan-300: #fda4af;
+  --color-cyan-400: #fb7185;
+  --color-cyan-500: #f43f5e;
+  --color-cyan-600: #e11d48;
+  --color-cyan-700: #be123c;
+  --color-cyan-800: #9f1239;
+  --color-cyan-900: #881337;
+  --color-cyan-950: #4c0519;
+}
+:root[data-theme="shadow"] {
+  --color-system-panel: #150b2b;
+  --glow: #a78bfa; --bg-base: #0c0518; --bg-glow: #271047;
+  --color-system-line: #a78bfa; --color-system-glow: #c4b5fd;
+  --color-sky-50: #f5f3ff;
+  --color-sky-100: #ede9fe;
+  --color-sky-200: #ddd6fe;
+  --color-sky-300: #c4b5fd;
+  --color-sky-400: #a78bfa;
+  --color-sky-500: #8b5cf6;
+  --color-sky-600: #7c3aed;
+  --color-sky-700: #6d28d9;
+  --color-sky-800: #5b21b6;
+  --color-sky-900: #4c1d95;
+  --color-sky-950: #2e1065;
+  --color-cyan-50: #f5f3ff;
+  --color-cyan-100: #ede9fe;
+  --color-cyan-200: #ddd6fe;
+  --color-cyan-300: #c4b5fd;
+  --color-cyan-400: #a78bfa;
+  --color-cyan-500: #8b5cf6;
+  --color-cyan-600: #7c3aed;
+  --color-cyan-700: #6d28d9;
+  --color-cyan-800: #5b21b6;
+  --color-cyan-900: #4c1d95;
+  --color-cyan-950: #2e1065;
+}
+:root[data-theme="emerald"] {
+  --color-system-panel: #062016;
+  --glow: #34d399; --bg-base: #03130d; --bg-glow: #073b2a;
+  --color-system-line: #34d399; --color-system-glow: #6ee7b7;
+  --color-sky-50: #ecfdf5;
+  --color-sky-100: #d1fae5;
+  --color-sky-200: #a7f3d0;
+  --color-sky-300: #6ee7b7;
+  --color-sky-400: #34d399;
+  --color-sky-500: #10b981;
+  --color-sky-600: #059669;
+  --color-sky-700: #047857;
+  --color-sky-800: #065f46;
+  --color-sky-900: #064e3b;
+  --color-sky-950: #022c22;
+  --color-cyan-50: #ecfdf5;
+  --color-cyan-100: #d1fae5;
+  --color-cyan-200: #a7f3d0;
+  --color-cyan-300: #6ee7b7;
+  --color-cyan-400: #34d399;
+  --color-cyan-500: #10b981;
+  --color-cyan-600: #059669;
+  --color-cyan-700: #047857;
+  --color-cyan-800: #065f46;
+  --color-cyan-900: #064e3b;
+  --color-cyan-950: #022c22;
+}
+
+/* M10 — colour-blind friendly palette: success becomes blue and danger becomes orange (no red/green pairs). */
+:root[data-palette="colorblind"] {
+  --color-emerald-50: #eff6ff;
+  --color-emerald-100: #dbeafe;
+  --color-emerald-200: #bfdbfe;
+  --color-emerald-300: #93c5fd;
+  --color-emerald-400: #60a5fa;
+  --color-emerald-500: #3b82f6;
+  --color-emerald-600: #2563eb;
+  --color-emerald-700: #1d4ed8;
+  --color-emerald-800: #1e40af;
+  --color-emerald-900: #1e3a8a;
+  --color-emerald-950: #172554;
+  --color-red-50: #fff7ed;
+  --color-red-100: #ffedd5;
+  --color-red-200: #fed7aa;
+  --color-red-300: #fdba74;
+  --color-red-400: #fb923c;
+  --color-red-500: #f97316;
+  --color-red-600: #ea580c;
+  --color-red-700: #c2410c;
+  --color-red-800: #9a3412;
+  --color-red-900: #7c2d12;
+  --color-red-950: #431407;
+  --color-rose-50: #fff7ed;
+  --color-rose-100: #ffedd5;
+  --color-rose-200: #fed7aa;
+  --color-rose-300: #fdba74;
+  --color-rose-400: #fb923c;
+  --color-rose-500: #f97316;
+  --color-rose-600: #ea580c;
+  --color-rose-700: #c2410c;
+  --color-rose-800: #9a3412;
+  --color-rose-900: #7c2d12;
+  --color-rose-950: #431407;
+  --color-system-success: #60a5fa; --color-system-danger: #fb923c;
+}
+
+/* M10 — large text. Tailwind sizes are rem based, so scaling the root scales the whole interface. */
+:root[data-text-size="large"] { font-size: 112.5%; }
+:root[data-text-size="xlarge"] { font-size: 125%; }
+
+/* M10 — reduced motion chosen in settings (the "auto" mode follows the OS through the media queries above). */
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* M10 — keyboard users get a visible skip link. */
+.skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 100; }
+.skip-link:focus { top: 0.5rem; }
+
+/* M2 — skeleton shimmer */
+@keyframes skeleton-shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.skeleton {
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1e293b 25%, color-mix(in srgb, var(--glow) 18%, #1e293b) 50%, #1e293b 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* G6 — onboarding: typed System text and the awakening light */
+@keyframes awaken-rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes awaken-pulse { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: .8; transform: scale(1.05); } }
+.animate-awaken-rise { animation: awaken-rise 700ms cubic-bezier(.2,.8,.2,1) both; }
+.animate-awaken-pulse { animation: awaken-pulse 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-awaken-rise, .animate-awaken-pulse { animation: none; } }

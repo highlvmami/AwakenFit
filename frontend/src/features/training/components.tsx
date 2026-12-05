@@ -129,7 +129,7 @@ export function E1rmChart({ points, unit }: { points: SessionPoint[]; unit: Weig
       <line x1={P} y1={H - P} x2={W - P} y2={H - P} stroke="#334155" />
       <text x={4} y={y(max) + 4} className="fill-slate-400 text-[10px]">{max}</text>
       <text x={4} y={y(min) + 4} className="fill-slate-400 text-[10px]">{min}</text>
-      <path d={path} fill="none" stroke="#38bdf8" strokeWidth={2} style={{ filter: 'drop-shadow(0 0 4px #38bdf8)' }} />
+      <path d={path} fill="none" strokeWidth={2} style={{ stroke: 'var(--glow)', filter: 'drop-shadow(0 0 4px var(--glow))' }} />
       {values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3} className="fill-sky-200"><title>{`${fmt(data[i].date)}: ${v}`}</title></circle>)}
       <text x={P} y={H - 8} className="fill-slate-500 text-[10px]">{fmt(data[0].date)}</text>
       <text x={W - P} y={H - 8} textAnchor="end" className="fill-slate-500 text-[10px]">{fmt(data[data.length - 1].date)}</text>
@@ -180,7 +180,7 @@ export function UndoToast() {
   }, [item, clear])
   if (!item) return null
   return (
-    <div role="status" className="animate-system-toast fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-sm border border-sky-400/50 bg-[#0b1730] px-4 py-2 shadow-[0_0_24px_#38bdf844]">
+    <div role="status" className="animate-system-toast fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-sm border border-sky-400/50 bg-[#0b1730] px-4 py-2 shadow-[0_0_24px_color-mix(in_srgb,var(--glow)_27%,transparent)]">
       <span className="text-sm">{item.label}</span>
       <button type="button" className="system-button px-3 py-1 text-sm" disabled={busy}
         onClick={async () => { setBusy(true); try { await item.undo() } finally { setBusy(false); clear() } }}>{t('training.undo')}</button>

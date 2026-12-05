@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import type { TFunction } from 'i18next'
 import { notify } from '../../system-ui/notificationStore'
 import { haptic } from './haptics'
+import { playSound } from '../../system-ui/sound'
 import { PROGRESS_KEY, useProgress, useCountUp } from './hooks'
 import { progressApi } from './progressApi'
 import type { RewardSummary } from './types'
@@ -34,6 +35,7 @@ export function LevelUpCinematic() {
   useEffect(() => {
     if (!pending) return
     void haptic('levelUp')
+    playSound('levelUp')
     const id = window.setTimeout(() => setPhase('play'), 50)
     return () => window.clearTimeout(id)
   }, [pending?.level]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -48,11 +50,11 @@ export function LevelUpCinematic() {
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 animate-levelup-dim" role="dialog" aria-modal="true" aria-labelledby="levelup-title">
-      <div className="pointer-events-none absolute h-[140vmax] w-[140vmax] rounded-full bg-[radial-gradient(circle,#e0f2fe_0%,#38bdf8_12%,#0ea5e900_45%)] animate-levelup-burst" aria-hidden />
+      <div className="pointer-events-none absolute h-[140vmax] w-[140vmax] rounded-full bg-[radial-gradient(circle,#e0f2fe_0%,var(--glow)_12%,#0ea5e900_45%)] animate-levelup-burst" aria-hidden />
       <div className="relative flex flex-col items-center gap-3 px-6 text-center">
         <p className="text-sm tracking-[0.4em] text-sky-300 uppercase animate-levelup-text">[{t('progress.levelUp.system')}]</p>
-        <h2 id="levelup-title" lang="en" className="text-5xl font-black tracking-[0.25em] text-white drop-shadow-[0_0_24px_#38bdf8] animate-levelup-text sm:text-7xl">LEVEL UP</h2>
-        <p className="text-7xl font-black text-sky-200 drop-shadow-[0_0_18px_#38bdf8]" aria-live="polite">{Math.round(shownLevel)}</p>
+        <h2 id="levelup-title" lang="en" className="text-5xl font-black tracking-[0.25em] text-white drop-shadow-[0_0_24px_var(--glow)] animate-levelup-text sm:text-7xl">LEVEL UP</h2>
+        <p className="text-7xl font-black text-sky-200 drop-shadow-[0_0_18px_var(--glow)]" aria-live="polite">{Math.round(shownLevel)}</p>
         <div className="system-card mt-2 flex flex-col gap-1 text-sm animate-system-open">
           <p>{t('progress.levelUp.points', { count: gained })}</p>
           <p className="text-slate-400">{t('progress.levelUp.restored')}</p>
@@ -84,7 +86,7 @@ export function announceReward(reward: RewardSummary | null | undefined, t: TFun
   })
   for (const r of reward.records) {
     void haptic('record')
-    notify({ variant: 'success', title: t('progress.reward.recordTitle'), message: t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) }), duration: 7000 })
+    notify({ variant: 'success', title: t('progress.reward.recordTitle'), message: t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) }), duration: 7000 }, 'record')
   }
   if (reward.records.length === 0) void haptic('quest')
   announceEarned(reward.earned, t)
@@ -104,7 +106,7 @@ export function announceEarned(earned: Earned[] | null | undefined, t: TFunction
         message: [e.kind === 'streak' ? t('quests.earned.streakDays', { n: e.detail }) : loc(e.name, lang),
           e.kind === 'achievement' && e.detail ? t(`quests.tiers.${e.detail}`) : null, parts.join(' · ')].filter(Boolean).join('\n'),
         duration: 7000,
-      })
+      }, 'quest')
     }, 600 * (i + 1))
   })
 }

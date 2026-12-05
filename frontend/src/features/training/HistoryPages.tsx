@@ -13,6 +13,8 @@ import { loc, type Workout } from './types'
 import type { RewardSummary } from '../progress/types'
 import { useSourceName } from '../progress/hooks'
 import { distanceLabel, formatDuration, pace, toDisplayDistance, toDisplayWeight, weightLabel } from './units'
+import { EmptyState, SkeletonList } from '../../system-ui/states'
+import { SwipeRow } from '../../system-ui/gestures'
 
 function StatusBadge({ w }: { w: Workout }) {
   const { t } = useTranslation()
@@ -59,15 +61,16 @@ export function HistoryPage() {
           <button type="button" className="mt-1 text-xs underline" onClick={clearFailed}>{t('common.close')}</button>
         </div>
       )}
-      {q.isLoading && <p className="text-slate-400">{t('common.loading')}</p>}
+      {q.isLoading && <SkeletonList />}
       {q.error && <p className="text-red-300">{translateError(q.error)}</p>}
-      {q.data?.items.length === 0 && <p className="py-6 text-center text-slate-500">{t('training.history.empty')}</p>}
+      {q.data?.items.length === 0 && <EmptyState icon="📜" title={t('empty.history.title')} body={t('empty.history.body')} action={{ to: '/train', label: t('empty.history.action') }} />}
       <ul className="space-y-2">
         {q.data?.items.map((w) => {
           const sport = sportById.get(w.sportId)
           const sets = w.exercises.reduce((n, e) => n + e.sets.length, 0)
           return (
-            <li key={w.id} className="system-card flex items-center justify-between gap-3">
+            <SwipeRow key={w.id} label={t('common.delete')} onSwipe={() => remove.mutate(w.id)}>
+            <div className="system-card flex items-center justify-between gap-3">
               <Link to={`/history/${w.id}`} className="min-w-0 flex-1">
                 <p className="font-semibold">{sport?.icon} {sport ? loc(sport.name, lang) : '…'} <StatusBadge w={w} /></p>
                 <p className="text-xs text-slate-400">
@@ -78,7 +81,8 @@ export function HistoryPage() {
                 </p>
               </Link>
               <button type="button" className="system-button-ghost px-3 py-1 text-sm" disabled={remove.isPending} onClick={() => remove.mutate(w.id)}>{t('common.delete')}</button>
-            </li>
+            </div>
+            </SwipeRow>
           )
         })}
       </ul>
@@ -103,7 +107,7 @@ export function WorkoutDetailPage() {
   const q = useQuery({ queryKey: ['workout', id], queryFn: () => trainingApi.workout(id) })
   const [saving, setSaving] = useState(false)
   const lang = i18n.language
-  if (q.isLoading) return <p className="text-center text-slate-400">{t('common.loading')}</p>
+  if (q.isLoading) return <SkeletonList rows={3} />
   if (!q.data) return <p className="text-center text-red-300">{translateError(q.error)}</p>
   const w = q.data
   const sport = sports.data?.find((s) => s.id === w.sportId)

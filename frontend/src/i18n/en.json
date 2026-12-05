@@ -32,7 +32,8 @@
     "settings": "Settings",
     "profile": "Profile",
     "account": "Account",
-    "quests": "Quests"
+    "quests": "Quests",
+    "appearance": "Appearance"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -94,7 +95,7 @@
   "home": {
     "title": "System Status",
     "greeting": "Your awakening has begun, {{name}}.",
-    "stage": "Stage 4: quests, streaks, achievements and the weekly report are live.",
+    "stage": "Stage 5: themes, sound, accessibility and the Awakening introduction are live.",
     "version": "Version",
     "webVersion": "Web version",
     "nativeVersion": "App version",
@@ -304,6 +305,10 @@
         "combo": "Same day: at least minDistinctSports different sports and the requiredCategories (Strength, Cardio, Mobility, Team, Racket, Combat)",
         "message": "text: the [SYSTEM] line · weight: pick weight · date: shown only that day (YYYY-MM-DD) or null",
         "lock": "feature: feature key (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: unlock level"
+      },
+      "mode": {
+        "form": "Form",
+        "json": "JSON"
       }
     },
     "motivationBalance": {
@@ -364,12 +369,59 @@
       "gold": "Gold",
       "diamonds": "Diamonds",
       "stats": "Stats",
-      "bonusPoints": "Bonus points"
+      "bonusPoints": "Bonus points",
+      "name": "Name",
+      "description": "Description",
+      "hint": "Hint",
+      "icon": "Icon",
+      "kind": "Kind",
+      "metric": "Metric",
+      "filter": "Filter",
+      "sportId": "Sport",
+      "exerciseId": "Exercise",
+      "muscle": "Muscle",
+      "category": "Category",
+      "baseTarget": "Base target",
+      "targetPerLevel": "Target per level",
+      "minTarget": "Min target",
+      "maxTarget": "Max target",
+      "window": "Window",
+      "minLevel": "Min level",
+      "weight": "Pick weight",
+      "tiers": "Tiers",
+      "tier": "Tier",
+      "threshold": "Threshold",
+      "secret": "Secret",
+      "steps": "Steps",
+      "target": "Target",
+      "minDistinctSports": "Min different sports",
+      "requiredCategories": "Required categories",
+      "text": "Text",
+      "date": "Date",
+      "feature": "Feature",
+      "tr": "Turkish",
+      "en": "English",
+      "alwaysOffered": "Offer to everyone (ignore recent training)"
     },
     "motivationEnums": {
       "NoQuestCompleted": "No daily quest completed",
       "NotAllCompleted": "Any daily quest left",
-      "NoWorkout": "No workout at all"
+      "NoWorkout": "No workout at all",
+      "Daily": "Daily",
+      "Weekly": "Weekly",
+      "Hidden": "Hidden",
+      "Day": "Day",
+      "Week": "Week",
+      "AllTime": "All time",
+      "Bronze": "Bronze",
+      "Silver": "Silver",
+      "Gold": "Gold",
+      "Strength": "Strength",
+      "Cardio": "Cardio",
+      "Mobility": "Mobility",
+      "Team": "Team sports",
+      "Racket": "Racket sports",
+      "Combat": "Combat sports"
     },
     "userMotivation": {
       "title": "{{name}} · quests",
@@ -383,6 +435,18 @@
       "cleared": "Penalty cleared.",
       "rerolled": "Quests re-rolled.",
       "granted": "Reward sent."
+    },
+    "interface": {
+      "title": "Interface",
+      "help": "Default theme, text size and sound for new users; onboarding and health notice. A user's own choice always wins.",
+      "defaults": "Default appearance",
+      "onboarding": "Onboarding and health notice",
+      "onboardingEnabled": "Show the Awakening introduction to new users",
+      "onboardingHelp": "Even when off, the health notice is still shown once at first login.",
+      "healthTr": "Health notice (Turkish)",
+      "healthEn": "Health notice (English)",
+      "resetOnboarding": "Show introduction again",
+      "onboardingReset": "The user will see the introduction on next launch."
     }
   },
   "errors": {
@@ -442,7 +506,8 @@
     "GRANT_INVALID": "The reward values are not valid.",
     "DIFFICULTY_INVALID": "Difficulty must be within the allowed range.",
     "CONTENT_INVALID": "The content definition is not valid.",
-    "CONTENT_TYPE_UNKNOWN": "Unknown content type."
+    "CONTENT_TYPE_UNKNOWN": "Unknown content type.",
+    "UI_INVALID": "Invalid appearance setting."
   },
   "notFound": {
     "title": "Gate Not Found",
@@ -653,7 +718,8 @@
       "mismatch": "New passwords don't match.",
       "requiredTitle": "You need to change your password",
       "requiredBody": "An admin gave you a temporary password. Set your own to continue."
-    }
+    },
+    "prefsMoved": "Theme, sound, text size and haptics are on the Appearance page."
   },
   "progress": {
     "title": "Hunter Profile",
@@ -1041,5 +1107,127 @@
     },
     "homeTitle": "Today's quests",
     "homeSummary": "{{done}} of {{total}} daily quests done."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
+  "gestures": {
+    "pull": "Pull to refresh",
+    "release": "Release",
+    "refreshing": "Refreshing"
+  },
+  "empty": {
+    "history": {
+      "title": "No workouts yet",
+      "body": "Your first gate awaits, Hunter. Log your first workout and earn XP.",
+      "action": "Start training"
+    },
+    "records": {
+      "title": "No records yet"
+    },
+    "goals": {
+      "body": "Set a goal and the System will give you a helper quest every week."
+    },
+    "library": {
+      "title": "No exercises found",
+      "body": "Try another search or muscle filter."
+    },
+    "templates": {
+      "title": "No programs of your own",
+      "body": "Open a workout in your history and use \"Save as template\" to build your own program."
+    }
+  },
+  "appearance": {
+    "theme": "Theme",
+    "themes": {
+      "system": "System (blue)",
+      "crimson": "Crimson Gate",
+      "shadow": "Shadow",
+      "emerald": "Emerald"
+    },
+    "accessibility": "Accessibility",
+    "textSize": "Text size",
+    "textSizes": {
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "palette": "Colour palette",
+    "palettes": {
+      "default": "Default",
+      "colorblind": "Colour-blind friendly"
+    },
+    "sampleSuccess": "Success colour",
+    "sampleDanger": "Danger colour",
+    "motion": "Animations",
+    "motions": {
+      "auto": "Follow device",
+      "reduced": "Reduce",
+      "full": "Full"
+    },
+    "sound": "Sound and music",
+    "effects": "Sound effects",
+    "effectsVolume": "Effects volume",
+    "sounds": {
+      "notify": "Notification",
+      "quest": "Quest",
+      "levelUp": "Level up"
+    },
+    "music": "Background music",
+    "musicVolume": "Music volume",
+    "health": "Health notice",
+    "replayOnboarding": "Replay the introduction"
+  },
+  "onboarding": {
+    "title": "Awakening",
+    "progress": "Step {{n}}/{{total}}",
+    "skip": "Skip introduction",
+    "healthFallback": "AwakenFit does not give medical advice. Stop training if you feel pain or discomfort.",
+    "awaken": {
+      "title": "SYSTEM",
+      "line1": "[SYSTEM] {{name}}, you have met the conditions to become a Player.",
+      "line2": "From now on every workout makes you stronger. Do you accept?",
+      "accept": "I accept",
+      "refuse": "Refuse",
+      "refused": "[SYSTEM] Refusal is not an option. Try again, Hunter."
+    },
+    "health": {
+      "title": "HEALTH NOTICE",
+      "agree": "I have read and understood this.",
+      "accept": "Continue"
+    },
+    "hunter": {
+      "title": "HUNTER REGISTRATION",
+      "sports": "Your favourite sports (up to 5):",
+      "unit": "Weight unit:",
+      "theme": "System colour:",
+      "character": "You will design your 3D character in Stage 6. For now the System knows you by these choices."
+    },
+    "system": {
+      "title": "HOW THE SYSTEM WORKS",
+      "train": {
+        "title": "Train",
+        "body": "Every sport counts: sets, reps, time, distance. Logging works offline too."
+      },
+      "stats": {
+        "title": "Your stats grow",
+        "body": "Each exercise trains its stats. Higher stats take more work."
+      },
+      "quests": {
+        "title": "Clear quests",
+        "body": "Daily quests, streaks and achievements give extra rewards. Skip them and a Penalty Dungeon opens."
+      },
+      "level": {
+        "title": "Level up",
+        "body": "XP levels you up, and every level gives 5 stat points to spend."
+      }
+    },
+    "quest": {
+      "title": "FIRST QUEST",
+      "line": "[QUEST] Log your first workout.",
+      "body": "Reward: XP, stat progress and the System's trust.",
+      "start": "Start training",
+      "later": "Later"
+    }
   }
 }

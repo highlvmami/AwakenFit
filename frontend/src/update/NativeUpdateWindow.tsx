@@ -130,7 +130,7 @@ export function NativeUpdateWindow() {
         <div aria-live="polite">
           <p className="text-sm">{step === 'verifying' ? t('update.verifying') : t('update.downloading', { percent })}</p>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-sm bg-slate-800" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-            <div className="h-full bg-sky-400 shadow-[0_0_12px_#38bdf8] transition-[width]" style={{ width: `${percent}%` }} />
+            <div className="h-full bg-sky-400 shadow-[0_0_12px_var(--glow)] transition-[width]" style={{ width: `${percent}%` }} />
           </div>
         </div>
       )}

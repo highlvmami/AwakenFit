@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useExerciseMap, useSports } from '../training/catalog'
 import { loc } from '../training/types'
 import { easeValue } from './logic'
+import { prefersReducedMotion } from '../../system-ui/prefs'
 import { progressApi } from './progressApi'
 
 export const PROGRESS_KEY = ['progress'] as const
@@ -24,7 +25,6 @@ export function useInvalidateProgress() {
   }
 }
 
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** M7 — animates a number from its previous value to the new one. */
 export function useCountUp(target: number, durationMs = 700): number {
@@ -32,7 +32,7 @@ export function useCountUp(target: number, durationMs = 700): number {
   const from = useRef(target)
   useEffect(() => {
     const start = from.current
-    if (start === target || reducedMotion()) {
+    if (start === target || prefersReducedMotion()) {
       from.current = target
       setShown(target)
       return

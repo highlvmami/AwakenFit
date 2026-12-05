@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { SystemVariant } from './SystemWindow'
+import { playSound, type SoundEffect } from './sound'
 
 export interface SystemNotification {
   id: number
@@ -29,4 +30,8 @@ export const useNotificationStore = create<NotificationState>((set) => ({
   dismiss: (id) => set((s) => ({ items: s.items.filter((i) => i.id !== id) })),
 }))
 
-export const notify = (n: Parameters<NotificationState['push']>[0]) => useNotificationStore.getState().push(n)
+/** Shows a toast and plays the matching G5 sound (pass `false` for silence or another effect to override). */
+export const notify = (n: Parameters<NotificationState['push']>[0], sound?: SoundEffect | false) => {
+  if (sound !== false) playSound(sound ?? (n.variant && n.variant !== 'info' ? n.variant : 'notify'))
+  return useNotificationStore.getState().push(n)
+}
