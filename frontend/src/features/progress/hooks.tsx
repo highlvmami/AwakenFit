@@ -20,6 +20,7 @@ export function useInvalidateProgress() {
     void qc.invalidateQueries({ queryKey: ['profile'] })
     void qc.invalidateQueries({ queryKey: ['body'] })
     void qc.invalidateQueries({ queryKey: ['records'] })
+    void qc.invalidateQueries({ queryKey: ['motivation'] })
   }
 }
 

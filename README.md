@@ -33,6 +33,35 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 
 ## Ekran görüntüleri
 
+### Görevler ve motivasyon
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/quests.png" alt="Görevler" /></td>
+    <td width="50%"><img src="docs/screenshots/daily-bonus.png" alt="Günlük giriş ödülü" /></td>
+  </tr>
+  <tr>
+    <td>Günlük ve haftalık görevler, seri, gizli görevler, dinlenme günü ve uyku</td>
+    <td>7 günlük giriş ödülü</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/achievements.png" alt="Başarımlar" /></td>
+    <td><img src="docs/screenshots/chains.png" alt="Zincirler" /></td>
+  </tr>
+  <tr>
+    <td>Rozet duvarı: bronz, gümüş, altın kademeler ve gizli başarımlar</td>
+    <td>Spora özel görev zincirleri</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/report.png" alt="Haftalık rapor" /></td>
+    <td><img src="docs/screenshots/goals.png" alt="Hedefler" /></td>
+  </tr>
+  <tr>
+    <td>Haftalık rapor ve aktivite takvimi</td>
+    <td>Kişisel hedefler ve haftalık yardımcı görevler</td>
+  </tr>
+</table>
+
 ### Profil ve statlar
 
 <table>
@@ -86,10 +115,10 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 ### Telefonda
 
 <p>
+  <img src="docs/screenshots/mobile-quests.png" alt="Mobil görevler" width="24%" />
   <img src="docs/screenshots/mobile-profile.png" alt="Mobil profil" width="24%" />
   <img src="docs/screenshots/mobile-body.png" alt="Mobil kas haritası" width="24%" />
   <img src="docs/screenshots/mobile-train.png" alt="Mobil antrenman" width="24%" />
-  <img src="docs/screenshots/mobile-login.png" alt="Mobil giriş" width="24%" />
 </p>
 
 ### Yönetim paneli
@@ -103,6 +132,14 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
     <td>Oyun dengesi: XP eğrisi, stat maliyeti, yorgunluk, hile limitleri</td>
     <td>Kullanıcı ilerlemesini düzenleme, sıfırlama, geçici şifre</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-content.png" alt="Görev içeriği" /></td>
+    <td><img src="docs/screenshots/admin-user-quests.png" alt="Kullanıcı görevleri" /></td>
+  </tr>
+  <tr>
+    <td>Görev, başarım, zincir, kombo, mesaj ve kilitleri kod yazmadan ekleme</td>
+    <td>Bir kullanıcının görevleri: cezayı kaldır, yeniden çek, altın/elmas gönder</td>
+  </tr>
 </table>
 
 <details>
@@ -115,6 +152,8 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 | <img src="docs/screenshots/warmup.png" alt="Isınma" /> | <img src="docs/screenshots/workout-detail.png" alt="Antrenman detayı" /> |
 | <img src="docs/screenshots/admin-reviews.png" alt="İnceleme kuyruğu" /> | <img src="docs/screenshots/admin-rules.png" alt="Antrenman kuralları" /> |
 | <img src="docs/screenshots/admin-dashboard.png" alt="Yönetim" /> | <img src="docs/screenshots/admin-audit.png" alt="Denetim kaydı" /> |
+| <img src="docs/screenshots/admin-motivation-balance.png" alt="Motivasyon dengesi" /> | <img src="docs/screenshots/achievement-detail.png" alt="Başarım detayı" /> |
+| <img src="docs/screenshots/mobile-report.png" alt="Mobil rapor" /> | <img src="docs/screenshots/mobile-login.png" alt="Mobil giriş" /> |
 
 </details>
 
@@ -159,8 +198,8 @@ Proje 14 aşamada geliştiriliyor.
 | 1 | Temel altyapı: giriş, oturumlar, yönetim paneli, denetim kaydı, sürüm ve güncelleme, APK | Tamamlandı |
 | 2 | Antrenman kaydı: çoklu spor, programlar, dinlenme sayacı, süper set, RPE, 1RM, çevrimdışı kayıt | Tamamlandı |
 | 3 | XP, statlar ve profil: seviye, puan dağıtma, İncele ve radar, rekorlar, yorgunluk, kas haritası, hile koruması | Tamamlandı |
-| 4 | Görevler ve motivasyon: günlük görevler, seriler, ceza zindanı, başarımlar | Sırada |
-| 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | |
+| 4 | Görevler ve motivasyon: günlük ve haftalık görevler, seri, ceza zindanı, gizli görevler, başarımlar, zincirler, hedefler, haftalık rapor | Tamamlandı |
+| 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | Sırada |
 | 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura | |
 | 7 | Ekipman ve ekonomi: eşyalar, sandıklar, market | |
 | 8 | Savaş: kapılar, boss'lar, rütbe, uyanış ve sınıflar | |
@@ -211,8 +250,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 148 test
-cd frontend && npm test          # frontend: 63 test
+dotnet test                      # backend: 183 test
+cd frontend && npm test          # frontend: 71 test
 ```
 
 ### Android APK

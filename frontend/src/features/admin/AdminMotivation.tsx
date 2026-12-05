@@ -1,0 +1,351 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { SystemWindow } from '../../system-ui/SystemWindow'
+import { notify } from '../../system-ui/notificationStore'
+import { progressText } from '../quests/logic'
+import { adminQuestsApi } from '../quests/questsApi'
+import { CONTENT_TYPES, type ContentItem, type ContentType, type MotivationBalance } from '../quests/types'
+import { loc, type Localized } from '../training/types'
+import { Empty, ErrorText, PageTitle, tableClass } from './shared'
+
+const reward = { xp: 50, gold: 20, diamonds: 0, stats: { STR: 1 }, bonusPoints: 0 }
+const text = (tr: string, en: string) => ({ tr, en })
+
+/** Starting point for a new item of each type; the server validates the full spec. */
+export const CONTENT_TEMPLATES: Record<ContentType, Record<string, unknown>> = {
+  quest: {
+    name: text('Yeni görev', 'New quest'), description: text('', ''), hint: null, icon: '⚔️', kind: 'Daily', metric: 'Workouts',
+    filter: {}, baseTarget: 1, targetPerLevel: 0, minTarget: 1, maxTarget: 100, window: 'Day', reward, minLevel: 1, weight: 10,
+  },
+  achievement: {
+    name: text('Yeni başarım', 'New achievement'), description: text('', ''), icon: '🏅', category: 'training', metric: 'Workouts', filter: {},
+    secret: false, tiers: [{ tier: 'Bronze', threshold: 10, reward }, { tier: 'Silver', threshold: 50, reward }, { tier: 'Gold', threshold: 200, reward }],
+  },
+  chain: {
+    name: text('Yeni zincir', 'New chain'), description: text('', ''), icon: '🔗', minLevel: 2,
+    steps: [{ name: text('Adım 1', 'Step 1'), metric: 'DistanceKm', filter: {}, target: 3, reward }],
+  },
+  combo: {
+    name: text('Yeni kombo', 'New combo'), description: text('', ''), icon: '✨', minDistinctSports: 2, requiredCategories: [], reward,
+  },
+  message: { text: text('[SİSTEM] ...', '[SYSTEM] ...'), weight: 10, date: null },
+  lock: { feature: 'new-feature', name: text('Yeni özellik', 'New feature'), minLevel: 5 },
+}
+
+function specTitle(type: ContentType, spec: Record<string, unknown>, lang: string) {
+  const name = (type === 'message' ? spec.text : spec.name) as Localized | undefined
+  const icon = typeof spec.icon === 'string' ? `${spec.icon} ` : ''
+  return `${icon}${loc(name, lang)}`
+}
+
+function specInfo(type: ContentType, spec: Record<string, unknown>) {
+  switch (type) {
+    case 'quest': return `${spec.kind} · ${spec.metric} · ${spec.baseTarget} · Lv ${spec.minLevel}`
+    case 'achievement': return `${spec.metric} · ${(spec.tiers as { threshold: number }[] | undefined)?.map((x) => x.threshold).join(' / ')}${spec.secret ? ' · secret' : ''}`
+    case 'chain': return `${(spec.steps as unknown[] | undefined)?.length ?? 0} steps · Lv ${spec.minLevel}`
+    case 'combo': return `${spec.minDistinctSports} sports · ${(spec.requiredCategories as string[] | undefined)?.join(', ') || '—'}`
+    case 'message': return `w ${spec.weight}${spec.date ? ` · ${spec.date}` : ''}`
+    case 'lock': return `${spec.feature} · Lv ${spec.minLevel}`
+  }
+}
+
+/** Stage 4 — quests, achievements, chains, combos, System messages and level locks: all data, edited here. */
+export function AdminContent() {
+  const { t, i18n } = useTranslation()
+  const qc = useQueryClient()
+  const [type, setType] = useState<ContentType>('quest')
+  const [filter, setFilter] = useState('')
+  const [editing, setEditing] = useState<{ item: ContentItem | null; key: string; json: string; active: boolean; sort: number } | null>(null)
+  const [jsonError, setJsonError] = useState<string | null>(null)
+  const [del, setDel] = useState<ContentItem | null>(null)
+  const q = useQuery({ queryKey: ['admin', 'content', type], queryFn: () => adminQuestsApi.content(type) })
+  const refresh = () => void qc.invalidateQueries({ queryKey: ['admin', 'content', type] })
+
+  const save = useMutation({
+    mutationFn: () => {
+      const e = editing!
+      const spec = JSON.parse(e.json) as Record<string, unknown>
+      const body = { key: e.key.trim(), spec, isActive: e.active, sortOrder: e.sort }
+      return e.item ? adminQuestsApi.updateContent(type, e.item.id, body) : adminQuestsApi.createContent(type, body)
+    },
+    onSuccess: () => { setEditing(null); refresh(); notify({ variant: 'success', title: t('common.saved') }) },
+  })
+  const remove = useMutation({ mutationFn: (id: string) => adminQuestsApi.deleteContent(type, id), onSuccess: () => { setDel(null); refresh() } })
+  const toggle = useMutation({
+    mutationFn: (i: ContentItem) => adminQuestsApi.updateContent(type, i.id, { key: i.key, spec: i.spec, isActive: !i.isActive, sortOrder: i.sortOrder }),
+    onSuccess: refresh,
+  })
+
+  const open = (item: ContentItem | null) => {
+    setJsonError(null)
+    save.reset()
+    setEditing(item
+      ? { item, key: item.key, json: JSON.stringify(item.spec, null, 2), active: item.isActive, sort: item.sortOrder }
+      : { item: null, key: '', json: JSON.stringify(CONTENT_TEMPLATES[type], null, 2), active: true, sort: (q.data?.length ?? 0) * 10 })
+  }
+  const submit = () => {
+    try {
+      JSON.parse(editing!.json)
+      setJsonError(null)
+      save.mutate()
+    } catch (e) {
+      setJsonError((e as Error).message)
+    }
+  }
+  const rows = (q.data ?? []).filter((i) => !filter || `${i.key} ${specTitle(type, i.spec, i18n.language)}`.toLowerCase().includes(filter.toLowerCase()))
+
+  return (
+    <div>
+      <PageTitle>{t('admin.content.title')}</PageTitle>
+      <p className="mb-3 text-sm text-slate-400">{t('admin.content.help')}</p>
+      <div className="mb-3 flex flex-wrap gap-1" role="tablist">
+        {CONTENT_TYPES.map((x) => (
+          <button key={x} type="button" role="tab" aria-selected={x === type} onClick={() => setType(x)}
+            className={`rounded-sm px-3 py-1.5 text-sm ${x === type ? 'bg-sky-400/15 text-sky-200' : 'text-slate-300 hover:text-sky-200'}`}>
+            {t(`admin.content.types.${x}`)}
+          </button>
+        ))}
+      </div>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <input className="system-input max-w-xs" placeholder={t('common.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <button type="button" className="system-button" onClick={() => open(null)}>{t('common.create')}</button>
+      </div>
+      <ErrorText error={q.error ?? remove.error ?? toggle.error} />
+      <div className="system-card overflow-x-auto">
+        <table className={tableClass}>
+          <thead><tr><th>{t('admin.content.key')}</th><th>{t('admin.content.name')}</th><th>{t('admin.content.info')}</th><th>{t('admin.content.active')}</th><th /></tr></thead>
+          <tbody>
+            {rows.map((i) => (
+              <tr key={i.id} className={i.isActive ? '' : 'opacity-50'}>
+                <td className="font-mono text-xs">{i.key}</td>
+                <td>{specTitle(type, i.spec, i18n.language)}</td>
+                <td className="text-xs text-slate-400">{specInfo(type, i.spec)}</td>
+                <td><input type="checkbox" checked={i.isActive} aria-label={t('admin.content.active')} onChange={() => toggle.mutate(i)} /></td>
+                <td className="text-right whitespace-nowrap">
+                  <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => open(i)}>{t('admin.edit')}</button>
+                  <button type="button" className="system-button-danger px-2 py-1 text-xs" onClick={() => setDel(i)}>{t('common.delete')}</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {q.data && rows.length === 0 && <Empty />}
+      </div>
+
+      {editing && (
+        <SystemWindow modal title={editing.item ? `${t('admin.edit')}: ${editing.item.key}` : `${t('common.create')}: ${t(`admin.content.types.${type}`)}`}
+          onClose={() => setEditing(null)} className="max-w-2xl!"
+          actions={<>
+            <button type="button" className="system-button" disabled={save.isPending} onClick={submit}>{t('common.save')}</button>
+            <button type="button" className="system-button-ghost" onClick={() => setEditing({ ...editing, json: JSON.stringify(CONTENT_TEMPLATES[type], null, 2) })}>{t('admin.content.template')}</button>
+            <button type="button" className="system-button-ghost" onClick={() => setEditing(null)}>{t('common.cancel')}</button>
+          </>}>
+          <div className="grid gap-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="text-sm sm:col-span-2">{t('admin.content.key')}
+                <input className="system-input font-mono" required pattern="[a-z0-9-]{2,60}" value={editing.key} onChange={(e) => setEditing({ ...editing, key: e.target.value })} />
+              </label>
+              <label className="text-sm">{t('admin.content.sort')}
+                <input className="system-input" type="number" value={editing.sort} onChange={(e) => setEditing({ ...editing, sort: Number(e.target.value) })} />
+              </label>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={editing.active} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} />{t('admin.content.active')}
+            </label>
+            <label className="text-sm">{t('admin.content.spec')}
+              <textarea className="system-input h-80 font-mono text-xs" spellCheck={false} value={editing.json} onChange={(e) => setEditing({ ...editing, json: e.target.value })} />
+            </label>
+            <p className="text-xs text-slate-400">{t(`admin.content.fields.${type}`)}</p>
+            {jsonError && <p role="alert" className="text-sm text-red-300">JSON: {jsonError}</p>}
+            <ErrorText error={save.error} />
+          </div>
+        </SystemWindow>
+      )}
+      {del && (
+        <SystemWindow modal variant="danger" title={t('common.delete')} onClose={() => setDel(null)}
+          actions={<>
+            <button type="button" className="system-button-danger" onClick={() => remove.mutate(del.id)}>{t('common.confirm')}</button>
+            <button type="button" className="system-button-ghost" onClick={() => setDel(null)}>{t('common.cancel')}</button>
+          </>}>
+          <p className="text-sm">{t('admin.content.deleteConfirm', { key: del.key })}</p>
+        </SystemWindow>
+      )}
+    </div>
+  )
+}
+
+type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
+const ENUMS: Record<string, string[]> = { rule: ['NoQuestCompleted', 'NotAllCompleted', 'NoWorkout'] }
+
+/** Edits any nested settings object: numbers, text, enums, lists (add/remove rows) and sub-sections. */
+function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json) => void; path: string }) {
+  const { t } = useTranslation()
+  const key = path.split('.').pop() ?? ''
+  const label = t(`admin.motivationKeys.${key}`, { defaultValue: key })
+  if (Array.isArray(value)) {
+    const blank = value.length > 0 ? JSON.parse(JSON.stringify(value[value.length - 1])) as Json : 0
+    return (
+      <fieldset className="rounded border border-slate-700 p-2 sm:col-span-3">
+        <legend className="px-1 text-xs text-sky-300">{label}</legend>
+        <ol className="grid gap-2">
+          {value.map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="pt-5 text-xs text-slate-500">{i + 1}</span>
+              <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                <JsonFields value={item} path={`${path}.${i}`} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
+              </div>
+              <button type="button" className="system-button-ghost mt-4 px-2 py-0.5 text-xs" aria-label={t('common.delete')} onClick={() => onChange(value.filter((_, j) => j !== i))}>✕</button>
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="system-button-ghost mt-2 px-2 py-0.5 text-xs" onClick={() => onChange([...value, blank])}>+ {t('admin.motivationBalance.addRow')}</button>
+      </fieldset>
+    )
+  }
+  if (value !== null && typeof value === 'object') {
+    const isStats = key === 'stats'
+    return (
+      <fieldset className="rounded border border-slate-700/60 p-2 sm:col-span-3">
+        <legend className="px-1 text-xs text-sky-300">{label}</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {Object.entries(value).map(([k, v]) => (
+            <JsonFields key={k} value={v} path={`${path}.${k}`} onChange={(nv) => onChange({ ...value, [k]: nv })} />
+          ))}
+          {isStats && (
+            <label className="text-xs text-slate-400">{t('admin.motivationBalance.addStat')}
+              <select className="system-input" value="" onChange={(e) => e.target.value && onChange({ ...value, [e.target.value]: 1 })}>
+                <option value="">—</option>
+                {['STR', 'END', 'AGI', 'PRE', 'FLX', 'INT', 'WIL', 'CHA', 'LUK'].filter((c) => !(c in value)).map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+      </fieldset>
+    )
+  }
+  if (typeof value === 'boolean') {
+    return <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>
+  }
+  if (typeof value === 'string' && ENUMS[key]) {
+    return (
+      <label className="text-xs text-slate-300">{label}
+        <select className="system-input" value={value} onChange={(e) => onChange(e.target.value)}>
+          {ENUMS[key].map((o) => <option key={o} value={o}>{t(`admin.motivationEnums.${o}`, { defaultValue: o })}</option>)}
+        </select>
+      </label>
+    )
+  }
+  if (typeof value === 'string' || value === null) {
+    return <label className="text-xs text-slate-300">{label}<input className="system-input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} /></label>
+  }
+  return (
+    <label className="text-xs text-slate-300">{label}
+      <input className="system-input" type="number" step="any" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  )
+}
+
+/** Stage 4 — every number of quests, streaks, login bonus, Penalty Dungeon, difficulty, effects and goals. */
+export function AdminMotivationBalance() {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['admin', 'motivation-balance'], queryFn: adminQuestsApi.balance })
+  const [form, setForm] = useState<MotivationBalance | null>(null)
+  useEffect(() => { if (q.data) setForm(q.data) }, [q.data])
+  const save = useMutation({
+    mutationFn: () => adminQuestsApi.saveBalance(form!),
+    onSuccess: (b) => { qc.setQueryData(['admin', 'motivation-balance'], b); notify({ variant: 'success', title: t('common.saved') }) },
+  })
+  const defaults = useMutation({ mutationFn: adminQuestsApi.balanceDefaults, onSuccess: (b) => setForm(b) })
+  return (
+    <div className="max-w-4xl">
+      <PageTitle>{t('admin.motivationBalance.title')}</PageTitle>
+      <p className="mb-3 text-sm text-slate-400">{t('admin.motivationBalance.help')}</p>
+      <ErrorText error={q.error ?? save.error} />
+      {form && (
+        <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
+          {Object.entries(form).map(([section, values]) => (
+            <fieldset key={section} className="system-card">
+              <legend className="px-1 text-sm font-semibold tracking-widest text-sky-300 uppercase">{t(`admin.motivationSections.${section}`, { defaultValue: section })}</legend>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {Object.entries(values as Record<string, Json>).map(([k, v]) => (
+                  <JsonFields key={k} value={v} path={`${section}.${k}`} onChange={(nv) => setForm({ ...form, [section]: { ...(values as object), [k]: nv } })} />
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <div className="flex gap-2">
+            <button type="submit" className="system-button" disabled={save.isPending}>{t('common.save')}</button>
+            <button type="button" className="system-button-ghost" onClick={() => defaults.mutate()}>{t('admin.balanceDefaults')}</button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}
+
+/** Stage 4 — one user's quests: clear the Penalty Dungeon, re-roll today's quests, send gold/diamonds/XP, set difficulty. */
+export function AdminUserMotivationPanel({ userId, userName, onClose }: { userId: string; userName: string; onClose: () => void }) {
+  const { t, i18n } = useTranslation()
+  const qc = useQueryClient()
+  const key = ['admin', 'motivation', userId]
+  const q = useQuery({ queryKey: key, queryFn: () => adminQuestsApi.user(userId) })
+  const [grant, setGrant] = useState({ xp: 0, gold: 0, diamonds: 0, reason: '' })
+  const [difficulty, setDifficulty] = useState(1)
+  useEffect(() => { if (q.data) setDifficulty(q.data.difficulty) }, [q.data])
+  const done = (title: string) => (d: unknown) => { qc.setQueryData(key, d); notify({ variant: 'success', title }) }
+  const clear = useMutation({ mutationFn: () => adminQuestsApi.clearPenalty(userId), onSuccess: done(t('admin.userMotivation.cleared')) })
+  const reroll = useMutation({ mutationFn: () => adminQuestsApi.reroll(userId), onSuccess: done(t('admin.userMotivation.rerolled')) })
+  const send = useMutation({
+    mutationFn: () => adminQuestsApi.grant(userId, { ...grant, reason: grant.reason || null }),
+    onSuccess: (d) => { done(t('admin.userMotivation.granted'))(d); setGrant({ xp: 0, gold: 0, diamonds: 0, reason: '' }) },
+  })
+  const setDiff = useMutation({ mutationFn: () => adminQuestsApi.difficulty(userId, difficulty), onSuccess: done(t('common.saved')) })
+  const d = q.data
+  const hasPenalty = d?.openQuests.some((x) => x.kind === 'Penalty')
+
+  return (
+    <section className="system-card mt-4" aria-label={t('admin.userMotivation.title', { name: userName })}>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-semibold text-sky-200">{t('admin.userMotivation.title', { name: userName })}</h2>
+        <button type="button" className="system-button-ghost px-2 py-1 text-xs" onClick={onClose}>{t('common.close')}</button>
+      </div>
+      <ErrorText error={q.error ?? clear.error ?? reroll.error ?? send.error ?? setDiff.error} />
+      {d && (
+        <div className="grid gap-4">
+          <p className="text-sm text-slate-300">{t('admin.userMotivation.summary', { gold: d.gold, diamonds: d.diamonds, streak: d.streak, longest: d.longestStreak, achievements: d.achievements, rerolls: d.rerolls })}</p>
+          <div>
+            <h3 className="mb-1 text-xs tracking-widest text-sky-300 uppercase">{t('admin.userMotivation.openQuests')}</h3>
+            <ul className="grid gap-1 text-sm">
+              {d.openQuests.length === 0 && <li className="text-slate-500">—</li>}
+              {d.openQuests.map((x) => (
+                <li key={x.id} className={x.kind === 'Penalty' ? 'text-red-300' : 'text-slate-200'}>
+                  [{t(`quests.kinds.${x.kind}`)}] {x.icon} {loc(x.name, i18n.language)} — {progressText(x.progress, x.target)} ({t(`quests.status.${x.status}`)})
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="system-button-ghost" disabled={!hasPenalty || clear.isPending} onClick={() => clear.mutate()}>{t('admin.userMotivation.clearPenalty')}</button>
+            <button type="button" className="system-button-ghost" disabled={reroll.isPending} onClick={() => reroll.mutate()}>{t('admin.userMotivation.reroll')}</button>
+          </div>
+          <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); setDiff.mutate() }}>
+            <label className="text-sm">{t('admin.userMotivation.difficulty')}
+              <input className="system-input w-28" type="number" step={0.05} min={0.5} max={2} value={difficulty} onChange={(e) => setDifficulty(Number(e.target.value))} />
+            </label>
+            <button type="submit" className="system-button-ghost">{t('common.save')}</button>
+          </form>
+          <form className="grid gap-2 sm:grid-cols-4" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
+            <h3 className="text-xs tracking-widest text-sky-300 uppercase sm:col-span-4">{t('admin.userMotivation.grant')}</h3>
+            <label className="text-sm">XP<input className="system-input" type="number" min={0} value={grant.xp} onChange={(e) => setGrant({ ...grant, xp: Number(e.target.value) })} /></label>
+            <label className="text-sm">🪙 {t('quests.gold')}<input className="system-input" type="number" min={0} value={grant.gold} onChange={(e) => setGrant({ ...grant, gold: Number(e.target.value) })} /></label>
+            <label className="text-sm">💎 {t('quests.diamonds')}<input className="system-input" type="number" min={0} value={grant.diamonds} onChange={(e) => setGrant({ ...grant, diamonds: Number(e.target.value) })} /></label>
+            <label className="text-sm">{t('admin.progress.reason')}<input className="system-input" maxLength={200} value={grant.reason} onChange={(e) => setGrant({ ...grant, reason: e.target.value })} /></label>
+            <div className="sm:col-span-4"><button type="submit" className="system-button" disabled={send.isPending || grant.xp + grant.gold + grant.diamonds <= 0}>{t('admin.userMotivation.send')}</button></div>
+          </form>
+        </div>
+      )}
+    </section>
+  )
+}

@@ -141,6 +141,11 @@ Maliyet(n) = 10 × 1.08^n     (n = statın antrenmandan gelen değeri, üst sın
 | Isınma yapıldı / soğuma yapıldı | her biri +10 XP ve INT, FLX'e +2 ilerleme |
 | Kişisel rekor (B5) | rekor başına +25 XP, antrenman başına en fazla 3. İlk kayıt rekor değil, başlangıç değeridir |
 | Dinlenme sonrası | en az bir gün ara verip 3 gün içinde dönersen XP × 1.1 |
+| Seri (Aşama 4) | XP × (1 + min(0.20, (seri − 1) × 0.02)), serinin her gününün ilk antrenmanı WIL'e +0.5 |
+| Şafak / gece (I12) | 06:00'dan önce veya 23:00'ten sonra başlayan antrenman +10 XP ve WIL'e +1 |
+| Durum etkileri (J3) | Dinlenmiş × 1.05, Yorgun × 0.95 (bkz. §7) |
+
+Aşama 4 ile XP formülü: `puan × 5 × yorgunluk × dinlenme × seri × etkiler + bonuslar`, sonra günlük sınır.
 
 Takip edilen rekorlar: en ağır kilo, tahmini 1RM, en çok tekrar, en uzun süre, en uzun mesafe, en hızlı tempo, en uzun seans.
 
@@ -191,3 +196,114 @@ Savaş sunucuda, tohumlu (seed) rastgelelikle hesaplanır; tekrar oynatılabilir
 | Ani sıçrama | önceki en iyi değerin 1.5 katı (en az 3 geçmiş seans varsa) | `sudden-jump` |
 
 Sporların azami hızı **Yönetim → Sporlar**, diğer eşikler **Yönetim → Oyun dengesi** ekranından değiştirilir.
+
+## 7. Görevler ve motivasyon (Aşama 4)
+
+Sayılar `MotivationBalance` ayarındadır (**Yönetim → Motivasyon dengesi**). Görev, başarım, zincir, kombo, sistem mesajı
+ve seviye kilidi tanımları ise veridir (**Yönetim → Görev içeriği**). Kod değiştirmeden eklenip kapatılabilir.
+
+### Görev ölçütleri
+
+Her görev, başarım ve zincir adımı bir ölçüt ve isteğe bağlı bir filtreyle tanımlanır.
+
+* **Ölçütler:** Workouts, Minutes, Reps, Sets, VolumeKg, DistanceKm, DistinctSports, Routines, Xp, DawnWorkouts,
+  NightWorkouts, Records, BestSetReps, BestDistanceKm, BestWeightKg, ActiveDays, CurrentStreak, LongestStreak, Level,
+  PenaltiesCleared, QuestsCompleted, CombosDone.
+* **Filtre:** spor, egzersiz, kas veya kategori.
+
+Sayılan antrenmanlar dikkate alınır. İncelemede bekleyen ya da reddedilen antrenmanlar sayılmaz.
+
+### Günlük ve haftalık görevler (A1)
+
+* Her gün 3 günlük görev seçilir. Seviye 2'den itibaren her hafta (pazartesi başlar) 3 haftalık görev seçilir. Seçim,
+  kullanıcı ve güne bağlı sabit bir rastgelelikle `weight` ağırlığına göre yapılır. Aynı gün hep aynı görevler gelir.
+* Hedef şöyle hesaplanır: `clamp(baseTarget + targetPerLevel × (seviye − 1), minTarget, maxTarget) × zorluk`. 10 ve
+  üzeri hedefler 5'in katına yuvarlanır.
+* Hedef, görev oluşurken dondurulur. Görev, dönemi bitene kadar geri alınabilir. Örneğin antrenman silinirse tamamlanma
+  da geri gider. Dönem kapanınca sonuç kalıcıdır.
+
+### Dinamik zorluk (H10)
+
+Her gün sonunda dünkü günlük görevlere bakılır:
+
+| Durum | Değişim |
+|---|---|
+| Tamamlama oranı ≥ 0.8 ve ortalama RPE < 8.5 | zorluk + 0.05 |
+| Tamamlama oranı < 0.34 | zorluk − 0.10 |
+| Sınırlar | 0.5 – 2.0 |
+
+### Ceza zindanı (A2)
+
+* **Kural** (varsayılan, yönetimden değişir): Bir gün hiçbir günlük görev tamamlanmazsa ertesi gün ceza zindanı açılır.
+  Diğer seçenekler "bir görev bile eksikse" ve "hiç antrenman yoksa".
+* **Dinlenme günü:** Haftada 1 dinlenme günü ilan edilebilir. O gün ceza açılmaz ve seri bozulmaz.
+* **Görev:** `15 × (1 + 0.02 × (seviye − 1))` dakika antrenman, 5'e yuvarlanır. Görev en fazla 3 gün açık kalır.
+* **Bedel:** Açık kaldığı sürece bütün statlar × 0.95 olur. Temizleyince +40 XP ve WIL +3 verilir.
+
+### Seri (C3)
+
+* **Seri:** Arka arkaya sayılan antrenman yapılan yerel günlerin sayısıdır. Dinlenme günü seriyi korur ama uzatmaz.
+* **Koruma:** WIL'in "seri koruma" şansı kaçırılan bir günü kurtarabilir.
+* **Kilometre taşları:** 7, 30 ve 100 gün (ödüller ayarda).
+
+### Günlük giriş ödülü
+
+7 günlük takvim. Bir gün kaçırılırsa 1. günden başlar. Varsayılan değerler +20…+80 XP, 20…120 altın, LUK +1…+3 ve 7.
+günde 3 elmastır.
+
+### Gizli görevler (A10)
+
+Koşulları gizlidir, sadece bir ipucu gösterilir. Örnekler: şafak antrenmanı, gece antrenmanı, bir günde 10+ km,
+100 şınav, uzun seri. Pencereleri gün, hafta veya tüm zamandır. Tamamlanınca adı ve ödülü açılır.
+
+### Başarımlar (H6)
+
+* Her başarımın Bronz, Gümüş ve Altın kademesi vardır, eşikler artan sıradadır. Varsayılan ödüller kabaca 50 XP,
+  200 XP + 2 elmas ve 600 XP + 10 elmas + 1 bonus puandır.
+* Gizli başarımlar kazanılana kadar "???" görünür.
+* Seviye tabanlı başarımlar, kazanılan XP yeni bir seviye açabildiği için en fazla 3 turda değerlendirilir.
+
+### Görev zincirleri (H8)
+
+Spora özel adımlardır ve sırayla açılır. Her adımın ödülü bir kez verilir. Örnekler: Koşucu Yolu (3 → 5 → 10 → 21 km),
+Barfiks Yolu, Şınav Yolu, Bisikletçi Yolu, Saha Efsanesi. Zincirler seviye 2'de açılır.
+
+### Kişisel hedefler (F5)
+
+* Aynı anda en fazla 3 aktif hedef olabilir, son tarih en fazla 365 gün sonrası olabilir.
+* Her aktif hedef için haftalık bir yardımcı görev oluşur. Hedef: kalan miktar ÷ kalan hafta.
+* Hedef tamamlanınca ödül verilir, süresi dolarsa "Süresi doldu" olarak kapanır.
+
+### Kombolar (J1)
+
+Aynı gün belirli sayıda farklı spor veya belirli kategoriler yapılırsa kombo ödülü verilir. Örnek: kuvvet ve kardiyo
+aynı gün. Her kombo günde bir kez verilir.
+
+### Durum etkileri (J3)
+
+| Etki | Koşul | Etki |
+|---|---|---|
+| Dinlenmiş | dün gece ≥ 7 saat uyku | XP × 1.05 (o gün) |
+| Yorgun | < 5 saat uyku | XP × 0.95 (o gün) |
+| Bitkin | ortalama kas yorgunluğu ≥ 60 | hasar × 0.9 (Aşama 8 savaşında) |
+| Ceza | ceza zindanı açık | statlar × 0.95 |
+| Seri ateşi | seri ≥ 7 gün | seri XP bonusu gösterilir |
+
+### Sistem mesajı (H4) ve seviye kilitleri (J8)
+
+* **Sistem mesajı:** Her gün ağırlıklı rastgele bir "[SİSTEM]" mesajı gösterilir. Tarihli mesajlar sadece o gün çıkar.
+* **Seviye kilitleri:**
+
+| Özellik | Açıldığı seviye |
+|---|---|
+| Haftalık görevler, zincirler | 2 |
+| Gizli görevler | 3 |
+| Market | 5 |
+| Lonca | 8 |
+| Kapılar | 10 |
+| PvP | 15 |
+| Uyanış | 20 |
+
+### Para birimleri (E1)
+
+Altın ve elmas Aşama 4'ten itibaren görev ve başarım ödüllerinden birikir. Harcama market ile birlikte Aşama 7'de açılır.

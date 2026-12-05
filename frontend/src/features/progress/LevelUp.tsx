@@ -8,6 +8,10 @@ import { haptic } from './haptics'
 import { PROGRESS_KEY, useProgress, useCountUp } from './hooks'
 import { progressApi } from './progressApi'
 import type { RewardSummary } from './types'
+import i18n from '../../i18n'
+import { rewardParts } from '../quests/logic'
+import type { Earned } from '../quests/types'
+import { loc } from '../training/types'
 
 /**
  * H3 — level-up cinematic: the screen darkens, a burst of light, "LEVEL UP", the new level counting up and the gained points.
@@ -83,4 +87,24 @@ export function announceReward(reward: RewardSummary | null | undefined, t: TFun
     notify({ variant: 'success', title: t('progress.reward.recordTitle'), message: t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) }), duration: 7000 })
   }
   if (reward.records.length === 0) void haptic('quest')
+  announceEarned(reward.earned, t)
+}
+
+/** A1/A10/H6/H8/J1 — one System window per quest, badge, chain step or combo the workout earned. */
+export function announceEarned(earned: Earned[] | null | undefined, t: TFunction) {
+  if (!earned?.length) return
+  const lang = i18n.language
+  earned.forEach((e, i) => {
+    const parts = rewardParts(e.reward, t('progress.xp'), t('progress.pointsShort'))
+    window.setTimeout(() => {
+      void haptic(e.kind === 'achievement' ? 'chest' : 'quest')
+      notify({
+        variant: 'success',
+        title: `${e.icon} ${t(`quests.earned.${e.kind}`, { defaultValue: t('quests.earned.quest') })}`,
+        message: [e.kind === 'streak' ? t('quests.earned.streakDays', { n: e.detail }) : loc(e.name, lang),
+          e.kind === 'achievement' && e.detail ? t(`quests.tiers.${e.detail}`) : null, parts.join(' · ')].filter(Boolean).join('\n'),
+        duration: 7000,
+      })
+    }, 600 * (i + 1))
+  })
 }

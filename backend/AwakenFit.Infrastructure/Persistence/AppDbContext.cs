@@ -1,3 +1,4 @@
+using AwakenFit.Domain.Motivation;
 using AwakenFit.Application.Common;
 using AwakenFit.Domain.Auditing;
 using AwakenFit.Domain.Catalog;
@@ -39,6 +40,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ProgressAdjustment> ProgressAdjustments => Set<ProgressAdjustment>();
     public DbSet<StatAllocation> StatAllocations => Set<StatAllocation>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+    public DbSet<ContentDefinition> ContentDefinitions => Set<ContentDefinition>();
+    public DbSet<UserMotivation> UserMotivations => Set<UserMotivation>();
+    public DbSet<UserQuest> UserQuests => Set<UserQuest>();
+    public DbSet<RewardGrant> RewardGrants => Set<RewardGrant>();
+    public DbSet<UserGoal> UserGoals => Set<UserGoal>();
+    public DbSet<RestDay> RestDays => Set<RestDay>();
+    public DbSet<SleepLog> SleepLogs => Set<SleepLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

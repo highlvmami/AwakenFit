@@ -6,9 +6,17 @@ public sealed record DerivedPart(string Source, double Amount);
 public sealed record DerivedValue(string Key, double Value, string Unit, double? Cap, bool Capped, IReadOnlyList<DerivedPart> Parts);
 
 /// <summary>Stat totals by source (spec §4.4 / §4.5: training and level points are kept apart).</summary>
-public sealed record StatBreakdown(string Stat, int Training, int Allocated, int Equipment = 0, int Title = 0, int Class = 0, int Companion = 0)
+public sealed record StatBreakdown(string Stat, int Training, int Allocated, int Equipment = 0, int Title = 0, int Class = 0, int Companion = 0,
+    int Effects = 0)
 {
-    public int Total => Training + Allocated + Equipment + Title + Class + Companion;
+    public int Total => Math.Max(0, Training + Allocated + Equipment + Title + Class + Companion + Effects);
+
+    /// <summary>J3 — a stat multiplier (penalty debuff 0.95) as a whole-point change, rounded towards a loss.</summary>
+    public StatBreakdown WithMultiplier(double multiplier)
+    {
+        var before = Training + Allocated + Equipment + Title + Class + Companion;
+        return this with { Effects = multiplier == 1 ? 0 : (int)Math.Floor(before * multiplier) - before };
+    }
 }
 
 /// <summary>§4.2 — derived combat and economy values with their caps and a per-source breakdown.</summary>

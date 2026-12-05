@@ -182,7 +182,58 @@ parametrelenir ve birim testleriyle korunur.
 
 ImageSharp ile 256 px JPEG'e yeniden kodlanır (EXIF silinir), `GET /api/users/{id}/avatar` ile sunulur.
 
-## 11. Yayın (Render)
+## 11. Görevler ve motivasyon (Aşama 4)
+
+### İçerik veri olarak
+
+Görev, başarım, zincir, kombo, mesaj ve kilit tanımları `ContentDefinitions` tablosunda JSON olarak durur (`type`,
+`key`, `spec`, `isActive`, `sortOrder`).
+
+* **Doğrulama ve kayıt:** `ContentService.Validate` spec'i domain kaydına (`QuestSpec`, `AchievementSpec`…) çevirip
+  doğrular. Normalleştirilmiş hâli kaydedilir.
+* **Okuma ve tohum:** Okumalar 30 saniye önbelleklenir. Tohum (`MotivationSeed`) sadece eksik anahtarları ekler, yani
+  yönetimde yapılan değişiklikleri ezmez.
+
+### Motor
+
+* **Ne zaman çalışır:** `IMotivationEngine.EvaluateAsync`, ilerleme kaydı yeniden hesaplanırken (`RebuildAsync`) ve gün
+  ilk açıldığında çalışır.
+* **Gün devri:** Gün devri tembel yapılır:
+  * Biten dönemler kapatılır.
+  * Dün değerlendirilir (zorluk ve ceza zindanı).
+  * Atlanan günün görevleri geriye dönük oluşturulur.
+  * Bugünün günlük, haftalık ve hedef görevleri üretilir.
+* **Görevler:** `UserQuest` satırlarıdır, hedefleri oluşurken dondurulur.
+* **Ödüller:** `RewardGrant` satırlarıdır, `(UserId, Kind, SourceId, Key)` üzerinde tekildir.
+  * Görev ve kombo ödülleri geri alınabilir: antrenman silinirse geri gider.
+  * Başarım, zincir, gizli görev, seri, giriş ödülü, hedef ve yönetici ödülleri kalıcıdır.
+* **Toplamlar:** `WorkoutReward + ProgressAdjustment + RewardGrant` toplamından türetilir (altın ve elmas dahil).
+* **Ölçüm:** `MetricEvaluator` saf bir fonksiyondur. `ActivityFact` listesi ve anlık durumdan (seri, seviye, görev sayısı)
+  bir ölçütün değerini hesaplar.
+* **Rastgelelik:** `SeededRandom` (SHA-256), aynı kullanıcı ve gün için hep aynı seçimi yapar. Görev seçimi, seri
+  koruması ve günün mesajı buna dayanır.
+* **Yerel gün:** Kullanıcının saat dilimine göre hesaplanır (`LocalTime`).
+
+### API
+
+* `GET /api/motivation/today`
+* `POST /api/motivation/daily-bonus`, `POST /api/motivation/rest-day`, `PUT /api/motivation/sleep`
+* `GET /api/motivation/achievements`, `GET /api/motivation/chains`
+* `GET|POST|DELETE /api/motivation/goals`
+* `GET /api/motivation/report?week=`, `GET /api/motivation/calendar?days=`
+
+Yönetim:
+
+* `/api/admin/content/{type}`
+* `/api/admin/settings/motivation-balance`
+* `/api/admin/users/{id}/motivation` (cezayı kaldır, görevleri yeniden çek, ödül gönder, zorluk)
+
+Hepsi denetim kaydına yazılır.
+
+Antrenman kaydının yanıtındaki `reward.earned` listesi, o kayıtla kazanılan görev, başarım ve kombo pencerelerini
+istemcide sırayla gösterir.
+
+## 12. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -191,7 +242,7 @@ ImageSharp ile 256 px JPEG'e yeniden kodlanır (EXIF silinir), `GET /api/users/{
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 12. Bağımlılıklar ve nedenleri
+## 13. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|

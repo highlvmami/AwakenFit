@@ -68,13 +68,17 @@ public sealed class ProgressionApiTests : IClassFixture<AwakenFactory>
         var reward = created.Reward!;
         Assert.True(reward.Counted);
         // 4 sets × (1 + 0.8 + 0.48) = 9.12 points → 45.6 ≈ 46 XP + 10 warm-up
-        Assert.Equal(56, reward.Xp);
+        // (+10 more when the test runs at dawn or night local time, I12).
+        Assert.Contains(reward.Xp, new long[] { 56, 66 });
         Assert.True(reward.StatProgress["STR"] > 0);
         Assert.True(reward.StatProgress["INT"] > 0);
 
         var p = await Read<Progress>(await c.GetAsync("/api/me/progress"));
-        Assert.Equal(56, p.TotalXp);
-        Assert.Equal(56, p.XpToday);
+        // Training XP is 56; completed daily quests (Stage 4) add their own XP on top.
+        Assert.True(p.TotalXp >= reward.Xp);
+        // The workout starts an hour ago: right after midnight it belongs to yesterday's cap.
+        var sameDay = DateTimeOffset.UtcNow.AddHours(-1).Date == DateTimeOffset.UtcNow.Date;
+        Assert.Equal(sameDay ? reward.Xp : 0, p.XpToday);
 
         // Enough work for a level up: three more sessions.
         Reward last = reward;

@@ -24,4 +24,8 @@ public static class AuditActions
     public const string ProgressReset = "progress.reset";
     public const string TemporaryPasswordIssued = "user.temporary-password";
     public const string GameBalanceUpdated = "game-balance.updated";
+    public const string ContentCreated = "content.created";
+    public const string ContentUpdated = "content.updated";
+    public const string ContentDeleted = "content.deleted";
+    public const string MotivationAdjusted = "motivation.adjusted";
 }

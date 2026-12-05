@@ -46,6 +46,7 @@ public static class DbInitializer
         }
         await db.SaveChangesAsync(ct);
         await Seed.TrainingSeed.SeedAsync(db, ct);
+        await Seed.MotivationSeed.SeedAsync(db, ct);
 
         await SeedAdminAsync(sp, logger);
     }

@@ -1,9 +1,10 @@
+using AwakenFit.Application.Motivation;
 using AwakenFit.Domain.Progression;
 
 namespace AwakenFit.Application.Progression;
 
 public sealed record StatDto(string Code, int Total, int Training, int Allocated, int Equipment, int Title, int Class, int Companion,
-    double ProgressInto, double CostForNext);
+    double ProgressInto, double CostForNext, int Effects = 0);
 
 public sealed record DerivedPartDto(string Source, double Amount);
 
@@ -31,7 +32,10 @@ public sealed record ProgressDto(
     IReadOnlyDictionary<string, int> StatsMonthAgo,
     IReadOnlyList<DerivedValueDto> Derived,
     IReadOnlyDictionary<string, IReadOnlyList<StatEffectDto>> PointEffects,
-    DateTimeOffset? ResetAt);
+    DateTimeOffset? ResetAt,
+    long Gold = 0,
+    long Diamonds = 0,
+    double StatMultiplier = 1);
 
 public sealed record RecordHitDto(string Kind, Guid SourceId, string Type, double Value, double Previous);
 
@@ -50,15 +54,20 @@ public sealed record RewardSummaryDto(
     int LevelBefore,
     int LevelAfter,
     IReadOnlyDictionary<string, int> StatGains,
-    int FreePoints)
+    int FreePoints,
+    double StreakMultiplier = 1,
+    double EffectMultiplier = 1,
+    IReadOnlyList<EarnedDto>? Earned = null)
 {
     public static RewardSummaryDto From(WorkoutReward r, ProgressChange? change) => new(
         r.Counted, r.HeldReason, r.Points, r.Xp, r.XpBeforeCap, r.FatigueMultiplier, r.RecoveryMultiplier, r.BonusXp,
         r.StatProgress, r.Records.Select(h => new RecordHitDto(h.Kind, h.SourceId, h.Type, h.Value, h.Previous)).ToList(),
-        change?.LevelBefore ?? 0, change?.LevelAfter ?? 0, change?.StatGains ?? new Dictionary<string, int>(), change?.FreePoints ?? 0);
+        change?.LevelBefore ?? 0, change?.LevelAfter ?? 0, change?.StatGains ?? new Dictionary<string, int>(), change?.FreePoints ?? 0,
+        r.StreakMultiplier, r.EffectMultiplier, change?.Earned ?? []);
 }
 
-public sealed record ProgressChange(int LevelBefore, int LevelAfter, IReadOnlyDictionary<string, int> StatGains, int FreePoints);
+public sealed record ProgressChange(int LevelBefore, int LevelAfter, IReadOnlyDictionary<string, int> StatGains, int FreePoints,
+    IReadOnlyList<EarnedDto>? Earned = null);
 
 public sealed record AllocateRequest(Dictionary<string, int> Points);
 
@@ -83,3 +92,14 @@ public sealed record AdminProgressUpdate(long? TotalXp, Dictionary<string, int>?
 public enum ResetMode { GameOnly, Everything }
 
 public sealed record ResetProgressRequest(ResetMode Mode, string ConfirmUserName);
+
+public sealed record ActivitySnapshot(
+    IReadOnlyList<AwakenFit.Domain.Motivation.ActivityFact> Facts,
+    AwakenFit.Domain.Motivation.StreakState Streak,
+    int Level,
+    string? TimeZone,
+    DateOnly Today,
+    double StreakProtectChance,
+    long Gold,
+    long Diamonds,
+    IReadOnlyList<WorkoutReward> Rewards);

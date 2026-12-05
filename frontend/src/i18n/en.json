@@ -31,7 +31,8 @@
     "library": "Library",
     "settings": "Settings",
     "profile": "Profile",
-    "account": "Account"
+    "account": "Account",
+    "quests": "Quests"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -93,7 +94,7 @@
   "home": {
     "title": "System Status",
     "greeting": "Your awakening has begun, {{name}}.",
-    "stage": "The foundation is ready. Workout logging, stats and quests unlock in the next stages.",
+    "stage": "Stage 4: quests, streaks, achievements and the weekly report are live.",
     "version": "Version",
     "webVersion": "Web version",
     "nativeVersion": "App version",
@@ -143,7 +144,8 @@
       "editRoles": "Edit roles",
       "signOutAll": "Sign out everywhere",
       "searchPlaceholder": "Username or e-mail",
-      "progress": "Progress"
+      "progress": "Progress",
+      "quests": "Quests"
     },
     "auditTable": {
       "time": "Time",
@@ -275,6 +277,112 @@
       "resetDone": "Progress reset.",
       "tempPassword": "Issue temporary password",
       "tempHelp": "The user must change it on first login. Shown only once."
+    },
+    "content": {
+      "title": "Quest content",
+      "help": "Quests, achievements, chains, combos, System messages and level locks are managed here. Changes apply within 30 seconds.",
+      "types": {
+        "quest": "Quests",
+        "achievement": "Achievements",
+        "chain": "Chains",
+        "combo": "Combos",
+        "message": "System messages",
+        "lock": "Level locks"
+      },
+      "key": "Key",
+      "name": "Name",
+      "info": "Summary",
+      "active": "Active",
+      "sort": "Order",
+      "spec": "Definition (JSON)",
+      "template": "Load template",
+      "deleteConfirm": "Delete \"{{key}}\"? Rewards already earned stay with users.",
+      "fields": {
+        "quest": "kind: Daily | Weekly | Hidden · metric: one of the metrics · filter: sportId / exerciseId / muscle / category · target = baseTarget + targetPerLevel × (level−1), clamped by min/maxTarget · window (hidden): Day | Week | AllTime · weight: pick weight",
+        "achievement": "tiers: Bronze/Silver/Gold thresholds ascending · secret: shown as ??? until earned",
+        "chain": "steps unlock in order; each has metric, filter, target and reward",
+        "combo": "Same day: at least minDistinctSports different sports and the requiredCategories (Strength, Cardio, Mobility, Team, Racket, Combat)",
+        "message": "text: the [SYSTEM] line · weight: pick weight · date: shown only that day (YYYY-MM-DD) or null",
+        "lock": "feature: feature key (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: unlock level"
+      }
+    },
+    "motivationBalance": {
+      "title": "Motivation balance",
+      "help": "Quest, streak, login bonus, penalty, difficulty, effect and goal numbers. Applied as soon as you save.",
+      "addRow": "Add row",
+      "addStat": "Add stat"
+    },
+    "motivationSections": {
+      "quests": "Quest counts",
+      "streak": "Streak",
+      "dailyBonus": "Daily login bonus",
+      "penalty": "Penalty Dungeon",
+      "difficulty": "Dynamic difficulty",
+      "effects": "Status effects",
+      "timeOfDay": "Dawn / night",
+      "goals": "Personal goals"
+    },
+    "motivationKeys": {
+      "dailyCount": "Daily quests",
+      "weeklyCount": "Weekly quests",
+      "xpPerDay": "XP bonus per day",
+      "maxXpBonus": "Max XP bonus",
+      "restDaysPerWeek": "Rest days per week",
+      "wilPerDay": "WIL per day",
+      "milestones": "Streak milestones",
+      "days": "Days",
+      "reward": "Reward",
+      "calendar": "7-day calendar",
+      "rule": "When it opens",
+      "statMultiplier": "Stat multiplier",
+      "maxDays": "Max days",
+      "baseMinutes": "Base minutes",
+      "minutesPerLevel": "Minutes growth per level",
+      "clearReward": "Clear reward",
+      "min": "Min",
+      "max": "Max",
+      "stepUp": "Step up",
+      "stepDown": "Step down",
+      "raiseAt": "Raise at (completion ≥)",
+      "lowerBelow": "Lower below (completion <)",
+      "highRpe": "High RPE limit",
+      "restedSleepHours": "Rested: sleep hours ≥",
+      "restedXpBonus": "Rested XP bonus",
+      "tiredSleepHours": "Tired: sleep hours <",
+      "tiredXpPenalty": "Tired XP penalty",
+      "exhaustedFatigue": "Exhausted: fatigue ≥",
+      "exhaustedDamagePenalty": "Exhausted damage penalty",
+      "streakFireDays": "Streak fire (days)",
+      "dawnHour": "Dawn hour (<)",
+      "nightHour": "Night hour (≥)",
+      "bonusXp": "Bonus XP",
+      "wilProgress": "WIL progress",
+      "maxActive": "Max active goals",
+      "completeReward": "Completion reward",
+      "helperQuestReward": "Helper quest reward",
+      "xp": "XP",
+      "gold": "Gold",
+      "diamonds": "Diamonds",
+      "stats": "Stats",
+      "bonusPoints": "Bonus points"
+    },
+    "motivationEnums": {
+      "NoQuestCompleted": "No daily quest completed",
+      "NotAllCompleted": "Any daily quest left",
+      "NoWorkout": "No workout at all"
+    },
+    "userMotivation": {
+      "title": "{{name}} · quests",
+      "summary": "🪙 {{gold}} · 💎 {{diamonds}} · streak {{streak}} (longest {{longest}}) · {{achievements}} badges · {{rerolls}} re-rolls",
+      "openQuests": "Open quests",
+      "clearPenalty": "Clear Penalty Dungeon",
+      "reroll": "Re-roll today's quests",
+      "difficulty": "Difficulty multiplier",
+      "grant": "Send reward",
+      "send": "Send",
+      "cleared": "Penalty cleared.",
+      "rerolled": "Quests re-rolled.",
+      "granted": "Reward sent."
     }
   },
   "errors": {
@@ -321,7 +429,20 @@
     "TOO_MANY_FAVORITES": "You can pick at most 5 favorite sports.",
     "PASSWORD_CHANGE_REQUIRED": "You must change your password before continuing.",
     "BALANCE_INVALID": "One of the balance values is invalid.",
-    "STAT_UNKNOWN": "Unknown stat."
+    "STAT_UNKNOWN": "Unknown stat.",
+    "BONUS_ALREADY_CLAIMED": "Today's reward was already claimed.",
+    "REST_DAY_EXISTS": "Today is already a rest day.",
+    "REST_DAY_LIMIT": "No rest days left this week.",
+    "SLEEP_INVALID": "Sleep must be between 0 and 16 hours.",
+    "FEATURE_LOCKED": "This feature is still locked.",
+    "GOAL_LIMIT": "You have reached the active goal limit.",
+    "GOAL_INVALID": "The goal is not valid.",
+    "GOAL_DEADLINE": "The deadline must be after today and within the allowed range.",
+    "NO_PENALTY": "There is no open Penalty Dungeon.",
+    "GRANT_INVALID": "The reward values are not valid.",
+    "DIFFICULTY_INVALID": "Difficulty must be within the allowed range.",
+    "CONTENT_INVALID": "The content definition is not valid.",
+    "CONTENT_TYPE_UNKNOWN": "Unknown content type."
   },
   "notFound": {
     "title": "Gate Not Found",
@@ -729,5 +850,196 @@
       "done": "Progress reset."
     },
     "titleLabel": "Title"
+  },
+  "quests": {
+    "tabs": {
+      "today": "Today",
+      "achievements": "Achievements",
+      "chains": "Chains",
+      "goals": "Goals",
+      "report": "Report"
+    },
+    "wallet": "Wallet",
+    "gold": "Gold",
+    "diamonds": "Diamonds",
+    "locked": "{{name}} unlocks at level {{level}}.",
+    "status": {
+      "Active": "Active",
+      "Completed": "Completed",
+      "Failed": "Failed"
+    },
+    "kinds": {
+      "Daily": "Daily",
+      "Weekly": "Weekly",
+      "Penalty": "Penalty",
+      "Goal": "Goal"
+    },
+    "daily": "Daily quests · difficulty {{pct}}%",
+    "weekly": "Weekly quests",
+    "goalQuests": "Goal quests",
+    "hidden": {
+      "title": "Hidden quests",
+      "unknown": "Unknown quest"
+    },
+    "locks": {
+      "title": "Level locks"
+    },
+    "penalty": {
+      "title": "PENALTY DUNGEON",
+      "body": "Yesterday no daily quest was completed. Your stats are {{pct}}% lower until you clear this quest."
+    },
+    "streak": {
+      "title": "Streak",
+      "longest": "Longest: {{n}} days",
+      "bonus": "Streak XP bonus: +{{pct}}%",
+      "next": "Next reward: day {{n}}",
+      "trained": "Trained today ✓",
+      "notYet": "No workout yet today."
+    },
+    "rest": {
+      "declare": "Declare rest day ({{n}} left)",
+      "title": "Rest day",
+      "body": "If you declare today a rest day, no Penalty Dungeon opens tomorrow and your streak is kept. Weekly uses are limited.",
+      "done": "Rest day saved.",
+      "today": "Rest day today"
+    },
+    "sleep": {
+      "label": "Last night's sleep (hours)",
+      "save": "Sleep",
+      "logged": "Sleep: {{h}} h",
+      "help": "7+ hours: Rested (+XP). Under 5: Tired (−XP)."
+    },
+    "effects": {
+      "title": "Status effects",
+      "stats": "Stats",
+      "damage": "Damage",
+      "rested": {
+        "name": "Rested",
+        "help": "You slept well; more XP today."
+      },
+      "tired": {
+        "name": "Tired",
+        "help": "Short sleep; less XP today."
+      },
+      "exhausted": {
+        "name": "Exhausted",
+        "help": "High muscle fatigue lowers damage."
+      },
+      "penalty": {
+        "name": "Penalty",
+        "help": "Stats are lower until the Penalty Dungeon is cleared."
+      },
+      "streak-fire": {
+        "name": "Streak fire",
+        "help": "Your long streak boosts XP."
+      }
+    },
+    "bonus": {
+      "open": "Daily reward ready",
+      "title": "DAILY LOGIN REWARD",
+      "body": "A 7-day calendar. Miss a day and it starts over.",
+      "claim": "Claim",
+      "claimed": "Day {{day}} reward claimed!",
+      "day": "Day {{n}}"
+    },
+    "metrics": {
+      "Workouts": "Workouts",
+      "Minutes": "Minutes",
+      "Reps": "Reps",
+      "Sets": "Sets",
+      "VolumeKg": "Volume (kg)",
+      "DistanceKm": "Distance (km)",
+      "DistinctSports": "Different sports",
+      "Routines": "Warm-ups/cool-downs",
+      "Xp": "XP",
+      "DawnWorkouts": "Dawn workouts",
+      "NightWorkouts": "Night workouts",
+      "Records": "Records",
+      "BestSetReps": "Best set (reps)",
+      "BestDistanceKm": "Longest distance (km)",
+      "BestWeightKg": "Heaviest set (kg)",
+      "ActiveDays": "Active days",
+      "CurrentStreak": "Current streak",
+      "LongestStreak": "Longest streak",
+      "Level": "Level",
+      "PenaltiesCleared": "Penalties cleared",
+      "QuestsCompleted": "Quests completed",
+      "CombosDone": "Combos"
+    },
+    "categories": {
+      "Strength": "Strength",
+      "Cardio": "Cardio",
+      "Mobility": "Mobility",
+      "Team": "Team sports",
+      "Racket": "Racket sports",
+      "Combat": "Combat sports"
+    },
+    "tiers": {
+      "Bronze": "Bronze",
+      "Silver": "Silver",
+      "Gold": "Gold"
+    },
+    "achievements": {
+      "summary": "{{got}} of {{total}} badges earned.",
+      "secret": "This is a secret achievement. Its condition is revealed when you earn it.",
+      "current": "Now: {{v}}"
+    },
+    "chains": {
+      "step": "Step {{n}}/{{total}}"
+    },
+    "goals": {
+      "new": "New goal",
+      "titleLabel": "Goal name",
+      "placeholder": "e.g. Reach 20 pull-ups",
+      "metric": "Metric",
+      "target": "Target",
+      "exercise": "Exercise",
+      "anyExercise": "Any",
+      "deadline": "Deadline",
+      "create": "Save goal",
+      "created": "Goal added. You'll get a helper quest every week.",
+      "empty": "No goals yet.",
+      "daysLeft": "{{n}} days left",
+      "status": {
+        "Active": "Active",
+        "Completed": "Completed",
+        "Failed": "Expired",
+        "Cancelled": "Cancelled"
+      },
+      "cancelTitle": "Cancel goal",
+      "cancelBody": "Cancel the goal \"{{title}}\"?"
+    },
+    "report": {
+      "title": "Weekly report",
+      "headline": "This week: {{workouts}} workouts on {{days}} active days.",
+      "topMuscle": "Most trained: {{muscle}}.",
+      "workouts": "Workouts",
+      "minutes": "Minutes",
+      "volume": "Volume",
+      "distance": "Distance",
+      "xp": "XP",
+      "records": "{{n}} records",
+      "quests": "{{n}} quests",
+      "new": "new"
+    },
+    "calendar": {
+      "title": "Activity calendar",
+      "tip": "{{n}} workouts · {{min}} min · {{xp}} XP",
+      "less": "Less",
+      "more": "More",
+      "rest": "Rest"
+    },
+    "earned": {
+      "quest": "QUEST COMPLETE",
+      "hidden": "HIDDEN QUEST FOUND",
+      "achievement": "ACHIEVEMENT UNLOCKED",
+      "chain": "CHAIN STEP COMPLETE",
+      "combo": "COMBO!",
+      "streak": "STREAK REWARD",
+      "goal": "GOAL REACHED",
+      "streakDays": "{{n}}-day streak!"
+    },
+    "homeTitle": "Today's quests",
+    "homeSummary": "{{done}} of {{total}} daily quests done."
   }
 }

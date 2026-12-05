@@ -14,6 +14,9 @@ public class UserProgress
     public Dictionary<string, int> Allocated { get; private set; } = new();
     /// <summary>Extra free points granted by admins (or later by quests).</summary>
     public int BonusPoints { get; private set; }
+    /// <summary>E1 — currencies earned from quests, bonuses and achievements (spent from Stage 7).</summary>
+    public long Gold { get; private set; }
+    public long Diamonds { get; private set; }
     /// <summary>Workouts that started before this moment no longer count (progress reset).</summary>
     public DateTimeOffset? ResetAt { get; private set; }
     /// <summary>Highest level whose level-up cinematic (H3) the client has shown.</summary>
@@ -30,6 +33,12 @@ public class UserProgress
         TrainingProgress = trainingProgress.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 4));
         BonusPoints = Math.Max(0, bonusPoints);
         UpdatedAt = now;
+    }
+
+    public void SetWallet(long gold, long diamonds)
+    {
+        Gold = Math.Max(0, gold);
+        Diamonds = Math.Max(0, diamonds);
     }
 
     public int EarnedPoints(LevelingBalance b) => (Leveling.FromTotalXp(TotalXp, b).Level - 1) * b.PointsPerLevel + BonusPoints;
@@ -68,6 +77,8 @@ public class UserProgress
         TrainingProgress = new();
         Allocated = new();
         BonusPoints = 0;
+        Gold = 0;
+        Diamonds = 0;
         AcknowledgedLevel = 1;
         ResetAt = now;
         UpdatedAt = now;
@@ -87,6 +98,8 @@ public class WorkoutReward
     public double Points { get; private set; }
     public double FatigueMultiplier { get; private set; }
     public double RecoveryMultiplier { get; private set; }
+    public double StreakMultiplier { get; private set; } = 1;
+    public double EffectMultiplier { get; private set; } = 1;
     public int BonusXp { get; private set; }
     public long XpBeforeCap { get; private set; }
     public long Xp { get; private set; }
@@ -109,6 +122,8 @@ public class WorkoutReward
         Points = r.Points;
         FatigueMultiplier = r.FatigueMultiplier;
         RecoveryMultiplier = r.RecoveryMultiplier;
+        StreakMultiplier = r.StreakMultiplier;
+        EffectMultiplier = r.EffectMultiplier;
         BonusXp = r.BonusXp;
         XpBeforeCap = r.XpBeforeCap;
         Xp = r.Xp;

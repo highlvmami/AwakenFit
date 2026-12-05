@@ -1,10 +1,12 @@
 using AwakenFit.Application.Auditing;
 using AwakenFit.Application.Common;
+using AwakenFit.Application.Motivation;
 using AwakenFit.Application.Settings;
 using AwakenFit.Application.Workouts;
 using AwakenFit.Domain;
 using AwakenFit.Domain.Auditing;
 using AwakenFit.Domain.Catalog;
+using AwakenFit.Domain.Motivation;
 using AwakenFit.Domain.Progression;
 using AwakenFit.Domain.Workouts;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +30,9 @@ public interface IProgressionService
     /// <summary>B7 rules for a workout about to be saved; returns a review reason or null.</summary>
     Task<string?> CheckAntiCheatAsync(Workout workout, Sport sport, IReadOnlyDictionary<Guid, Exercise> exercises, CancellationToken ct = default);
 
+    /// <summary>Counted workouts as motivation facts, with the streak and level (quests, achievements, reports).</summary>
+    Task<ActivitySnapshot> GetActivityAsync(Guid userId, CancellationToken ct = default);
+
     Task<ProgressDto> AdminUpdateAsync(Guid userId, AdminProgressUpdate request, CancellationToken ct = default);
     Task ResetAsync(Guid userId, ResetMode mode, bool byAdmin, CancellationToken ct = default);
 }
@@ -42,7 +47,8 @@ public sealed class ProgressionService(
     ICurrentUser user,
     IClock clock,
     ISystemSettingsService settings,
-    IAuditService audit) : IProgressionService
+    IAuditService audit,
+    IMotivationEngine motivation) : IProgressionService
 {
     public const string HeldPending = "pending-review";
     public const string HeldRejected = "rejected";
@@ -191,22 +197,36 @@ public sealed class ProgressionService(
         foreach (var stale in rewards.Where(r => !alive.Contains(r.WorkoutId))) db.WorkoutRewards.Remove(stale);
         var byWorkout = rewards.Where(r => alive.Contains(r.WorkoutId)).ToDictionary(r => r.WorkoutId);
 
+        var mctx = await motivation.LoadContextAsync(userId, ct);
+        var mb = mctx.Balance;
+        string? Held(Workout w) => w.ReviewStatus switch
+        {
+            ReviewStatus.PendingReview => HeldPending,
+            ReviewStatus.Rejected => HeldRejected,
+            _ => progress.ResetAt is { } reset && w.StartedAt < reset ? HeldBeforeReset : null,
+        };
+        string Zone(Workout w) => w.TimeZoneId ?? tz ?? "UTC";
+
+        // Streak (spec §6) over the days with counted workouts; WIL's streak protection (§4.1) can save a missed day.
+        var today = LocalDate(now, tz);
+        var protect = DerivedStats.Compute(CurrentTotals(progress, b), Leveling.FromTotalXp(progress.TotalXp, b.Leveling).Level, b.Derived)
+            .FirstOrDefault(d => d.Key == "streakProtect")?.Value ?? 0;
+        var activeDays = workouts.Where(w => sports.ContainsKey(w.SportId) && Held(w) is null).Select(w => LocalDate(w.StartedAt, Zone(w))).ToHashSet();
+        var streak = StreakCalculator.Compute(activeDays, mctx.RestDays, today, _ => protect / 100, userId);
+
         var loadHistory = new List<FatigueModel.LoadEvent>();
         var bests = new Dictionary<string, RecordValue>();
         var dailyXp = new Dictionary<DateOnly, long>();
+        var facts = new List<ActivityFact>();
         DateOnly? lastCountedDay = null;
 
         foreach (var w in workouts)
         {
             if (!sports.TryGetValue(w.SportId, out var sport)) continue;
             var load = TrainingLoad.Compute(w, sport, exercises, b);
-            var day = LocalDate(w.StartedAt, w.TimeZoneId ?? tz);
-            var held = w.ReviewStatus switch
-            {
-                ReviewStatus.PendingReview => HeldPending,
-                ReviewStatus.Rejected => HeldRejected,
-                _ => progress.ResetAt is { } reset && w.StartedAt < reset ? HeldBeforeReset : null,
-            };
+            var local = LocalTime.Local(w.StartedAt, Zone(w));
+            var day = DateOnly.FromDateTime(local);
+            var held = Held(w);
             var counted = held is null;
             var values = PersonalRecords.Extract(w, sport, exercises);
             byWorkout.TryGetValue(w.Id, out var reward);
@@ -215,10 +235,21 @@ public sealed class ProgressionService(
             if (!frozen)
             {
                 var earlierToday = dailyXp.TryGetValue(day, out var x) ? x : 0;
+                var firstToday = !dailyXp.ContainsKey(day);
                 var afterRest = lastCountedDay is { } last && earlierToday == 0
                     && day.DayNumber - last.DayNumber >= 2 && day.DayNumber - last.DayNumber <= b.Bonuses.RecoveryMaxGapDays;
                 var hits = counted ? PersonalRecords.Detect(bests, values) : [];
-                var ctx = new RewardContext(FatigueModel.At(w.StartedAt, loadHistory, b.Fatigue), earlierToday, afterRest, hits.Count);
+                var streakLength = streak.LengthOn.TryGetValue(day, out var len) ? len : 1;
+                var sleep = StatusEffects.FromSleep(mctx.Sleep.TryGetValue(day, out var h) ? h : null, now, mb.Effects);
+                var timeOfDay = local.Hour < mb.TimeOfDay.DawnHour || local.Hour >= mb.TimeOfDay.NightHour;
+                var ctx = new RewardContext(FatigueModel.At(w.StartedAt, loadHistory, b.Fatigue), earlierToday, afterRest, hits.Count)
+                {
+                    StreakMultiplier = StreakCalculator.XpMultiplier(streakLength, mb.Streak),
+                    EffectMultiplier = sleep?.XpMultiplier ?? 1,
+                    TimeOfDayXp = timeOfDay ? mb.TimeOfDay.BonusXp : 0,
+                    TimeOfDayWil = timeOfDay ? mb.TimeOfDay.WilProgress : 0,
+                    StreakWil = counted && firstToday && streakLength >= 2 ? mb.Streak.WilPerDay : 0,
+                };
                 var result = RewardCalculator.Calculate(load, w.WarmupDone, w.CooldownDone, ctx, b);
                 if (reward is null)
                 {
@@ -234,17 +265,71 @@ public sealed class ProgressionService(
                 dailyXp[day] = (dailyXp.TryGetValue(day, out var t) ? t : 0) + reward.Xp;
                 lastCountedDay = day;
                 PersonalRecords.Accumulate(bests, values);
+                facts.Add(Fact(w, sport, exercises, reward, local, day));
             }
             if (w.ReviewStatus != ReviewStatus.Rejected) loadHistory.Add(new FatigueModel.LoadEvent(w.StartedAt, load.MuscleLoads));
         }
 
-        await RefreshTotalsAsync(progress, byWorkout.Values, now, ct);
+        // Stage 4: quests, achievements, chains, combos, goals and streak milestones (spec §6) join the ledger as grants.
+        var adjustments = await db.ProgressAdjustments.AsNoTracking().Where(a => a.UserId == userId).ToListAsync(ct);
+        var baseXp = byWorkout.Values.Where(r => r.Counted).Sum(r => r.Xp) + adjustments.Sum(a => a.Xp);
+        var earned = new List<EarnedDto>();
+        var grants = await motivation.EvaluateAsync(new MotivationInput(userId, tz, now, facts, streak, baseXp, b.Leveling), earned, ct);
+
+        await RefreshTotalsAsync(progress, byWorkout.Values, grants, now, ct);
         await db.SaveChangesAsync(ct);
         var after = Snapshot(progress, b);
         var gains = after.Stats.Where(kv => kv.Value > (before.Stats.TryGetValue(kv.Key, out var v) ? v : 0))
             .ToDictionary(kv => kv.Key, kv => kv.Value - (before.Stats.TryGetValue(kv.Key, out var v) ? v : 0));
-        return new ProgressChange(before.Level, after.Level, gains, progress.FreePoints(b.Leveling));
+        return new ProgressChange(before.Level, after.Level, gains, progress.FreePoints(b.Leveling), earned);
     }
+
+    public async Task<ActivitySnapshot> GetActivityAsync(Guid userId, CancellationToken ct = default)
+    {
+        var progress = await EnsureAsync(userId, ct);
+        var b = await settings.GetGameBalanceAsync(ct);
+        var tz = await TimeZoneAsync(userId, ct);
+        var (sports, exercises) = await CatalogAsync(ct);
+        var rewards = await db.WorkoutRewards.AsNoTracking().Where(r => r.UserId == userId && r.Counted).ToDictionaryAsync(r => r.WorkoutId, ct);
+        var ids = rewards.Keys.ToList();
+        var workouts = await db.Workouts.AsNoTracking().Include(w => w.Exercises).ThenInclude(e => e.Sets)
+            .Where(w => w.UserId == userId && w.DeletedAt == null && ids.Contains(w.Id)).OrderBy(w => w.StartedAt).ToListAsync(ct);
+        var facts = new List<ActivityFact>();
+        foreach (var w in workouts)
+        {
+            if (!sports.TryGetValue(w.SportId, out var sport)) continue;
+            var local = LocalTime.Local(w.StartedAt, w.TimeZoneId ?? tz ?? "UTC");
+            facts.Add(Fact(w, sport, exercises, rewards[w.Id], local, DateOnly.FromDateTime(local)));
+        }
+        var mctx = await motivation.LoadContextAsync(userId, ct);
+        var level = Leveling.FromTotalXp(progress.TotalXp, b.Leveling).Level;
+        var protect = DerivedStats.Compute(CurrentTotals(progress, b), level, b.Derived).FirstOrDefault(d => d.Key == "streakProtect")?.Value ?? 0;
+        var today = LocalDate(clock.UtcNow, tz);
+        var streak = StreakCalculator.Compute(facts.Select(f => f.Day), mctx.RestDays, today, _ => protect / 100, userId);
+        return new ActivitySnapshot(facts, streak, level, tz, today, protect, progress.Gold, progress.Diamonds, rewards.Values.ToList());
+    }
+
+    private static ActivityFact Fact(Workout w, Sport sport, IReadOnlyDictionary<Guid, Exercise> exercises, WorkoutReward reward, DateTime local, DateOnly day)
+    {
+        var list = new List<ExerciseFact>();
+        foreach (var g in w.Exercises.GroupBy(e => e.ExerciseId))
+        {
+            var sets = g.SelectMany(e => e.Sets).Where(s => !s.IsWarmup).ToList();
+            var muscles = exercises.TryGetValue(g.Key, out var ex) ? ex.PrimaryMuscles : [];
+            list.Add(new ExerciseFact(g.Key, muscles, sets.Sum(s => s.Reps ?? 0), sets.Count,
+                Math.Round(sets.Sum(s => (s.WeightKg ?? 0) * (s.Reps ?? 0)), 1),
+                sets.Select(s => s.Reps ?? 0).DefaultIfEmpty(0).Max(), sets.Select(s => s.WeightKg ?? 0).DefaultIfEmpty(0).Max()));
+        }
+        var setDistance = w.Exercises.SelectMany(e => e.Sets).Where(s => !s.IsWarmup).Sum(s => s.DistanceMeters ?? 0);
+        var distanceKm = Math.Round(((w.DistanceMeters ?? 0) + setDistance) / 1000, 2);
+        var rpes = w.Exercises.SelectMany(e => e.Sets).Where(s => s.Rpe is not null).Select(s => (double)s.Rpe!.Value).ToList();
+        double? rpe = w.Rpe is { } wr ? wr : rpes.Count > 0 ? rpes.Average() : null;
+        return new ActivityFact(w.Id, w.StartedAt, day, local.Hour, sport.Id, sport.Category, sport.Muscles, Math.Round(w.DurationSeconds / 60.0, 1),
+            distanceKm, w.WarmupDone, w.CooldownDone, reward.Xp, reward.Records.Count, rpe, list);
+    }
+
+    private static Dictionary<string, int> CurrentTotals(UserProgress p, GameBalance b) => StatMap.Codes.ToDictionary(c => c, c =>
+        StatGrowth.FromProgress(p.TrainingProgress.TryGetValue(c, out var v) ? v : 0, b.StatGrowth).Value + (p.Allocated.TryGetValue(c, out var a) ? a : 0));
 
     public async Task<string?> CheckAntiCheatAsync(Workout workout, Sport sport, IReadOnlyDictionary<Guid, Exercise> exercises, CancellationToken ct = default)
     {
@@ -289,7 +374,7 @@ public sealed class ProgressionService(
         db.ProgressAdjustments.Add(ProgressAdjustment.Create(userId, xpDelta, statDelta, bonusDelta, reason, user.UserName, clock.UtcNow));
         await db.SaveChangesAsync(ct);
         var rewards = await db.WorkoutRewards.Where(x => x.UserId == userId).ToListAsync(ct);
-        await RefreshTotalsAsync(progress, rewards, clock.UtcNow, ct);
+        await RefreshTotalsAsync(progress, rewards, null, clock.UtcNow, ct);
         await db.SaveChangesAsync(ct);
         var after = await BuildDtoAsync(progress, b, ct);
         audit.Record(AuditActions.ProgressAdjusted, "UserProgress", userId.ToString(),
@@ -308,8 +393,15 @@ public sealed class ProgressionService(
         db.ProgressAdjustments.RemoveRange(await db.ProgressAdjustments.Where(a => a.UserId == userId).ToListAsync(ct));
         db.StatAllocations.RemoveRange(await db.StatAllocations.Where(a => a.UserId == userId).ToListAsync(ct));
         db.WorkoutRewards.RemoveRange(await db.WorkoutRewards.Where(a => a.UserId == userId).ToListAsync(ct));
+        // Stage 4 game progress: quests, achievements, goals, bonuses and currencies.
+        db.RewardGrants.RemoveRange(await db.RewardGrants.Where(a => a.UserId == userId).ToListAsync(ct));
+        db.UserQuests.RemoveRange(await db.UserQuests.Where(a => a.UserId == userId).ToListAsync(ct));
+        db.UserGoals.RemoveRange(await db.UserGoals.Where(a => a.UserId == userId).ToListAsync(ct));
+        (await db.UserMotivations.FirstOrDefaultAsync(m => m.UserId == userId, ct))?.Reset(now);
         if (mode == ResetMode.Everything)
         {
+            db.RestDays.RemoveRange(await db.RestDays.Where(a => a.UserId == userId).ToListAsync(ct));
+            db.SleepLogs.RemoveRange(await db.SleepLogs.Where(a => a.UserId == userId).ToListAsync(ct));
             db.Workouts.RemoveRange(await db.Workouts.Include(w => w.Exercises).ThenInclude(e => e.Sets).Where(w => w.UserId == userId).ToListAsync(ct));
             db.WorkoutTemplates.RemoveRange(await db.WorkoutTemplates.Include(t => t.Items).Where(t => t.OwnerId == userId).ToListAsync(ct));
         }
@@ -328,14 +420,19 @@ public sealed class ProgressionService(
         return await db.UserProgress.FirstAsync(p => p.UserId == userId, ct);
     }
 
-    private async Task RefreshTotalsAsync(UserProgress progress, IEnumerable<WorkoutReward> rewards, DateTimeOffset now, CancellationToken ct)
+    private async Task RefreshTotalsAsync(UserProgress progress, IEnumerable<WorkoutReward> rewards, IReadOnlyList<RewardGrant>? grants,
+        DateTimeOffset now, CancellationToken ct)
     {
         var counted = rewards.Where(r => r.Counted).ToList();
         var adjustments = await db.ProgressAdjustments.AsNoTracking().Where(a => a.UserId == progress.UserId).ToListAsync(ct);
+        grants ??= await db.RewardGrants.AsNoTracking().Where(g => g.UserId == progress.UserId).ToListAsync(ct);
         var stats = new Dictionary<string, double>();
         foreach (var r in counted) stats = StatMap.Add(stats, r.StatProgress);
         foreach (var a in adjustments) stats = StatMap.Add(stats, a.StatProgress);
-        progress.SetTotals(counted.Sum(r => r.Xp) + adjustments.Sum(a => a.Xp), stats, adjustments.Sum(a => a.BonusPoints), now);
+        foreach (var g in grants) stats = StatMap.Add(stats, g.StatProgress);
+        progress.SetTotals(counted.Sum(r => r.Xp) + adjustments.Sum(a => a.Xp) + grants.Sum(g => g.Xp), stats,
+            adjustments.Sum(a => a.BonusPoints) + grants.Sum(g => g.BonusPoints), now);
+        progress.SetWallet(grants.Sum(g => g.Gold), grants.Sum(g => g.Diamonds));
     }
 
     private sealed record ProgressSnapshot(int Level, Dictionary<string, int> Stats);
@@ -350,13 +447,18 @@ public sealed class ProgressionService(
     private async Task<ProgressDto> BuildDtoAsync(UserProgress p, GameBalance b, CancellationToken ct)
     {
         var level = Leveling.FromTotalXp(p.TotalXp, b.Leveling);
+        // J3 — an open Penalty Dungeon (A2) lowers stats until it is cleared.
+        var mb = await settings.GetMotivationBalanceAsync(ct);
+        var penalized = await db.UserQuests.AnyAsync(q => q.UserId == p.UserId && q.Kind == UserQuestKind.Penalty && !q.Closed
+                                                          && q.Status == QuestStatus.Active, ct);
+        var statMultiplier = penalized ? mb.Penalty.StatMultiplier : 1;
         var stats = StatMap.Codes.Select(code =>
         {
             var growth = StatGrowth.FromProgress(p.TrainingProgress.TryGetValue(code, out var v) ? v : 0, b.StatGrowth);
             var allocated = p.Allocated.TryGetValue(code, out var a) ? a : 0;
-            var breakdown = new StatBreakdown(code, growth.Value, allocated);
+            var breakdown = new StatBreakdown(code, growth.Value, allocated).WithMultiplier(statMultiplier);
             return new StatDto(code, breakdown.Total, breakdown.Training, breakdown.Allocated, breakdown.Equipment, breakdown.Title,
-                breakdown.Class, breakdown.Companion, Math.Round(growth.ProgressInto, 2), Math.Round(growth.CostForNext, 2));
+                breakdown.Class, breakdown.Companion, Math.Round(growth.ProgressInto, 2), Math.Round(growth.CostForNext, 2), breakdown.Effects);
         }).ToList();
         var totals = stats.ToDictionary(s => s.Code, s => s.Total);
 
@@ -383,7 +485,7 @@ public sealed class ProgressionService(
             DerivedStats.Compute(totals, level.Level, b.Derived).Select(DerivedValueDto.From).ToList(),
             StatMap.Codes.ToDictionary(c => c, c => (IReadOnlyList<StatEffectDto>)DerivedStats.EffectOfOnePoint(c, totals, level.Level, b.Derived)
                 .Select(e => new StatEffectDto(e.Key, e.Delta)).ToList()),
-            p.ResetAt);
+            p.ResetAt, p.Gold, p.Diamonds, statMultiplier);
     }
 
     private static List<StatHistoryPoint> History(string code, IReadOnlyList<WorkoutReward> rewards,

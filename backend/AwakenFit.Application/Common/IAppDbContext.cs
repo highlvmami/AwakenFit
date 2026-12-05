@@ -2,6 +2,7 @@ using AwakenFit.Domain.Auditing;
 using AwakenFit.Domain.Catalog;
 using AwakenFit.Domain.Diagnostics;
 using AwakenFit.Domain.FeatureFlags;
+using AwakenFit.Domain.Motivation;
 using AwakenFit.Domain.Operations;
 using AwakenFit.Domain.Photos;
 using AwakenFit.Domain.Profiles;
@@ -37,6 +38,14 @@ public interface IAppDbContext
     DbSet<ProgressAdjustment> ProgressAdjustments { get; }
     DbSet<StatAllocation> StatAllocations { get; }
     DbSet<UserProfile> UserProfiles { get; }
+
+    DbSet<ContentDefinition> ContentDefinitions { get; }
+    DbSet<UserMotivation> UserMotivations { get; }
+    DbSet<UserQuest> UserQuests { get; }
+    DbSet<RewardGrant> RewardGrants { get; }
+    DbSet<UserGoal> UserGoals { get; }
+    DbSet<RestDay> RestDays { get; }
+    DbSet<SleepLog> SleepLogs { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

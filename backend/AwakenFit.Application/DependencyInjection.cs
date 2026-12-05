@@ -35,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<Progression.IProgressionService, Progression.ProgressionService>();
         services.AddScoped<Profiles.IProfileService, Profiles.ProfileService>();
+        services.AddScoped<Motivation.IContentService, Motivation.ContentService>();
+        services.AddScoped<Motivation.IMotivationEngine, Motivation.MotivationEngine>();
+        services.AddScoped<Motivation.IMotivationService, Motivation.MotivationService>();
         return services;
     }
 }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using AwakenFit.Application.Auditing;
 using AwakenFit.Application.Common;
 using AwakenFit.Domain.Auditing;
+using AwakenFit.Domain.Motivation;
 using AwakenFit.Domain.Progression;
 using AwakenFit.Domain.Settings;
 using AwakenFit.Domain.Workouts;
@@ -16,6 +17,8 @@ public interface ISystemSettingsService
     Task<WorkoutRules> UpdateWorkoutRulesAsync(WorkoutRules rules, CancellationToken ct = default);
     Task<GameBalance> GetGameBalanceAsync(CancellationToken ct = default);
     Task<GameBalance> UpdateGameBalanceAsync(GameBalance balance, CancellationToken ct = default);
+    Task<MotivationBalance> GetMotivationBalanceAsync(CancellationToken ct = default);
+    Task<MotivationBalance> UpdateMotivationBalanceAsync(MotivationBalance balance, CancellationToken ct = default);
 }
 
 /// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
@@ -39,6 +42,16 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
     {
         balance.Validate();
         await SetAsync(GameBalance.SettingKey, balance, ct);
+        return balance;
+    }
+
+    public Task<MotivationBalance> GetMotivationBalanceAsync(CancellationToken ct = default) =>
+        GetAsync<MotivationBalance>(MotivationBalance.SettingKey, ct);
+
+    public async Task<MotivationBalance> UpdateMotivationBalanceAsync(MotivationBalance balance, CancellationToken ct = default)
+    {
+        balance.Validate();
+        await SetAsync(MotivationBalance.SettingKey, balance, ct);
         return balance;
     }
 

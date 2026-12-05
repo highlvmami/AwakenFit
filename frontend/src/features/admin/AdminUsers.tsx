@@ -5,6 +5,7 @@ import { notify } from '../../system-ui/notificationStore'
 import { hasRole, useAuthStore } from '../auth/authStore'
 import { adminApi, type AdminUser } from './adminApi'
 import { AdminUserProgressPanel } from './AdminProgress'
+import { AdminUserMotivationPanel } from './AdminMotivation'
 import { Empty, ErrorText, PageTitle, Pager, tableClass } from './shared'
 
 const ROLES = ['User', 'Moderator', 'Admin']
@@ -23,6 +24,7 @@ export function AdminUsers() {
   const [editing, setEditing] = useState<AdminUser | null>(null)
   const [roles, setRoles] = useState<string[]>([])
   const [progressUser, setProgressUser] = useState<AdminUser | null>(null)
+  const [motivationUser, setMotivationUser] = useState<AdminUser | null>(null)
 
   const users = useQuery({ queryKey: ['admin', 'users', term, page], queryFn: () => adminApi.users({ search: term, page }) })
   const saveRoles = useMutation({
@@ -64,6 +66,7 @@ export function AdminUsers() {
                   {isAdmin && (
                     <>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setProgressUser(u)}>{t('admin.usersTable.progress')}</button>
+                      <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setMotivationUser(u)}>{t('admin.usersTable.quests')}</button>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => { setEditing(u); setRoles(u.roles) }}>{t('admin.usersTable.editRoles')}</button>
                       <button type="button" className="system-button-danger px-2 py-1 text-xs" onClick={() => signOut.mutate(u.id)}>{t('admin.usersTable.signOutAll')}</button>
                     </>
@@ -78,6 +81,7 @@ export function AdminUsers() {
       </div>
 
       {progressUser && <AdminUserProgressPanel key={progressUser.id} userId={progressUser.id} userName={progressUser.userName} onClose={() => setProgressUser(null)} />}
+      {motivationUser && <AdminUserMotivationPanel key={motivationUser.id} userId={motivationUser.id} userName={motivationUser.userName} onClose={() => setMotivationUser(null)} />}
 
       {editing && (
         <div className="system-card mt-4 max-w-sm">

@@ -31,7 +31,8 @@
     "library": "Kütüphane",
     "settings": "Ayarlar",
     "profile": "Profil",
-    "account": "Hesap"
+    "account": "Hesap",
+    "quests": "Görevler"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -93,7 +94,7 @@
   "home": {
     "title": "Sistem Durumu",
     "greeting": "Uyanış başladı, {{name}}.",
-    "stage": "Altyapı hazır. Antrenman kaydı, statlar ve görevler sonraki aşamalarda açılacak.",
+    "stage": "Aşama 4: görevler, seriler, başarımlar ve haftalık rapor açık.",
     "version": "Sürüm",
     "webVersion": "Web sürümü",
     "nativeVersion": "Uygulama sürümü",
@@ -143,7 +144,8 @@
       "editRoles": "Rolleri düzenle",
       "signOutAll": "Tüm cihazlardan çıkar",
       "searchPlaceholder": "Kullanıcı adı veya e-posta",
-      "progress": "İlerleme"
+      "progress": "İlerleme",
+      "quests": "Görevler"
     },
     "auditTable": {
       "time": "Zaman",
@@ -275,6 +277,112 @@
       "resetDone": "İlerleme sıfırlandı.",
       "tempPassword": "Geçici şifre ver",
       "tempHelp": "Kullanıcı ilk girişte şifresini değiştirmek zorunda kalır. Şifre bir kez gösterilir."
+    },
+    "content": {
+      "title": "Görev içeriği",
+      "help": "Görevler, başarımlar, zincirler, kombolar, sistem mesajları ve seviye kilitleri buradan eklenir. Değişiklikler 30 saniye içinde uygulanır.",
+      "types": {
+        "quest": "Görevler",
+        "achievement": "Başarımlar",
+        "chain": "Zincirler",
+        "combo": "Kombolar",
+        "message": "Sistem mesajları",
+        "lock": "Seviye kilitleri"
+      },
+      "key": "Anahtar",
+      "name": "Ad",
+      "info": "Özet",
+      "active": "Aktif",
+      "sort": "Sıra",
+      "spec": "Tanım (JSON)",
+      "template": "Şablonu yükle",
+      "deleteConfirm": "\"{{key}}\" silinsin mi? Kazanılmış ödüller kullanıcılarda kalır.",
+      "fields": {
+        "quest": "kind: Daily | Weekly | Hidden · metric: yukarıdaki ölçütlerden biri · filter: sportId / exerciseId / muscle / category · hedef = baseTarget + targetPerLevel × (seviye−1), min/maxTarget ile sınırlı · window (gizli): Day | Week | AllTime · weight: seçilme ağırlığı",
+        "achievement": "tiers: Bronze/Silver/Gold eşikleri artan sırada · secret: true ise kazanılana kadar ??? görünür",
+        "chain": "steps sırayla açılır; her adımın metric, filter, target ve reward alanı var",
+        "combo": "Aynı gün en az minDistinctSports farklı spor ve requiredCategories kategorileri (Strength, Cardio, Mobility, Team, Racket, Combat)",
+        "message": "text: [SİSTEM] mesajı · weight: seçilme ağırlığı · date: sadece o gün gösterilir (YYYY-AA-GG) veya null",
+        "lock": "feature: özellik anahtarı (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: açılış seviyesi"
+      }
+    },
+    "motivationBalance": {
+      "title": "Motivasyon dengesi",
+      "help": "Görev, seri, giriş ödülü, ceza zindanı, zorluk, etki ve hedef sayıları. Kaydedince hemen uygulanır.",
+      "addRow": "Satır ekle",
+      "addStat": "Stat ekle"
+    },
+    "motivationSections": {
+      "quests": "Görev sayıları",
+      "streak": "Seri",
+      "dailyBonus": "Günlük giriş ödülü",
+      "penalty": "Ceza zindanı",
+      "difficulty": "Dinamik zorluk",
+      "effects": "Durum etkileri",
+      "timeOfDay": "Şafak / gece",
+      "goals": "Kişisel hedefler"
+    },
+    "motivationKeys": {
+      "dailyCount": "Günlük görev sayısı",
+      "weeklyCount": "Haftalık görev sayısı",
+      "xpPerDay": "Gün başına XP bonusu",
+      "maxXpBonus": "En fazla XP bonusu",
+      "restDaysPerWeek": "Haftalık dinlenme hakkı",
+      "wilPerDay": "Gün başına WIL",
+      "milestones": "Seri ödülleri",
+      "days": "Gün",
+      "reward": "Ödül",
+      "calendar": "7 günlük takvim",
+      "rule": "Ne zaman açılır",
+      "statMultiplier": "Stat çarpanı",
+      "maxDays": "En fazla gün",
+      "baseMinutes": "Taban dakika",
+      "minutesPerLevel": "Seviye başına dakika artışı",
+      "clearReward": "Temizleme ödülü",
+      "min": "En düşük",
+      "max": "En yüksek",
+      "stepUp": "Artış adımı",
+      "stepDown": "Azalış adımı",
+      "raiseAt": "Artır (tamamlama oranı ≥)",
+      "lowerBelow": "Azalt (tamamlama oranı <)",
+      "highRpe": "Yüksek RPE sınırı",
+      "restedSleepHours": "Dinlenmiş: uyku saati ≥",
+      "restedXpBonus": "Dinlenmiş XP bonusu",
+      "tiredSleepHours": "Yorgun: uyku saati <",
+      "tiredXpPenalty": "Yorgun XP cezası",
+      "exhaustedFatigue": "Bitkin: yorgunluk ≥",
+      "exhaustedDamagePenalty": "Bitkin hasar cezası",
+      "streakFireDays": "Seri ateşi (gün)",
+      "dawnHour": "Şafak saati (<)",
+      "nightHour": "Gece saati (≥)",
+      "bonusXp": "Bonus XP",
+      "wilProgress": "WIL ilerlemesi",
+      "maxActive": "En fazla aktif hedef",
+      "completeReward": "Tamamlama ödülü",
+      "helperQuestReward": "Yardımcı görev ödülü",
+      "xp": "XP",
+      "gold": "Altın",
+      "diamonds": "Elmas",
+      "stats": "Stat",
+      "bonusPoints": "Bonus puan"
+    },
+    "motivationEnums": {
+      "NoQuestCompleted": "Hiç günlük görev yapılmazsa",
+      "NotAllCompleted": "Bir görev bile eksik kalırsa",
+      "NoWorkout": "Hiç antrenman yapılmazsa"
+    },
+    "userMotivation": {
+      "title": "{{name}} · görevler",
+      "summary": "🪙 {{gold}} · 💎 {{diamonds}} · seri {{streak}} (en uzun {{longest}}) · {{achievements}} rozet · {{rerolls}} yeniden çekim",
+      "openQuests": "Açık görevler",
+      "clearPenalty": "Ceza zindanını kaldır",
+      "reroll": "Bugünün görevlerini yeniden çek",
+      "difficulty": "Zorluk çarpanı",
+      "grant": "Ödül gönder",
+      "send": "Gönder",
+      "cleared": "Ceza kaldırıldı.",
+      "rerolled": "Görevler yeniden çekildi.",
+      "granted": "Ödül gönderildi."
     }
   },
   "errors": {
@@ -321,7 +429,20 @@
     "TOO_MANY_FAVORITES": "En fazla 5 favori spor seçebilirsin.",
     "PASSWORD_CHANGE_REQUIRED": "Devam etmeden önce şifreni değiştirmelisin.",
     "BALANCE_INVALID": "Denge değerlerinden biri geçersiz.",
-    "STAT_UNKNOWN": "Bilinmeyen stat."
+    "STAT_UNKNOWN": "Bilinmeyen stat.",
+    "BONUS_ALREADY_CLAIMED": "Bugünün ödülü zaten alındı.",
+    "REST_DAY_EXISTS": "Bugün zaten dinlenme günü.",
+    "REST_DAY_LIMIT": "Bu haftaki dinlenme hakkın bitti.",
+    "SLEEP_INVALID": "Uyku 0 ile 16 saat arasında olmalı.",
+    "FEATURE_LOCKED": "Bu özellik henüz kilitli.",
+    "GOAL_LIMIT": "Aynı anda en fazla aktif hedef sayısına ulaştın.",
+    "GOAL_INVALID": "Hedef geçersiz.",
+    "GOAL_DEADLINE": "Son tarih bugünden sonra ve izin verilen süre içinde olmalı.",
+    "NO_PENALTY": "Açık ceza zindanı yok.",
+    "GRANT_INVALID": "Gönderilecek değerler geçersiz.",
+    "DIFFICULTY_INVALID": "Zorluk izin verilen aralıkta olmalı.",
+    "CONTENT_INVALID": "İçerik tanımı geçersiz.",
+    "CONTENT_TYPE_UNKNOWN": "Bilinmeyen içerik türü."
   },
   "notFound": {
     "title": "Kapı Bulunamadı",
@@ -729,5 +850,196 @@
       "done": "İlerleme sıfırlandı."
     },
     "titleLabel": "Unvan"
+  },
+  "quests": {
+    "tabs": {
+      "today": "Bugün",
+      "achievements": "Başarımlar",
+      "chains": "Zincirler",
+      "goals": "Hedefler",
+      "report": "Rapor"
+    },
+    "wallet": "Cüzdan",
+    "gold": "Altın",
+    "diamonds": "Elmas",
+    "locked": "{{name}} seviye {{level}} ile açılır.",
+    "status": {
+      "Active": "Aktif",
+      "Completed": "Tamamlandı",
+      "Failed": "Başarısız"
+    },
+    "kinds": {
+      "Daily": "Günlük",
+      "Weekly": "Haftalık",
+      "Penalty": "Ceza",
+      "Goal": "Hedef"
+    },
+    "daily": "Günlük görevler · zorluk %{{pct}}",
+    "weekly": "Haftalık görevler",
+    "goalQuests": "Hedef görevleri",
+    "hidden": {
+      "title": "Gizli görevler",
+      "unknown": "Bilinmeyen görev"
+    },
+    "locks": {
+      "title": "Seviye kilitleri"
+    },
+    "penalty": {
+      "title": "CEZA ZİNDANI",
+      "body": "Dün hiçbir günlük görev tamamlanmadı. Bu görevi bitirene kadar statların %{{pct}} düşük."
+    },
+    "streak": {
+      "title": "Seri",
+      "longest": "En uzun: {{n}} gün",
+      "bonus": "Seri XP bonusu: +%{{pct}}",
+      "next": "Sonraki ödül: {{n}}. gün",
+      "trained": "Bugün antrenman yapıldı ✓",
+      "notYet": "Bugün henüz antrenman yok."
+    },
+    "rest": {
+      "declare": "Dinlenme günü ilan et ({{n}} hak)",
+      "title": "Dinlenme günü",
+      "body": "Bugünü dinlenme günü ilan edersen yarın ceza zindanı açılmaz ve serin bozulmaz. Haftalık hakkın sınırlı.",
+      "done": "Dinlenme günü kaydedildi.",
+      "today": "Bugün dinlenme günü"
+    },
+    "sleep": {
+      "label": "Dün gece uyku (saat)",
+      "save": "Uyku",
+      "logged": "Uyku: {{h}} saat",
+      "help": "7+ saat uyku: Dinlenmiş (+XP). 5 saatten az: Yorgun (−XP)."
+    },
+    "effects": {
+      "title": "Durum etkileri",
+      "stats": "Stat",
+      "damage": "Hasar",
+      "rested": {
+        "name": "Dinlenmiş",
+        "help": "İyi uyudun, bugün XP artar."
+      },
+      "tired": {
+        "name": "Yorgun",
+        "help": "Az uyudun, bugün XP azalır."
+      },
+      "exhausted": {
+        "name": "Bitkin",
+        "help": "Kas yorgunluğun yüksek, hasar düşer."
+      },
+      "penalty": {
+        "name": "Ceza",
+        "help": "Ceza zindanı bitene kadar statlar düşük."
+      },
+      "streak-fire": {
+        "name": "Seri ateşi",
+        "help": "Uzun serin XP kazancını artırıyor."
+      }
+    },
+    "bonus": {
+      "open": "Günlük ödül hazır",
+      "title": "GÜNLÜK GİRİŞ ÖDÜLÜ",
+      "body": "7 günlük takvim. Bir gün kaçırırsan baştan başlar.",
+      "claim": "Ödülü al",
+      "claimed": "{{day}}. gün ödülü alındı!",
+      "day": "{{n}}. gün"
+    },
+    "metrics": {
+      "Workouts": "Antrenman",
+      "Minutes": "Dakika",
+      "Reps": "Tekrar",
+      "Sets": "Set",
+      "VolumeKg": "Hacim (kg)",
+      "DistanceKm": "Mesafe (km)",
+      "DistinctSports": "Farklı spor",
+      "Routines": "Isınma/soğuma",
+      "Xp": "XP",
+      "DawnWorkouts": "Şafak antrenmanı",
+      "NightWorkouts": "Gece antrenmanı",
+      "Records": "Rekor",
+      "BestSetReps": "En iyi set (tekrar)",
+      "BestDistanceKm": "En uzun mesafe (km)",
+      "BestWeightKg": "En ağır set (kg)",
+      "ActiveDays": "Aktif gün",
+      "CurrentStreak": "Güncel seri",
+      "LongestStreak": "En uzun seri",
+      "Level": "Seviye",
+      "PenaltiesCleared": "Temizlenen ceza",
+      "QuestsCompleted": "Tamamlanan görev",
+      "CombosDone": "Kombo"
+    },
+    "categories": {
+      "Strength": "Kuvvet",
+      "Cardio": "Kardiyo",
+      "Mobility": "Mobilite",
+      "Team": "Takım sporu",
+      "Racket": "Raket sporu",
+      "Combat": "Dövüş sporu"
+    },
+    "tiers": {
+      "Bronze": "Bronz",
+      "Silver": "Gümüş",
+      "Gold": "Altın"
+    },
+    "achievements": {
+      "summary": "{{total}} rozetten {{got}} tanesi kazanıldı.",
+      "secret": "Bu gizli bir başarım. Koşulu, kazanınca ortaya çıkar.",
+      "current": "Şu an: {{v}}"
+    },
+    "chains": {
+      "step": "Adım {{n}}/{{total}}"
+    },
+    "goals": {
+      "new": "Yeni hedef",
+      "titleLabel": "Hedef adı",
+      "placeholder": "Örn. 20 barfikse ulaş",
+      "metric": "Ölçüt",
+      "target": "Hedef değer",
+      "exercise": "Egzersiz",
+      "anyExercise": "Hepsi",
+      "deadline": "Son tarih",
+      "create": "Hedefi kaydet",
+      "created": "Hedef eklendi. Her hafta yardımcı bir görev alacaksın.",
+      "empty": "Henüz hedef yok.",
+      "daysLeft": "{{n}} gün kaldı",
+      "status": {
+        "Active": "Aktif",
+        "Completed": "Tamamlandı",
+        "Failed": "Süresi doldu",
+        "Cancelled": "İptal edildi"
+      },
+      "cancelTitle": "Hedefi iptal et",
+      "cancelBody": "\"{{title}}\" hedefi iptal edilsin mi?"
+    },
+    "report": {
+      "title": "Haftalık rapor",
+      "headline": "Bu hafta {{workouts}} antrenman, {{days}} aktif gün.",
+      "topMuscle": "En çok çalışan bölge: {{muscle}}.",
+      "workouts": "Antrenman",
+      "minutes": "Dakika",
+      "volume": "Hacim",
+      "distance": "Mesafe",
+      "xp": "XP",
+      "records": "{{n}} rekor",
+      "quests": "{{n}} görev",
+      "new": "yeni"
+    },
+    "calendar": {
+      "title": "Aktivite takvimi",
+      "tip": "{{n}} antrenman · {{min}} dk · {{xp}} XP",
+      "less": "Az",
+      "more": "Çok",
+      "rest": "Dinlenme"
+    },
+    "earned": {
+      "quest": "GÖREV TAMAMLANDI",
+      "hidden": "GİZLİ GÖREV BULUNDU",
+      "achievement": "BAŞARIM AÇILDI",
+      "chain": "ZİNCİR ADIMI TAMAMLANDI",
+      "combo": "KOMBO!",
+      "streak": "SERİ ÖDÜLÜ",
+      "goal": "HEDEFE ULAŞILDI",
+      "streakDays": "{{n}} günlük seri!"
+    },
+    "homeTitle": "Bugünün görevleri",
+    "homeSummary": "{{total}} günlük görevden {{done}} tanesi tamam."
   }
 }

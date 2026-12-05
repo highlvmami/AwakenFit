@@ -19,6 +19,8 @@ import { LoggerPage } from '../features/training/LoggerPage'
 import { TrainingSettingsPage } from '../features/training/TrainingSettingsPage'
 import { TrainPage } from '../features/training/TrainPage'
 import { AdminBalance } from '../features/admin/AdminProgress'
+import { AdminContent, AdminMotivationBalance } from '../features/admin/AdminMotivation'
+import { AchievementsPage, ChainsPage, GoalsPage, QuestsPage, ReportPage } from '../features/quests/QuestsPages'
 import { ProfilePage } from '../features/progress/ProfilePage'
 import { AccountSettingsPage, BodyPage, ProfileEditPage, RecordsPage, StatDetailPage } from '../features/progress/ProfileSubPages'
 import { SystemNotifications } from '../system-ui/SystemNotifications'
@@ -59,6 +61,11 @@ export const routes = [
           { path: '/profile/body', element: <BodyPage /> },
           { path: '/profile/records', element: <RecordsPage /> },
           { path: '/settings/account', element: <AccountSettingsPage /> },
+          { path: '/quests', element: <QuestsPage /> },
+          { path: '/quests/achievements', element: <AchievementsPage /> },
+          { path: '/quests/chains', element: <ChainsPage /> },
+          { path: '/quests/goals', element: <GoalsPage /> },
+          { path: '/quests/report', element: <ReportPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -76,6 +83,8 @@ export const routes = [
               { path: 'templates', element: <AdminTemplates /> },
               { path: 'rules', element: <AdminRules /> },
               { path: 'balance', element: <AdminBalance /> },
+              { path: 'content', element: <AdminContent /> },
+              { path: 'motivation-balance', element: <AdminMotivationBalance /> },
             ],
           },
         ],
