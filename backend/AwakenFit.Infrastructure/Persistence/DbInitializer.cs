@@ -33,6 +33,7 @@ public static class DbInitializer
 
         if (!await db.AppVersionInfos.AnyAsync(ct)) db.AppVersionInfos.Add(new AppVersionInfo());
         if (!await db.MaintenanceStates.AnyAsync(ct)) db.MaintenanceStates.Add(new MaintenanceState());
+        await SyncWebVersionAsync(db, logger, ct);
 
         var defaults = new[]
         {
@@ -78,6 +79,26 @@ public static class DbInitializer
         foreach (var role in new[] { Roles.User, Roles.Admin })
         {
             if (!await users.IsInRoleAsync(admin, role)) await users.AddToRoleAsync(admin, role);
+        }
+    }
+
+    /// <summary>The frontend build writes wwwroot/version.json; announce that version so stale clients update.</summary>
+    private static async Task SyncWebVersionAsync(AppDbContext db, ILogger logger, CancellationToken ct)
+    {
+        var file = new[] { Path.Combine(AppContext.BaseDirectory, "wwwroot", "version.json"), Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "version.json") }
+            .FirstOrDefault(File.Exists);
+        if (file is null) return;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(file, ct));
+            var deployed = doc.RootElement.GetProperty("webVersion").GetString();
+            var info = db.AppVersionInfos.Local.FirstOrDefault() ?? await db.AppVersionInfos.FirstOrDefaultAsync(ct);
+            if (deployed is not null && info is not null && info.RaiseWebVersion(deployed, DateTimeOffset.UtcNow))
+                logger.LogInformation("Announced web version raised to {Version}", deployed);
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "Could not read {File}", file);
         }
     }
 }

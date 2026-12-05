@@ -21,6 +21,13 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
+      // The server reads this at startup and announces the version, so stale clients update themselves.
+      name: 'awakenfit-version-file',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ webVersion: pkg.version }) })
+      },
+    },
+    {
       name: 'awakenfit-html-title',
       transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', appConfig.appName),
     },

@@ -16,6 +16,19 @@ public class AppVersionInfo
     public string Changelog { get; private set; } = string.Empty;
     public DateTimeOffset UpdatedAt { get; private set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>
+    /// Called at startup with the version of the web bundle being served. Raises the announced web version when the
+    /// deployed bundle is newer, so open clients (and the APK) pick up the new build. Never lowers it.
+    /// </summary>
+    public bool RaiseWebVersion(string deployed, DateTimeOffset now)
+    {
+        if (!SemanticVersion.TryParse(deployed, out var next)) return false;
+        if (SemanticVersion.TryParse(WebVersion, out var current) && next <= current) return false;
+        WebVersion = deployed.Trim();
+        UpdatedAt = now;
+        return true;
+    }
+
     public void Update(string webVersion, string minNative, string latestNative, string? apkUrl,
         string? apkSha256, string changelog, DateTimeOffset now)
     {
