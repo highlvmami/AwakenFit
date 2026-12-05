@@ -136,6 +136,10 @@ public sealed record QuestSpec
     public int MinLevel { get; init; } = 1;
     /// <summary>Relative chance to be picked into a daily/weekly set.</summary>
     public int Weight { get; init; } = 10;
+    /// <summary>
+    /// Offered even when the user has not trained the filtered exercise or sport lately (no-equipment basics such as push-ups).
+    /// </summary>
+    public bool AlwaysOffered { get; init; }
 
     public void Validate()
     {

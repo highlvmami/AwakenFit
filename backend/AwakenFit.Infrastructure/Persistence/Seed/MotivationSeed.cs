@@ -26,13 +26,23 @@ public static class MotivationSeed
         Guid? S(string key) => sports.TryGetValue(key, out var id) ? id : null;
         Guid? E(string key) => exercises.TryGetValue(key, out var id) ? id : null;
         var existing = (await db.ContentDefinitions.AsNoTracking().Select(c => c.Type + "|" + c.Key).ToListAsync(ct)).ToHashSet();
+        // Starter entries changed after release. They are rewritten only while no admin has edited them (UpdatedAt == CreatedAt).
+        var revised = await db.ContentDefinitions
+            .Where(c => c.Type == ContentTypes.Quest && (c.Key == "daily-push-ups" || c.Key == "daily-pull-ups") && c.UpdatedAt == c.CreatedAt)
+            .ToDictionaryAsync(c => c.Type + "|" + c.Key, ct);
         var order = 0;
-        void Add(string type, string key, object spec)
+        void Add(string type, string key, object spec, bool isActive = true)
         {
             order++;
-            if (existing.Contains(type + "|" + key)) return;
             var json = ContentService.Validate(type, JsonSerializer.SerializeToNode(spec, spec.GetType(), ContentService.Json));
-            db.ContentDefinitions.Add(ContentDefinition.Create(type, key, json, true, order, DateTimeOffset.UtcNow));
+            if (revised.TryGetValue(type + "|" + key, out var row))
+            {
+                if (row.Json != json || row.IsActive != isActive)
+                    row.Update(json, isActive, row.SortOrder, row.CreatedAt);
+                return;
+            }
+            if (existing.Contains(type + "|" + key)) return;
+            db.ContentDefinitions.Add(ContentDefinition.Create(type, key, json, isActive, order, DateTimeOffset.UtcNow));
         }
 
         // ---------------------------------------------------------------- daily quests (H10 scales the targets)
@@ -48,15 +58,18 @@ public static class MotivationSeed
             "Move for this many minutes in total today.", "⏱️", QuestMetric.Minutes, 20, 0.03, R(40, 25), max: 120, weight: 15));
         Add(ContentTypes.Quest, "daily-routines", Daily("Isın ve soğu", "Warm up and cool down", "Isınma ve soğuma rutinlerini yap.",
             "Do your warm-up and cool-down routines.", "🧘", QuestMetric.Routines, 2, 0, R(25, 15, stat: "FLX", amount: 0.5), min: 2, max: 2));
+        // Push-ups need no equipment, so they are offered to everyone and picked more often.
         if (E("push-up") is { } pushUp)
             Add(ContentTypes.Quest, "daily-push-ups", Daily("Şınav", "Push-ups", "Bugün toplam şınav tekrarı.", "Total push-up reps today.", "💪",
-                QuestMetric.Reps, 20, 0.04, R(40, 25, stat: "STR", amount: 1), new() { ExerciseId = pushUp }, min: 5, max: 200));
+                QuestMetric.Reps, 20, 0.04, R(40, 25, stat: "STR", amount: 1), new() { ExerciseId = pushUp }, min: 5, max: 200, weight: 25)
+                with { AlwaysOffered = true });
         if (E("bodyweight-squat") is { } squat)
             Add(ContentTypes.Quest, "daily-squats", Daily("Squat", "Squats", "Bugün toplam squat tekrarı.", "Total squat reps today.", "🦵",
                 QuestMetric.Reps, 30, 0.04, R(40, 25, stat: "STR", amount: 1), new() { ExerciseId = squat }, min: 10, max: 300));
+        // Off by default: a pull-up bar is not something every hunter has. Admin can switch it on.
         if (E("pull-up") is { } pullUp)
             Add(ContentTypes.Quest, "daily-pull-ups", Daily("Barfiks", "Pull-ups", "Bugün toplam barfiks tekrarı.", "Total pull-up reps today.", "🧗",
-                QuestMetric.Reps, 8, 0.04, R(45, 30, stat: "STR", amount: 1), new() { ExerciseId = pullUp }, min: 3, max: 100));
+                QuestMetric.Reps, 8, 0.04, R(45, 30, stat: "STR", amount: 1), new() { ExerciseId = pullUp }, min: 3, max: 100), isActive: false);
         if (S("running") is { } running)
             Add(ContentTypes.Quest, "daily-run", Daily("Koşu", "Run", "Bugün bu mesafeyi koş.", "Run this distance today.", "🏃",
                 QuestMetric.DistanceKm, 2, 0.03, R(45, 30, stat: "END", amount: 1), new() { SportId = running }, min: 1, max: 21));

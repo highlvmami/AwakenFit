@@ -268,9 +268,9 @@ public sealed class MotivationEngine(IAppDbContext db, ISystemSettingsService se
 
     /// <summary>
     /// H10 also means relevance: a quest tied to a sport, category, exercise or muscle is offered only when the user trained
-    /// it in the last 30 days. Generic quests are always eligible.
+    /// it in the last 30 days. Generic quests and quests marked <see cref="QuestSpec.AlwaysOffered"/> are always eligible.
     /// </summary>
-    private static List<Content<QuestSpec>> Relevant(IEnumerable<Content<QuestSpec>> specs, IReadOnlyList<ActivityFact> facts, DateOnly day)
+    internal static List<Content<QuestSpec>> Relevant(IEnumerable<Content<QuestSpec>> specs, IReadOnlyList<ActivityFact> facts, DateOnly day)
     {
         var recent = facts.Where(f => f.Day > day.AddDays(-30) && f.Day <= day).ToList();
         var sports = recent.Select(f => f.SportId).ToHashSet();
@@ -280,7 +280,7 @@ public sealed class MotivationEngine(IAppDbContext db, ISystemSettingsService se
         return specs.Where(s =>
         {
             var f = s.Spec.Filter;
-            if (f.IsEmpty) return true;
+            if (f.IsEmpty || s.Spec.AlwaysOffered) return true;
             return (f.SportId is null || sports.Contains(f.SportId.Value))
                    && (f.Category is null || categories.Contains(f.Category.Value))
                    && (f.ExerciseId is null || exercises.Contains(f.ExerciseId.Value))

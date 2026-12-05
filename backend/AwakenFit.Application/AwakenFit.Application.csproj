@@ -11,6 +11,11 @@
     <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Lets the tests reach engine rules such as quest relevance without making them public. -->
+    <InternalsVisibleTo Include="AwakenFit.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

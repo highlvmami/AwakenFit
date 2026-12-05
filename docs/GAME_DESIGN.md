@@ -217,6 +217,9 @@ Sayılan antrenmanlar dikkate alınır. İncelemede bekleyen ya da reddedilen an
 
 * Her gün 3 günlük görev seçilir. Seviye 2'den itibaren her hafta (pazartesi başlar) 3 haftalık görev seçilir. Seçim,
   kullanıcı ve güne bağlı sabit bir rastgelelikle `weight` ağırlığına göre yapılır. Aynı gün hep aynı görevler gelir.
+* Belli bir egzersize veya spora bağlı görev, normalde yalnızca son 30 günde o egzersizi yapan kullanıcıya çıkar.
+  `alwaysOffered` işaretli görevler herkese çıkar. Şınav görevi böyledir ve ağırlığı 25'tir, yani sık gelir. Barfiks
+  görevi barfiks barı gerektirdiği için varsayılan olarak kapalıdır. Yönetim panelinden açılabilir.
 * Hedef şöyle hesaplanır: `clamp(baseTarget + targetPerLevel × (seviye − 1), minTarget, maxTarget) × zorluk`. 10 ve
   üzeri hedefler 5'in katına yuvarlanır.
 * Hedef, görev oluşurken dondurulur. Görev, dönemi bitene kadar geri alınabilir. Örneğin antrenman silinirse tamamlanma
