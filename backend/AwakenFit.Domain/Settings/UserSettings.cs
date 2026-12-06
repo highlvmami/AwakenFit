@@ -25,6 +25,8 @@ public class UserSettings
     /// <summary>G6 — when the Awakening onboarding was finished or skipped.</summary>
     public DateTimeOffset? OnboardingCompletedAt { get; private set; }
     public DateTimeOffset? HealthNoticeAcceptedAt { get; private set; }
+    /// <summary>G2/N1/N2 — notification choices.</summary>
+    public Notifications.NotificationPreferences Notifications { get; private set; } = new();
 
     private UserSettings() { }
 
@@ -63,6 +65,13 @@ public class UserSettings
     {
         ui.Validate();
         Ui = ui;
+        UpdatedAt = now;
+    }
+
+    public void SetNotifications(Notifications.NotificationPreferences prefs, DateTimeOffset now)
+    {
+        prefs.Validate();
+        Notifications = prefs;
         UpdatedAt = now;
     }
 

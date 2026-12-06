@@ -184,6 +184,7 @@ internal sealed class UserSettingsConfiguration : IEntityTypeConfiguration<UserS
         b.Property(s => s.RestOverrides).AsJson().HasMaxLength(12000);
         b.Property(s => s.TimeZoneId).HasMaxLength(64);
         b.Property(s => s.Ui).AsJson().HasMaxLength(1000);
+        b.Property(s => s.Notifications).AsJson().HasMaxLength(2000);
     }
 }
 
@@ -266,5 +267,9 @@ internal sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserPr
         b.Property(p => p.FavoriteSportIds).AsJson().HasMaxLength(400);
         b.Property(p => p.AvatarPath).HasMaxLength(200);
         b.Property(p => p.Visibility).HasConversion<string>().HasMaxLength(16);
+        b.Property(p => p.InviteCode).HasMaxLength(16);
+        b.HasIndex(p => p.InviteCode).IsUnique();
+        b.HasIndex(p => p.InvitedById);
+        b.Property(p => p.Sharing).AsJson().HasMaxLength(400);
     }
 }

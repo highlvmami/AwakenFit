@@ -60,6 +60,12 @@ public static class DependencyInjection
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IUserDirectory, UserDirectory>();
 
+        // Stage 9 — chat encryption at rest and Web Push.
+        services.AddSingleton<AwakenFit.Application.Social.IMessageCipher, Social.AesGcmMessageCipher>();
+        services.AddHttpClient("webpush", c => c.Timeout = TimeSpan.FromSeconds(15));
+        services.AddSingleton<Social.WebPushSender>();
+        services.AddSingleton<AwakenFit.Application.Notifications.IPushSender>(sp => sp.GetRequiredService<Social.WebPushSender>());
+
         services.Configure<StorageOptions>(config.GetSection(StorageOptions.Section));
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, ImageSharpProcessor>();

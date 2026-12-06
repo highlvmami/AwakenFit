@@ -1,6 +1,6 @@
 namespace AwakenFit.Application.Auth;
 
-public sealed record RegisterRequest(string Email, string UserName, string Password, bool AcceptPrivacy, string? Language);
+public sealed record RegisterRequest(string Email, string UserName, string Password, bool AcceptPrivacy, string? Language, string? InviteCode = null);
 
 public sealed record LoginRequest(string Login, string Password);
 

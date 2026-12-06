@@ -36,4 +36,11 @@ public static class AuditActions
     public const string EconomyUpdated = "economy.balance-updated";
     public const string CombatUpdated = "combat.balance-updated";
     public const string CombatAdjusted = "combat.user-adjusted";
+    public const string ChatViewed = "moderation.chat-viewed";
+    public const string MessageRemoved = "moderation.message-removed";
+    public const string ReportResolved = "moderation.report-resolved";
+    public const string ProfanityUpdated = "moderation.profanity-updated";
+    public const string SocialUpdated = "social.settings-updated";
+    public const string NotificationsUpdated = "notifications.settings-updated";
+    public const string NotificationSent = "notifications.sent";
 }

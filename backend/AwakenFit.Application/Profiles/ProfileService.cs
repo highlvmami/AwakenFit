@@ -20,6 +20,8 @@ public sealed record AvatarFile(Stream Content, string ContentType);
 public interface IProfileService
 {
     Task<ProfileDto> GetMineAsync(CancellationToken ct = default);
+    /// <summary>Any user's profile, without access checks (the social service decides who may see it).</summary>
+    Task<ProfileDto> GetForUserAsync(Guid userId, CancellationToken ct = default);
     Task<ProfileDto> UpdateAsync(UpdateProfileRequest request, CancellationToken ct = default);
     Task<ProfileDto> SetAvatarAsync(Stream content, long length, CancellationToken ct = default);
     Task<ProfileDto> RemoveAvatarAsync(CancellationToken ct = default);
@@ -28,7 +30,7 @@ public interface IProfileService
 
 /// <summary>Profile tab data (spec §9): bio, favorite sports, avatar, visibility and highlights.</summary>
 public sealed class ProfileService(IAppDbContext db, ICurrentUser user, IClock clock, IUserDirectory users,
-    IImageProcessor images, IFileStorage files) : IProfileService
+    IImageProcessor images, IFileStorage files, Social.IProfanityService profanity) : IProfileService
 {
     public const int AvatarSize = 256;
     public const long MaxAvatarBytes = 8 * 1024 * 1024;
@@ -40,6 +42,12 @@ public sealed class ProfileService(IAppDbContext db, ICurrentUser user, IClock c
         return await ToDtoAsync(profile, ct);
     }
 
+    public async Task<ProfileDto> GetForUserAsync(Guid userId, CancellationToken ct = default)
+    {
+        var profile = await db.UserProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId, ct) ?? UserProfile.Create(userId, clock.UtcNow);
+        return await ToDtoAsync(profile, ct);
+    }
+
     public async Task<ProfileDto> UpdateAsync(UpdateProfileRequest r, CancellationToken ct = default)
     {
         var profile = await TrackedAsync(ct);
@@ -47,6 +55,8 @@ public sealed class ProfileService(IAppDbContext db, ICurrentUser user, IClock c
         var known = await db.Sports.Where(s => favs.Contains(s.Id)).Select(s => s.Id).ToListAsync(ct);
         if (known.Count != favs.Count) throw new ValidationAppException("SPORT_NOT_FOUND", "Unknown sport");
         profile.Update(r.Bio, favs, r.Visibility, clock.UtcNow);
+        // O7 — bios are masked, not rejected.
+        if (profile.Bio is { } bio) profile.SetBio((await profanity.GetAsync(ct)).Mask(bio), clock.UtcNow);
         await db.SaveChangesAsync(ct);
         return await ToDtoAsync(profile, ct);
     }

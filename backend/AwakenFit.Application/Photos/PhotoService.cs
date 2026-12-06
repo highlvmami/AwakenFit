@@ -36,7 +36,7 @@ public interface IPhotoService
 /// Proof photos for photo-required sports. Exact duplicates (same SHA-256) are refused; near-duplicates by
 /// average hash are accepted but the workout goes to the admin review queue.
 /// </summary>
-public sealed class PhotoService(IAppDbContext db, ICurrentUser user, IClock clock, IImageProcessor images,
+public sealed class PhotoService(AwakenFit.Application.Social.IFriendGraph graph, IAppDbContext db, ICurrentUser user, IClock clock, IImageProcessor images,
     IFileStorage storage, ISystemSettingsService settings) : IPhotoService
 {
     public const int SimilarityLookbackDays = 180;
@@ -95,7 +95,17 @@ public sealed class PhotoService(IAppDbContext db, ICurrentUser user, IClock clo
         var uid = user.RequireUserId();
         var photo = await db.WorkoutPhotos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, ct) ?? throw new NotFoundException("Photo not found");
         var staff = user.IsInRole(Roles.Admin) || user.IsInRole(Roles.Moderator);
-        if (photo.UserId != uid && !staff) throw new NotFoundException("Photo not found");
+        if (photo.UserId != uid && !staff && !await SharedWithAsync(photo, uid, ct)) throw new NotFoundException("Photo not found");
         return await storage.OpenReadAsync(photo.StoragePath, ct) ?? throw new NotFoundException("Photo file missing");
+    }
+
+    /// <summary>D6 — a friend may see a photo the owner chose to share in the activity feed.</summary>
+    private async Task<bool> SharedWithAsync(AwakenFit.Domain.Photos.WorkoutPhoto photo, Guid viewer, CancellationToken ct)
+    {
+        if (photo.WorkoutId is not { } wid) return false;
+        var shared = await db.FeedEvents.AnyAsync(e => e.WorkoutId == wid && e.UserId == photo.UserId && e.PhotoShared, ct);
+        if (!shared) return false;
+        var sharing = await db.UserProfiles.AsNoTracking().Where(p => p.UserId == photo.UserId).Select(p => p.Sharing).FirstOrDefaultAsync(ct);
+        return (sharing?.Photos ?? false) && await graph.AreFriendsAsync(photo.UserId, viewer, ct);
     }
 }

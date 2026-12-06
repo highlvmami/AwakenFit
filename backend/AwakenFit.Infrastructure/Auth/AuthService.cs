@@ -22,6 +22,7 @@ public sealed partial class AuthService(
     IFeatureFlagService features,
     ISessionService sessions,
     IClock clock,
+    AwakenFit.Application.Social.IProfanityService profanity,
     ILogger<AuthService> logger) : IAuthService
 {
     [GeneratedRegex("^[A-Za-z0-9_.]{3,20}$")]
@@ -38,6 +39,18 @@ public sealed partial class AuthService(
         var userName = (request.UserName ?? string.Empty).Trim();
         if (!UserNameRegex().IsMatch(userName))
             throw new ValidationAppException("INVALID_USERNAME", "Username must be 3-20 characters: letters, digits, '_' or '.'");
+        // O7 — offensive user names are refused outright.
+        if ((await profanity.GetAsync(ct)).IsOffensiveName(userName))
+            throw new ValidationAppException("USERNAME_OFFENSIVE", "This username is not allowed");
+        // L7 — an invite code is optional, but a wrong one is reported so the user can fix it.
+        Guid? inviter = null;
+        if (!string.IsNullOrWhiteSpace(request.InviteCode))
+        {
+            var code = AwakenFit.Domain.Social.InviteCodes.Normalize(request.InviteCode)
+                ?? throw new ValidationAppException("INVITE_INVALID", "This invite code does not exist");
+            inviter = await db.UserProfiles.AsNoTracking().Where(p => p.InviteCode == code).Select(p => (Guid?)p.UserId).FirstOrDefaultAsync(ct)
+                ?? throw new ValidationAppException("INVITE_INVALID", "This invite code does not exist");
+        }
         if (await users.FindByEmailAsync(email) is not null)
             throw new ConflictException("EMAIL_TAKEN", "This e-mail is already registered");
         if (await users.FindByNameAsync(userName) is not null)
@@ -57,6 +70,13 @@ public sealed partial class AuthService(
         var created = await users.CreateAsync(user, request.Password ?? string.Empty);
         if (!created.Succeeded) throw ToValidation(created);
         await users.AddToRoleAsync(user, Roles.User);
+        if (inviter is { } by)
+        {
+            var profile = AwakenFit.Domain.Profiles.UserProfile.Create(user.Id, clock.UtcNow);
+            profile.SetInvitedBy(by);
+            db.UserProfiles.Add(profile);
+            await db.SaveChangesAsync(ct);
+        }
 
         logger.LogInformation("User registered {UserId}", user.Id);
         return await StartSessionAsync(user, client, ct);

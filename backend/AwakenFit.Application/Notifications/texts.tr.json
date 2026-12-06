@@ -1,0 +1,64 @@
+{
+  "streak-danger": {
+    "title": "[UYARI] Serin tehlikede",
+    "body": "{days} günlük serin bu gece yarısı sona erecek, Avcı. Kısa bir antrenman yeter."
+  },
+  "penalty": {
+    "title": "[CEZA GÖREVİ BAŞLADI]",
+    "body": "Dünkü günlük görevler tamamlanmadı. Ceza Zindanı açıldı. Tamamlayana kadar statların hafifçe düşük."
+  },
+  "new-boss": {
+    "title": "[YENİ BOSS BELİRDİ]",
+    "body": "Bu haftanın boss'u: {boss}. Kapı açık, Avcı."
+  },
+  "friend-request": {
+    "title": "[ARKADAŞLIK İSTEĞİ]",
+    "body": "{user} seninle birlikte avlanmak istiyor."
+  },
+  "friend-accepted": {
+    "title": "[İTTİFAK KURULDU]",
+    "body": "{user} arkadaşlık isteğini kabul etti."
+  },
+  "message": {
+    "title": "[YENİ MESAJ] {user}",
+    "body": "{user} sana bir mesaj gönderdi."
+  },
+  "reaction": {
+    "title": "[TEBRİK ALINDI]",
+    "body": "{user} paylaşımına tepki verdi: {reaction}"
+  },
+  "event": {
+    "title": "[ACİL GÖREV] {event}",
+    "body": "{description} Bitiş: {until}."
+  },
+  "reminder": {
+    "title": "[GÜNLÜK HATIRLATMA]",
+    "body": "Antrenman saatin geldi, Avcı. Sistem bugünkü kaydını bekliyor."
+  },
+  "weekly-summary": {
+    "title": "[HAFTALIK RAPOR]",
+    "body": "Bu hafta {workouts} antrenman, {minutes} dakika, +{xp} XP. Detaylar raporda."
+  },
+  "invite-reward": {
+    "title": "[DAVET ÖDÜLÜ]",
+    "body": "Davet ettiğin {user} hedef seviyeye ulaştı. Ödülün hesabına eklendi."
+  },
+  "challenge": {
+    "title": "[MEYDAN OKUMA]",
+    "body": "{user} sana meydan okudu."
+  },
+  "raid": {
+    "title": "[RAID BAŞLADI]",
+    "body": "Loncanın raid'i başladı. Antrenmanların boss'a hasar verir."
+  },
+  "system": {
+    "title": "[SİSTEM] {title}",
+    "body": "{body}"
+  },
+  "_reactions": {
+    "congrats": "Tebrikler",
+    "fire": "Ateş",
+    "strong": "Güçlü",
+    "clap": "Alkış"
+  }
+}

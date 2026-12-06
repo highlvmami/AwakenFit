@@ -33,6 +33,13 @@ builder.Services.AddControllers()
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 builder.Services.AddAwakenRateLimits(builder.Configuration);
 
+// ---------- Realtime (spec §1): SignalR for chat, notifications and presence ----------
+builder.Services.AddSignalR()
+    .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+builder.Services.AddSingleton<Microsoft.AspNetCore.SignalR.IUserIdProvider, AwakenFit.Api.Hubs.SubUserIdProvider>();
+builder.Services.AddSingleton<AwakenFit.Application.Social.IRealtime, AwakenFit.Api.Hubs.SignalRRealtime>();
+builder.Services.AddHostedService<AwakenFit.Api.Hubs.NotificationWorker>();
+
 // ---------- Authentication: JWT bearer (spec §2) ----------
 var jwt = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();
 if (Encoding.UTF8.GetByteCount(jwt.SigningKey) < 32)
@@ -121,7 +128,10 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 var app = builder.Build();
 
 if (!app.Configuration.GetValue("Database:SkipInitialization", false))
+{
     await DbInitializer.InitializeAsync(app.Services);
+    await app.Services.GetRequiredService<AwakenFit.Infrastructure.Social.WebPushSender>().InitializeAsync(app.Services);
+}
 
 // ---------- Pipeline ----------
 app.UseForwardedHeaders();
@@ -164,6 +174,7 @@ app.UseMiddleware<PasswordChangeMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<AwakenFit.Api.Hubs.AppHub>("/hubs/app");
 app.MapHealthChecks("/health");
 app.MapFallbackToFile("index.html", new StaticFileOptions
 {

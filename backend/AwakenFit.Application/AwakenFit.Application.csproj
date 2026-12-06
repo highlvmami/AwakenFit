@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- N3: notification texts, one file per language. -->
+    <EmbeddedResource Include="Notifications/texts.*.json" LogicalName="AwakenFit.Notifications.%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Lets the tests reach engine rules such as quest relevance without making them public. -->
     <InternalsVisibleTo Include="AwakenFit.Tests" />
   </ItemGroup>

@@ -103,12 +103,36 @@ public sealed class UserDirectory(UserManager<ApplicationUser> users) : IUserDir
 
     public async Task<UserSummary?> GetAsync(Guid id, CancellationToken ct = default) =>
         await users.Users.AsNoTracking().Where(u => u.Id == id)
-            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt)).FirstOrDefaultAsync(ct);
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).FirstOrDefaultAsync(ct);
 
     public async Task<UserSummary?> FindByUserNameAsync(string userName, CancellationToken ct = default)
     {
         var normalized = users.NormalizeName(userName?.Trim() ?? "");
         return await users.Users.AsNoTracking().Where(u => u.NormalizedUserName == normalized)
-            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt)).FirstOrDefaultAsync(ct);
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<UserSummary>> SearchAsync(string prefix, int take, CancellationToken ct = default)
+    {
+        var p = users.NormalizeName(prefix.Trim());
+        var now = DateTimeOffset.UtcNow;
+        return await users.Users.AsNoTracking()
+            .Where(u => u.NormalizedUserName != null && u.NormalizedUserName.StartsWith(p) && (u.LockoutEnd == null || u.LockoutEnd < now))
+            .OrderBy(u => u.NormalizedUserName!.Length).ThenBy(u => u.NormalizedUserName).Take(take)
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, UserSummary>> GetManyAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+    {
+        var list = ids.Distinct().ToList();
+        return await users.Users.AsNoTracking().Where(u => list.Contains(u.Id))
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).ToDictionaryAsync(u => u.Id, ct);
+    }
+
+    public async Task<IReadOnlyList<UserSummary>> ListActiveAsync(CancellationToken ct = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        return await users.Users.AsNoTracking().Where(u => u.LockoutEnd == null || u.LockoutEnd < now)
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).ToListAsync(ct);
     }
 }

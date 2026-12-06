@@ -52,6 +52,16 @@ public interface IAppDbContext
     DbSet<AwakenFit.Domain.Combat.Battle> Battles { get; }
     DbSet<AwakenFit.Domain.Combat.CodexEntry> CodexEntries { get; }
     DbSet<AwakenFit.Domain.Combat.UserEvent> UserEvents { get; }
+    DbSet<AwakenFit.Domain.Social.Friendship> Friendships { get; }
+    DbSet<AwakenFit.Domain.Social.UserBlock> UserBlocks { get; }
+    DbSet<AwakenFit.Domain.Social.Conversation> Conversations { get; }
+    DbSet<AwakenFit.Domain.Social.ConversationMember> ConversationMembers { get; }
+    DbSet<AwakenFit.Domain.Social.ChatMessage> ChatMessages { get; }
+    DbSet<AwakenFit.Domain.Social.MessageReport> MessageReports { get; }
+    DbSet<AwakenFit.Domain.Social.FeedEvent> FeedEvents { get; }
+    DbSet<AwakenFit.Domain.Social.FeedReaction> FeedReactions { get; }
+    DbSet<AwakenFit.Domain.Notifications.Notification> Notifications { get; }
+    DbSet<AwakenFit.Domain.Notifications.PushSubscription> PushSubscriptions { get; }
     DbSet<UserGoal> UserGoals { get; }
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }

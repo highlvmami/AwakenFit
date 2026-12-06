@@ -47,6 +47,7 @@ public interface ICharacterService
 
 /// <summary>Stage 6 — the 3D character (spec §8, H2, K1, K2, K5, K7, C6). Unlocks and visuals are decided here, not in the client.</summary>
 public sealed class CharacterService(
+    AwakenFit.Application.Social.IFriendGraph friends,
     IAppDbContext db,
     ICurrentUser user,
     IClock clock,
@@ -103,10 +104,7 @@ public sealed class CharacterService(
     {
         var target = await users.FindByUserNameAsync(userName, ct) ?? throw new NotFoundException("User not found");
         var viewer = user.UserId;
-        var visibility = await db.UserProfiles.AsNoTracking().Where(p => p.UserId == target.Id).Select(p => (ProfileVisibility?)p.Visibility)
-            .FirstOrDefaultAsync(ct) ?? ProfileVisibility.Friends;
-        var allowed = viewer == target.Id || user.IsInRole(Roles.Admin) || visibility == ProfileVisibility.Public;
-        // Friends arrive in stage 9; until then "friends only" profiles are visible to their owner and admins.
+        var allowed = await friends.CanViewProfileAsync(viewer, target.Id, user.IsInRole(Roles.Admin), ct);
         if (!allowed) throw new ForbiddenAppException("PROFILE_PRIVATE", "This profile is not public");
         var dto = await BuildAsync(target.Id, ct);
         var level = (await progression.GetForUserAsync(target.Id, ct)).Level;

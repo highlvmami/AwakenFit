@@ -44,6 +44,20 @@ public static class DependencyInjection
         services.AddScoped<Economy.IEconomyService, Economy.EconomyService>();
         services.AddScoped<Combat.ICombatBonusService, Combat.CombatBonusService>();
         services.AddScoped<Combat.ICombatService, Combat.CombatService>();
+
+        // Stage 9 — social
+        services.AddSingleton<Social.IPresenceTracker, Social.PresenceTracker>();
+        services.AddScoped<Social.IProfanityService, Social.ProfanityService>();
+        services.AddScoped<Social.IFriendGraph, Social.FriendGraph>();
+        services.AddScoped<Social.ISocialService, Social.SocialService>();
+        services.AddScoped<Social.IAdminSocialService, Social.AdminSocialService>();
+        services.AddScoped<Chat.IChatService, Chat.ChatService>();
+        services.AddScoped<Feed.IFeedPublisher, Feed.FeedPublisher>();
+        services.AddScoped<Feed.IFeedService, Feed.FeedService>();
+        services.AddScoped<Notifications.NotificationService>();
+        services.AddScoped<Notifications.INotifier>(sp => sp.GetRequiredService<Notifications.NotificationService>());
+        services.AddScoped<Notifications.INotificationService>(sp => sp.GetRequiredService<Notifications.NotificationService>());
+        services.AddScoped<Notifications.INotificationJobs, Notifications.NotificationJobs>();
         return services;
     }
 }

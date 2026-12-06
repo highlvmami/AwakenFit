@@ -154,10 +154,12 @@ public static class GrantKinds
     public const string Exam = "exam";
     public const string Codex = "codex";
     public const string Event = "event";
+    /// <summary>L7 — invite rewards (both sides).</summary>
+    public const string Invite = "invite";
 
     /// <summary>Once earned these are never taken back (badges, milestones, claimed bonuses).</summary>
     public static bool IsSticky(string kind) => kind is Achievement or Chain or StreakMilestone or DailyBonus or Goal or Admin or Hidden
-        or Gate or Boss or Exam or Codex or Event;
+        or Gate or Boss or Exam or Codex or Event or Invite;
 }
 
 /// <summary>A reward that entered the progression ledger from a motivation source.</summary>

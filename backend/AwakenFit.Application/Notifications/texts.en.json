@@ -1,0 +1,64 @@
+{
+  "streak-danger": {
+    "title": "[WARNING] Your streak is in danger",
+    "body": "Your {days}-day streak ends at midnight, Hunter. A short workout is enough."
+  },
+  "penalty": {
+    "title": "[PENALTY QUEST STARTED]",
+    "body": "Yesterday's daily quests were not done. The Penalty Dungeon is open. Your stats are slightly lowered until you clear it."
+  },
+  "new-boss": {
+    "title": "[A NEW BOSS APPEARS]",
+    "body": "This week's boss: {boss}. The gate is open, Hunter."
+  },
+  "friend-request": {
+    "title": "[FRIEND REQUEST]",
+    "body": "{user} wants to hunt with you."
+  },
+  "friend-accepted": {
+    "title": "[ALLIANCE FORMED]",
+    "body": "{user} accepted your friend request."
+  },
+  "message": {
+    "title": "[NEW MESSAGE] {user}",
+    "body": "{user} sent you a message."
+  },
+  "reaction": {
+    "title": "[CHEERS RECEIVED]",
+    "body": "{user} reacted to your post: {reaction}"
+  },
+  "event": {
+    "title": "[EMERGENCY QUEST] {event}",
+    "body": "{description} Ends: {until}."
+  },
+  "reminder": {
+    "title": "[DAILY REMINDER]",
+    "body": "It's training time, Hunter. The System is waiting for today's log."
+  },
+  "weekly-summary": {
+    "title": "[WEEKLY REPORT]",
+    "body": "This week: {workouts} workouts, {minutes} minutes, +{xp} XP. See the report for details."
+  },
+  "invite-reward": {
+    "title": "[INVITE REWARD]",
+    "body": "{user}, whom you invited, reached the target level. Your reward has been added."
+  },
+  "challenge": {
+    "title": "[CHALLENGE]",
+    "body": "{user} challenged you."
+  },
+  "raid": {
+    "title": "[RAID STARTED]",
+    "body": "Your guild's raid has begun. Your workouts damage the boss."
+  },
+  "system": {
+    "title": "[SYSTEM] {title}",
+    "body": "{body}"
+  },
+  "_reactions": {
+    "congrats": "Congrats",
+    "fire": "Fire",
+    "strong": "Strong",
+    "clap": "Applause"
+  }
+}

@@ -21,6 +21,7 @@ public interface IProgressionService
     Task<ProgressDto> AcknowledgeLevelAsync(int level, CancellationToken ct = default);
     Task<StatDetailDto> GetStatDetailAsync(string stat, CancellationToken ct = default);
     Task<IReadOnlyList<PersonalRecordDto>> GetRecordsAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<PersonalRecordDto>> GetRecordsForUserAsync(Guid userId, CancellationToken ct = default);
     Task<BodyStatusDto> GetBodyAsync(CancellationToken ct = default);
     Task<RewardSummaryDto?> GetRewardAsync(Guid workoutId, CancellationToken ct = default);
 
@@ -50,7 +51,8 @@ public sealed class ProgressionService(
     IAuditService audit,
     IMotivationEngine motivation,
     AwakenFit.Application.Economy.IGearService gear,
-    AwakenFit.Application.Combat.ICombatBonusService combat) : IProgressionService
+    AwakenFit.Application.Combat.ICombatBonusService combat,
+    AwakenFit.Application.Feed.IFeedPublisher feed) : IProgressionService
 {
     public const string HeldPending = "pending-review";
     public const string HeldRejected = "rejected";
@@ -113,9 +115,10 @@ public sealed class ProgressionService(
             progress.TrainingProgress.TryGetValue(code, out var tp) ? Math.Round(tp, 2) : 0);
     }
 
-    public async Task<IReadOnlyList<PersonalRecordDto>> GetRecordsAsync(CancellationToken ct = default)
+    public Task<IReadOnlyList<PersonalRecordDto>> GetRecordsAsync(CancellationToken ct = default) => GetRecordsForUserAsync(user.RequireUserId(), ct);
+
+    public async Task<IReadOnlyList<PersonalRecordDto>> GetRecordsForUserAsync(Guid uid, CancellationToken ct = default)
     {
-        var uid = user.RequireUserId();
         var progress = await EnsureAsync(uid, ct);
         var (sports, exercises) = await CatalogAsync(ct);
         var workouts = await db.Workouts.AsNoTracking().Include(w => w.Exercises).ThenInclude(e => e.Sets)
@@ -212,7 +215,8 @@ public sealed class ProgressionService(
             .OrderBy(w => w.StartedAt).ThenBy(w => w.CreatedAt).ToListAsync(ct);
         var rewards = await db.WorkoutRewards.Where(r => r.UserId == userId).ToListAsync(ct);
         var alive = workouts.Select(w => w.Id).ToHashSet();
-        foreach (var stale in rewards.Where(r => !alive.Contains(r.WorkoutId))) db.WorkoutRewards.Remove(stale);
+        var staleRewards = rewards.Where(r => !alive.Contains(r.WorkoutId)).ToList();
+        foreach (var stale in staleRewards) db.WorkoutRewards.Remove(stale);
         var byWorkout = rewards.Where(r => alive.Contains(r.WorkoutId)).ToDictionary(r => r.WorkoutId);
 
         var mctx = await motivation.LoadContextAsync(userId, ct);
@@ -302,9 +306,51 @@ public sealed class ProgressionService(
         await RefreshTotalsAsync(progress, byWorkout.Values, grants, now, ct);
         await db.SaveChangesAsync(ct);
         var after = Snapshot(progress, b);
+        await PublishFeedAsync(userId, workouts, sports, byWorkout, staleRewards.Select(r => r.WorkoutId), before.Level, after.Level, earned, now, ct);
         var gains = after.Stats.Where(kv => kv.Value > (before.Stats.TryGetValue(kv.Key, out var v) ? v : 0))
             .ToDictionary(kv => kv.Key, kv => kv.Value - (before.Stats.TryGetValue(kv.Key, out var v) ? v : 0));
         return new ProgressChange(before.Level, after.Level, gains, progress.FreePoints(b.Leveling), earned);
+    }
+
+    /// <summary>
+    /// D6 — feed items for new workouts, records, level-ups and achievements. Only recent workouts are posted, so the first
+    /// rebuild of an old account does not flood friends' feeds; ref keys keep it idempotent across rebuilds.
+    /// </summary>
+    private async Task PublishFeedAsync(Guid userId, IReadOnlyList<Workout> workouts, IReadOnlyDictionary<Guid, Sport> sports,
+        IReadOnlyDictionary<Guid, WorkoutReward> rewards, IEnumerable<Guid> deleted, int levelBefore, int levelAfter, IReadOnlyList<EarnedDto> earned,
+        DateTimeOffset now, CancellationToken ct)
+    {
+        await feed.RetractAsync(userId, deleted.SelectMany(id => new[] { $"workout:{id}", $"record:{id}" }), ct);
+        var recent = now.AddDays(-2);
+        foreach (var w in workouts.Where(w => w.CreatedAt >= recent))
+        {
+            if (!rewards.TryGetValue(w.Id, out var r) || !r.Counted || !sports.TryGetValue(w.SportId, out var sport)) continue;
+            var data = new Dictionary<string, string>
+            {
+                ["sport"] = sport.Key, ["sportTr"] = sport.Name.Tr, ["sportEn"] = sport.Name.En ?? sport.Name.Tr, ["icon"] = sport.Icon,
+                ["minutes"] = (w.DurationSeconds / 60).ToString(), ["xp"] = r.Xp.ToString(),
+            };
+            if (w.DistanceMeters is { } m && m > 0) data["km"] = Math.Round(m / 1000, 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            await feed.PublishAsync(userId, AwakenFit.Domain.Social.FeedKinds.Workout, $"workout:{w.Id}", data, w.StartedAt, w.Id, ct);
+            if (r.Records.Count > 0)
+            {
+                var first = r.Records[0];
+                await feed.PublishAsync(userId, AwakenFit.Domain.Social.FeedKinds.Record, $"record:{w.Id}", new Dictionary<string, string>
+                {
+                    ["count"] = r.Records.Count.ToString(), ["kind"] = first.Kind, ["type"] = first.Type, ["sourceId"] = first.SourceId.ToString(),
+                    ["value"] = first.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                }, w.StartedAt.AddSeconds(1), w.Id, ct);
+            }
+        }
+        if (levelAfter > levelBefore)
+            await feed.PublishAsync(userId, AwakenFit.Domain.Social.FeedKinds.LevelUp, $"level:{levelAfter}",
+                new Dictionary<string, string> { ["level"] = levelAfter.ToString() }, now, null, ct);
+        foreach (var e in earned.Where(e => e.Kind is GrantKinds.Achievement or GrantKinds.Hidden or GrantKinds.Chain))
+            await feed.PublishAsync(userId, AwakenFit.Domain.Social.FeedKinds.Achievement, $"{e.Kind}:{e.Name.Tr}:{e.Detail}", new Dictionary<string, string>
+            {
+                ["kind"] = e.Kind, ["nameTr"] = e.Name.Tr, ["nameEn"] = e.Name.En ?? e.Name.Tr, ["icon"] = e.Icon, ["detail"] = e.Detail ?? "",
+            }, now, null, ct);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task<ActivitySnapshot> GetActivityAsync(Guid userId, CancellationToken ct = default)
@@ -436,8 +482,18 @@ public sealed class ProgressionService(
         db.Battles.RemoveRange(await db.Battles.Where(c => c.UserId == userId).ToListAsync(ct));
         db.CodexEntries.RemoveRange(await db.CodexEntries.Where(c => c.UserId == userId).ToListAsync(ct));
         db.UserEvents.RemoveRange(await db.UserEvents.Where(c => c.UserId == userId).ToListAsync(ct));
+        // Stage 9 — feed items describe the old progress; reactions on them go too.
+        var feedIds = await db.FeedEvents.Where(e => e.UserId == userId).Select(e => e.Id).ToListAsync(ct);
+        db.FeedReactions.RemoveRange(await db.FeedReactions.Where(r => feedIds.Contains(r.EventId)).ToListAsync(ct));
+        db.FeedEvents.RemoveRange(await db.FeedEvents.Where(e => e.UserId == userId).ToListAsync(ct));
         if (mode == ResetMode.Everything)
         {
+            // "Everything" also drops friends, blocks and notifications (the account itself stays). Conversations stay: they
+            // belong to the other side too.
+            db.Friendships.RemoveRange(await db.Friendships.Where(f => f.RequesterId == userId || f.AddresseeId == userId).ToListAsync(ct));
+            db.UserBlocks.RemoveRange(await db.UserBlocks.Where(b => b.BlockerId == userId).ToListAsync(ct));
+            db.FeedReactions.RemoveRange(await db.FeedReactions.Where(r => r.UserId == userId).ToListAsync(ct));
+            db.Notifications.RemoveRange(await db.Notifications.Where(n => n.UserId == userId).ToListAsync(ct));
             db.RestDays.RemoveRange(await db.RestDays.Where(a => a.UserId == userId).ToListAsync(ct));
             db.SleepLogs.RemoveRange(await db.SleepLogs.Where(a => a.UserId == userId).ToListAsync(ct));
             db.Workouts.RemoveRange(await db.Workouts.Include(w => w.Exercises).ThenInclude(e => e.Sets).Where(w => w.UserId == userId).ToListAsync(ct));

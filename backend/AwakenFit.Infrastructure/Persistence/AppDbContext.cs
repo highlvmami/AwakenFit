@@ -59,6 +59,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AwakenFit.Domain.Combat.Battle> Battles => Set<AwakenFit.Domain.Combat.Battle>();
     public DbSet<AwakenFit.Domain.Combat.CodexEntry> CodexEntries => Set<AwakenFit.Domain.Combat.CodexEntry>();
     public DbSet<AwakenFit.Domain.Combat.UserEvent> UserEvents => Set<AwakenFit.Domain.Combat.UserEvent>();
+    public DbSet<AwakenFit.Domain.Social.Friendship> Friendships => Set<AwakenFit.Domain.Social.Friendship>();
+    public DbSet<AwakenFit.Domain.Social.UserBlock> UserBlocks => Set<AwakenFit.Domain.Social.UserBlock>();
+    public DbSet<AwakenFit.Domain.Social.Conversation> Conversations => Set<AwakenFit.Domain.Social.Conversation>();
+    public DbSet<AwakenFit.Domain.Social.ConversationMember> ConversationMembers => Set<AwakenFit.Domain.Social.ConversationMember>();
+    public DbSet<AwakenFit.Domain.Social.ChatMessage> ChatMessages => Set<AwakenFit.Domain.Social.ChatMessage>();
+    public DbSet<AwakenFit.Domain.Social.MessageReport> MessageReports => Set<AwakenFit.Domain.Social.MessageReport>();
+    public DbSet<AwakenFit.Domain.Social.FeedEvent> FeedEvents => Set<AwakenFit.Domain.Social.FeedEvent>();
+    public DbSet<AwakenFit.Domain.Social.FeedReaction> FeedReactions => Set<AwakenFit.Domain.Social.FeedReaction>();
+    public DbSet<AwakenFit.Domain.Notifications.Notification> Notifications => Set<AwakenFit.Domain.Notifications.Notification>();
+    public DbSet<AwakenFit.Domain.Notifications.PushSubscription> PushSubscriptions => Set<AwakenFit.Domain.Notifications.PushSubscription>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

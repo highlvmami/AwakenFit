@@ -13,6 +13,7 @@ using AwakenFit.Domain.Combat;
 using AwakenFit.Domain.Economy;
 using AwakenFit.Domain.Motivation;
 using AwakenFit.Domain.Progression;
+using AwakenFit.Domain.Social;
 using Microsoft.EntityFrameworkCore;
 
 namespace AwakenFit.Application.Combat;
@@ -36,6 +37,8 @@ public interface ICombatService
     Task<CodexDto> GetCodexAsync(CancellationToken ct = default);
     Task<EventDto?> GetEventAsync(CancellationToken ct = default);
     Task<EventDto?> MarkEventSeenAsync(CancellationToken ct = default);
+    /// <summary>Today's event of any user (scheduled notifications); rolls it if needed, never reveals it early.</summary>
+    Task<EventDto?> EventForUserAsync(Guid userId, CancellationToken ct = default);
 
     Task<CombatBalance> GetBalanceAsync(CancellationToken ct = default);
     Task<CombatBalance> SaveBalanceAsync(CombatBalance balance, CancellationToken ct = default);
@@ -59,7 +62,8 @@ public sealed class CombatService(
     IProgressionService progression,
     IGearService gear,
     ICombatBonusService bonuses,
-    IAuditService audit) : ICombatService
+    IAuditService audit,
+    AwakenFit.Application.Feed.IFeedPublisher feed) : ICombatService
 {
     private const string HeroId = "hero";
     private const int ChanceRuns = 40;
@@ -416,6 +420,15 @@ public sealed class CombatService(
         if (result.Won && kind == BattleKinds.Boss) found.Add((CodexKinds.Boss, source));
         await AddCodexAsync(c.UserId, found, now, ct);
 
+        // D6 — rank promotions and boss kills go to the friends' feed.
+        if (promoted)
+            await feed.PublishAsync(c.UserId, FeedKinds.RankUp, $"rank:{rankUp}", new Dictionary<string, string> { ["rank"] = rankUp! }, now, null, ct);
+        if (result.Won && kind == BattleKinds.Boss)
+            await feed.PublishAsync(c.UserId, FeedKinds.Boss, $"boss:{Calendar.IsoWeek(c.Day)}", new Dictionary<string, string>
+            {
+                ["boss"] = source, ["nameTr"] = name.Tr, ["nameEn"] = name.En ?? name.Tr, ["icon"] = icon,
+            }, now, null, ct);
+
         var skills = HeroSkills(c).ToDictionary(s => s.Skill.Key, s => new SkillLabelDto(s.Spec.Name, s.Spec.Icon));
         var heroUnit = Unit(hero, HeroId, HeroId, new LocalizedText("Avcı", "Hunter"), promoted ? rankUp : c.State.Rank, false);
         var replay = new Replay(name, icon, heroUnit, lineup.Units, result.Log, result.HpPotionsUsed, result.MpPotionsUsed, grant?.Reward,
@@ -719,6 +732,9 @@ public sealed class CombatService(
         var uid = user.RequireUserId();
         return await Locked(uid, () => EventAsync(uid, true, ct), ct);
     }
+
+    public Task<EventDto?> EventForUserAsync(Guid userId, CancellationToken ct = default) =>
+        Locked(userId, () => EventAsync(userId, false, ct), ct);
 
     private async Task<EventDto?> EventAsync(Guid uid, bool markSeen, CancellationToken ct)
     {

@@ -27,6 +27,16 @@ public interface ISystemSettingsService
     Task<AwakenFit.Domain.Economy.EconomyBalance> UpdateEconomyAsync(AwakenFit.Domain.Economy.EconomyBalance balance, CancellationToken ct = default);
     Task<AwakenFit.Domain.Combat.CombatBalance> GetCombatAsync(CancellationToken ct = default);
     Task<AwakenFit.Domain.Combat.CombatBalance> UpdateCombatAsync(AwakenFit.Domain.Combat.CombatBalance balance, CancellationToken ct = default);
+    Task<AwakenFit.Domain.Social.SocialSettings> GetSocialAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Social.SocialSettings> UpdateSocialAsync(AwakenFit.Domain.Social.SocialSettings value, CancellationToken ct = default);
+    Task<AwakenFit.Domain.Social.ProfanitySettings> GetProfanityAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Social.ProfanitySettings> UpdateProfanityAsync(AwakenFit.Domain.Social.ProfanitySettings value, CancellationToken ct = default);
+    Task<AwakenFit.Domain.Notifications.NotificationSettings> GetNotificationsAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Notifications.NotificationSettings> UpdateNotificationsAsync(AwakenFit.Domain.Notifications.NotificationSettings value,
+        CancellationToken ct = default);
+    /// <summary>Raw access for values the server generates itself (Web Push VAPID keys).</summary>
+    Task<T?> GetInternalAsync<T>(string key, CancellationToken ct = default) where T : class;
+    Task SetInternalAsync<T>(string key, T value, CancellationToken ct = default) where T : class;
 }
 
 /// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
@@ -103,6 +113,53 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
         balance.Validate();
         await SetAsync(AwakenFit.Domain.Combat.CombatBalance.SettingKey, balance, ct);
         return balance;
+    }
+
+    public Task<AwakenFit.Domain.Social.SocialSettings> GetSocialAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Social.SocialSettings>(AwakenFit.Domain.Social.SocialSettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Social.SocialSettings> UpdateSocialAsync(AwakenFit.Domain.Social.SocialSettings value, CancellationToken ct = default)
+    {
+        value.Validate();
+        await SetAsync(AwakenFit.Domain.Social.SocialSettings.SettingKey, value, ct);
+        return value;
+    }
+
+    public Task<AwakenFit.Domain.Social.ProfanitySettings> GetProfanityAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Social.ProfanitySettings>(AwakenFit.Domain.Social.ProfanitySettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Social.ProfanitySettings> UpdateProfanityAsync(AwakenFit.Domain.Social.ProfanitySettings value,
+        CancellationToken ct = default)
+    {
+        value.Validate();
+        await SetAsync(AwakenFit.Domain.Social.ProfanitySettings.SettingKey, value, ct);
+        return value;
+    }
+
+    public Task<AwakenFit.Domain.Notifications.NotificationSettings> GetNotificationsAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Notifications.NotificationSettings>(AwakenFit.Domain.Notifications.NotificationSettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Notifications.NotificationSettings> UpdateNotificationsAsync(
+        AwakenFit.Domain.Notifications.NotificationSettings value, CancellationToken ct = default)
+    {
+        value.Validate();
+        await SetAsync(AwakenFit.Domain.Notifications.NotificationSettings.SettingKey, value, ct);
+        return value;
+    }
+
+    public async Task<T?> GetInternalAsync<T>(string key, CancellationToken ct = default) where T : class
+    {
+        var row = await db.SystemSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == key, ct);
+        return row is null ? null : JsonSerializer.Deserialize<T>(row.Json, Json);
+    }
+
+    public async Task SetInternalAsync<T>(string key, T value, CancellationToken ct = default) where T : class
+    {
+        var json = JsonSerializer.Serialize(value, Json);
+        var row = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == key, ct);
+        if (row is null) db.SystemSettings.Add(SystemSetting.Create(key, json, clock.UtcNow, "system"));
+        else row.Set(json, clock.UtcNow, "system");
+        await db.SaveChangesAsync(ct);
     }
 
     private async Task<T> GetAsync<T>(string key, CancellationToken ct) where T : class, new()
