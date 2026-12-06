@@ -1,3 +1,4 @@
+import { ShareCardButton } from '../social/ShareCard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { playSound } from '../../system-ui/sound'
@@ -140,7 +141,7 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
           <div className={`rounded border-2 p-3 text-center ${battle.won ? 'border-emerald-400 bg-emerald-500/10' : 'border-red-500 bg-red-500/10'}`} role="status">
             <p className={`text-2xl font-black tracking-widest ${battle.won ? 'text-emerald-300' : 'text-red-300'}`}>{battle.won ? t('combat.victory') : t('combat.defeat')}</p>
             <p className="text-xs text-slate-300">{t('combat.turns', { n: battle.turns })}{battle.hpPotionsUsed + battle.mpPotionsUsed > 0 && ` · 🧪 ${battle.hpPotionsUsed + battle.mpPotionsUsed}`}</p>
-            {battle.rankUp && <p className="mt-2 text-lg font-bold text-amber-200">{t('combat.rankUp', { rank: battle.rankUp })}</p>}
+            {battle.rankUp && <p className="mt-2 flex items-center gap-2 text-lg font-bold text-amber-200">{t('combat.rankUp', { rank: battle.rankUp })} <ShareCardButton kind="rank" className="system-button-ghost px-2 py-0.5 text-xs" /></p>}
             {battle.won && battle.reward && <div className="mt-1"><RewardLine reward={battle.reward} /></div>}
             {battle.won && !battle.reward && <p className="mt-1 text-xs text-slate-400">{t('combat.noReward')}</p>}
             {!battle.won && <p className="mt-1 text-xs text-slate-300">{t('combat.defeatHint')}</p>}

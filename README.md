@@ -140,6 +140,49 @@ avcının statları, sınıfı, yetenekleri ve yanına aldığı iksirler belirl
 Herkes E rütbesinde başlar ve rütbe sadece sınavla yükselir. Sınava girmek için seviye yetmez, son bir haftada düzenli
 antrenman da gerekir. Gün içinde ara sıra bir "SİSTEM" uyarısı çıkar: birkaç saat içinde antrenman yaparsan ödül alırsın.
 
+### Sosyal
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/feed.png" alt="Akış" /></td>
+    <td width="50%"><img src="docs/screenshots/friends.png" alt="Arkadaşlar" /></td>
+  </tr>
+  <tr>
+    <td>Akış: arkadaşların antrenmanları, rekorları ve başarımları</td>
+    <td>Arkadaşlar, davet kodu ve profil QR kodu</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/chat.png" alt="Sohbet" /></td>
+    <td><img src="docs/screenshots/compare.png" alt="Karşılaştırma" /></td>
+  </tr>
+  <tr>
+    <td>Sohbet: "yazıyor..." ve "Görüldü" anlık gelir</td>
+    <td>Bir arkadaşla stat ve rekor karşılaştırması</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/share-card.png" alt="Paylaşım kartı" /></td>
+    <td><img src="docs/screenshots/notification-settings.png" alt="Bildirim ayarları" /></td>
+  </tr>
+  <tr>
+    <td>Seviye, rekor ve rütbe için 1080×1920 paylaşım kartı</td>
+    <td>Bildirim türleri, sessiz saatler ve akıllı hatırlatma</td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/screenshots/mobile-chat.png" alt="Mobil sohbet" width="24%" />
+  <img src="docs/screenshots/mobile-feed.png" alt="Mobil akış" width="24%" />
+</p>
+
+Arkadaşını kullanıcı adıyla bulabilir, QR kodunu okutabilir ya da davet kodunu gönderebilirsin. Davetle gelen arkadaşın
+5. seviyeye ulaşınca ikiniz de ödül alırsınız. Arkadaşların çevrimiçi mi, şu an antrenmanda mı, listede görünür.
+
+Mesajlar sunucuda şifreli saklanır; güvenlik ve moderasyon amacıyla yöneticiler tarafından görüntülenebilir. Bu, kayıt
+ekranında ve sohbet ekranında açıkça yazar. Bir yönetici sohbeti ancak gerekçe yazarak açabilir ve bu denetim kaydına geçer.
+
+Bildirimler sistem diliyle gelir: "[UYARI] Serin tehlikede". Akıllı hatırlatma, genelde antrenman yaptığın saatten bir
+saat önce gelir. Sessiz saatlerde bildirim gelmez, sabah toplu gelir.
+
 ### İlk giriş ve görünüm
 
 <p>
@@ -307,6 +350,14 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
     <td>Savaş: son 14 günün özeti ve denge testi (bir savaşı sunucuda yüzlerce kez oynatır)</td>
     <td>Canavar, kapı, boss, sınıf, yetenek, unvan ve olay ekleme</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-moderation.png" alt="Moderasyon" /></td>
+    <td><img src="docs/screenshots/admin-chat-review.png" alt="Sohbet inceleme" /></td>
+  </tr>
+  <tr>
+    <td>Moderasyon: bildirilen mesajlar ve küfür filtresi</td>
+    <td>Sohbet inceleme: gerekçe yazılmadan açılmaz, denetim kaydına geçer</td>
+  </tr>
 </table>
 
 <details>
@@ -323,6 +374,8 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
 | <img src="docs/screenshots/admin-motivation-balance.png" alt="Motivasyon dengesi" /> | <img src="docs/screenshots/achievement-detail.png" alt="Başarım detayı" /> |
 | <img src="docs/screenshots/mobile-report.png" alt="Mobil rapor" /> | <img src="docs/screenshots/mobile-login.png" alt="Mobil giriş" /> |
 | <img src="docs/screenshots/battle-result.png" alt="Savaş sonucu" /> | <img src="docs/screenshots/home-event.png" alt="Ana sayfada olay" /> |
+| <img src="docs/screenshots/user-profile.png" alt="Avcı profili" /> | <img src="docs/screenshots/notifications.png" alt="Bildirimler" /> |
+| <img src="docs/screenshots/admin-social.png" alt="Sosyal ayarlar" /> | <img src="docs/screenshots/privacy.png" alt="Gizlilik" /> |
 
 </details>
 
@@ -339,11 +392,15 @@ flowchart LR
         S --> I[EF Core, Identity, JWT]
     end
     I --> DB[(PostgreSQL)]
+    W <-. SignalR .-> API
 ```
 
 - **Backend:** ASP.NET Core 8, katmanlı yapı (Domain, Application, Infrastructure, Api). Formüller saf C# ile yazıldı ve
   birim testleriyle korunuyor.
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Zustand, TanStack Query. 3D karakter three.js ve React Three Fiber ile çiziliyor, sadece karakter ekrandayken yükleniyor. Çevrimdışı kayıt için IndexedDB kuyruğu.
+- **Gerçek zamanlı:** SignalR (`/hubs/app`) ile sohbet, okundu bilgisi, "yazıyor..." ve çevrimiçi durumu. Veri değiştiren her
+  şey yine REST API'den geçer.
+- **Bildirimler:** uygulama içi bildirim merkezi, tarayıcıda Web Push, telefonda yerel bildirim.
 - **Mobil:** Capacitor ile Android. APK web arayüzünü sunucudan yükler.
 - **Veritabanı:** PostgreSQL 16, Entity Framework Core migration'ları.
 - **Yayın:** Render üzerinde Docker web servisi ve PostgreSQL (`render.yaml`).
@@ -372,8 +429,8 @@ Proje 14 aşamada geliştiriliyor.
 | 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura, fotoğraf modu, profil vitrini | Tamamlandı |
 | 7 | Ekipman ve ekonomi: eşyalar, setler, sandıklar, güçlendirme, yoldaşlar, iksirler, market | Tamamlandı |
 | 8 | Savaş: kapılar, haftalık boss, rütbe sınavı, uyanış ve sınıflar, yetenekler, unvanlar, kodeks, rastgele olaylar | Tamamlandı |
-| 9 | Sosyal: arkadaşlar, sohbet, akış | Sırada |
-| 10 | Rekabet: lonca, liderlik tablosu, raid | |
+| 9 | Sosyal: arkadaşlar, davet kodu, QR, karşılaştırma, sohbet, akış, paylaşım kartı, bildirimler | Tamamlandı |
+| 10 | Rekabet: lonca, liderlik tablosu, raid | Sırada |
 | 11 | Gelişmiş antrenman: GPS, kamerayla tekrar sayma, vücut ölçüleri | |
 | 12 | Sezonlar ve etkinlikler | |
 | 13 | Yönetim ve operasyon: duyurular, destek, yedekleme | |
@@ -419,8 +476,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 249 test
-cd frontend && npm test          # frontend: 110 test
+dotnet test                      # backend: 285 test
+cd frontend && npm test          # frontend: 121 test
 ```
 
 ### Android APK
@@ -458,5 +515,9 @@ docs/                        mimari, oyun tasarımı, ekran görüntüleri
 - Loglara şifre, token ve e-posta yazılmaz.
 - Antrenman fotoğraflarındaki konum ve EXIF bilgisi silinir.
 - Yönetici işlemleri silinemeyen denetim kaydına yazılır.
+- Sohbet mesajları AES-256-GCM ile şifrelenip saklanır. Anahtar ortam değişkeninden gelir (`Chat__Keys__1`) ve sürümlüdür,
+  yani yeni anahtara geçince eski mesajlar okunmaya devam eder. Yöneticiler mesajları görebilir; her açılış gerekçesiyle
+  kayda geçer.
+- Küfür filtresi mesajlarda, biyografide ve kullanıcı adında çalışır. Kelime listesi yönetim panelinden düzenlenir.
 
 AwakenFit tıbbi tavsiye vermez. Ağrı veya rahatsızlık hissedersen antrenmanı bırak.

@@ -147,20 +147,27 @@ export function BodyPage() {
 }
 
 /** B5 — personal records. */
+/** Shows a record value in the user's units ("100 kg", "12 tekrar", "5:10 /km"). */
+export function useRecordFormatter() {
+  const { t } = useTranslation()
+  const { settings } = useUserSettings()
+  return (type: string, value: number) => {
+    switch (type) {
+      case 'max-weight': case 'best-e1rm': return `${toDisplayWeight(value, settings.weightUnit)} ${weightLabel(settings.weightUnit)}`
+      case 'max-reps': return t('progress.records.reps', { count: value })
+      case 'max-duration': case 'longest-session': return formatDuration(value)
+      case 'fastest-pace': return `${formatDuration(value)} /km`
+      default: return `${(value / 1000).toFixed(2)} km`
+    }
+  }
+}
+
 export function RecordsPage() {
   const { t, i18n } = useTranslation()
   const records = useQuery({ queryKey: ['records'], queryFn: progressApi.records })
   const name = useSourceName()
-  const { settings } = useUserSettings()
-  const fmt = (r: PersonalRecord) => {
-    switch (r.type) {
-      case 'max-weight': case 'best-e1rm': return `${toDisplayWeight(r.value, settings.weightUnit)} ${weightLabel(settings.weightUnit)}`
-      case 'max-reps': return t('progress.records.reps', { count: r.value })
-      case 'max-duration': case 'longest-session': return formatDuration(r.value)
-      case 'fastest-pace': return `${formatDuration(r.value)} /km`
-      default: return `${(r.value / 1000).toFixed(2)} km`
-    }
-  }
+  const format = useRecordFormatter()
+  const fmt = (r: PersonalRecord) => format(r.type, r.value)
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <Back />

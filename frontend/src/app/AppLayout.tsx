@@ -14,6 +14,8 @@ import { OnboardingGate } from '../features/ui/Onboarding'
 import { PullToRefresh } from '../system-ui/gestures'
 import { LanguageSwitch } from './LanguageSwitch'
 import { WalletBadge } from '../features/economy/components'
+import { SocialBadges, SocialRuntime } from '../features/social/SocialRuntime'
+import { ShareCardHost } from '../features/social/ShareCard'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-1.5 text-sm tracking-wider uppercase transition ${isActive ? 'text-sky-200 border-b-2 border-sky-400' : 'text-slate-400 hover:text-sky-200'}`
@@ -45,6 +47,8 @@ export function AppLayout() {
           <NavLink to="/character" className={linkClass}>{t('nav.character')}</NavLink>
           <NavLink to="/quests" className={linkClass}>{t('nav.quests')}</NavLink>
           <NavLink to="/combat" className={linkClass}>{t('nav.combat')}</NavLink>
+          <NavLink to="/feed" className={linkClass}>{t('nav.social')}</NavLink>
+          <NavLink to="/friends" className={linkClass}>{t('nav.friends')}</NavLink>
           <NavLink to="/inventory" className={linkClass}>{t('nav.inventory')}</NavLink>
           <NavLink to="/market" className={linkClass}>{t('nav.market')}</NavLink>
           <NavLink to="/train" className={linkClass}>{t('nav.train')}</NavLink>
@@ -53,11 +57,13 @@ export function AppLayout() {
           <NavLink to="/settings/training" className={linkClass}>{t('nav.settings')}</NavLink>
           <NavLink to="/settings/appearance" className={linkClass}>{t('nav.appearance')}</NavLink>
           <NavLink to="/settings/account" className={linkClass}>{t('nav.account')}</NavLink>
+          <NavLink to="/settings/privacy" className={linkClass}>{t('nav.privacy')}</NavLink>
+          <NavLink to="/settings/notifications" className={linkClass}>{t('nav.notifications')}</NavLink>
           <NavLink to="/settings/sessions" className={linkClass}>{t('nav.sessions')}</NavLink>
           {isStaff(user) && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
         </nav>
         <div className="flex items-center gap-3">
-          {!user?.mustChangePassword && <><WalletBadge /><LevelBadge /></>}
+          {!user?.mustChangePassword && <><SocialBadges /><WalletBadge /><LevelBadge /></>}
           <LanguageSwitch />
           <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={logout}>{t('nav.logout')}</button>
         </div>
@@ -70,6 +76,8 @@ export function AppLayout() {
         <TrainingBackground />
         <LevelUpCinematic />
         <OnboardingGate />
+        <SocialRuntime />
+        <ShareCardHost />
       </>}
     </div>
   )

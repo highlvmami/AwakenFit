@@ -386,7 +386,74 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * Yönetim: `GET /api/admin/combat/dashboard`, `GET|PUT .../balance`, `GET .../balance/defaults`, `POST .../simulate`,
   `GET|PUT /api/admin/users/{id}/combat` (rütbe, sınıf, yetenek puanı düzeltme; denetim kaydına yazılır)
 
-## 16. Yayın (Render)
+## 16. Sosyal, sohbet ve bildirimler (Aşama 9)
+
+### Veri modeli
+
+* `Friendships`: istek ve arkadaşlık tek satırda (`Pending` / `Accepted`). `UserLow`/`UserHigh` çifti tekil indeksli, yani
+  iki kişi arasında tek kayıt olur. `UserBlocks`: engellemeler.
+* `UserProfiles` ek alanları: davet kodu (8 karakter, karışmayan harfler), davet eden, davet ödülü zamanı, çevrimiçi
+  görünürlüğü, son görülme ve akış paylaşım tercihleri (JSON).
+* `Conversations`, `ConversationMembers` (son okuma zamanı), `ChatMessages` (şifreli metin, nonce, etiket, anahtar sürümü),
+  `MessageReports`.
+* `FeedEvents` (`UserId` + `RefKey` tekil, yayın idempotent), `FeedReactions`.
+* `Notifications` (tekrar anahtarı, teslim zamanı, push durumu), `PushSubscriptions`.
+* Ayarlar: `social`, `profanity`, `notifications` (hepsi yönetim panelinden düzenlenir).
+
+### Şifreleme
+
+* Mesajlar AES-256-GCM ile şifrelenir. Anahtar `Chat:Keys:{n}` değerinden HKDF ile türetilir, `Chat:ActiveKeyVersion`
+  yeni mesajların anahtarını seçer. Anahtar sürümü ek doğrulama verisi olarak şifreye bağlanır, satırda saklanır.
+  Anahtar değiştirmek eski mesajları bozmaz.
+* Anahtar tanımlı değilse JWT anahtarından türetilen sürüm 0 kullanılır (geliştirme için). Üretimde `Chat__Keys__1`
+  ayrı bir sır olarak verilir.
+* Yöneticinin sohbet açması (`GET /api/admin/moderation/conversations/{id}?reason=`) gerekçe ister ve `moderation.chat-viewed`
+  olarak denetim kaydına yazılır. Kullanıcının sohbet listesi yöneticiye sadece özet olarak gelir.
+* Bildirim tablosuna mesaj metni yazılmaz, sadece "X sana mesaj gönderdi".
+
+### Gerçek zamanlı
+
+* Tek SignalR hub: `/hubs/app`. JWT sorgu dizesinden okunur, kullanıcı `sub` iddiasıyla eşlenir.
+* Olaylar: `message`, `read`, `typing`, `presence`, `notification`, `friends`. İstemci hub'a sadece `SetTraining` ve
+  `Typing` gönderir, veri değiştiren her şey REST'ten geçer.
+* Çevrimiçi durumu bellekte tutulur (tek sunucu). Bağlantı kopunca son görülme yazılır. Antrenman kaydı ekranı açıkken
+  durum "antrenmanda" olur.
+
+### Bildirimler
+
+* `NotificationService.NotifyAsync`: kullanıcı türü kapattıysa yazmaz, aynı tekrar anahtarı varsa yazmaz, sessiz
+  saatlerdeyse teslim zamanını sabaha erteler (acil türler hariç). Kullanıcı o anda bağlıysa push gönderilmez.
+* `NotificationWorker` (arka plan servisi): 5 dakikada bir zamanlanmış işler (davet ödülleri, seri uyarısı, akıllı
+  hatırlatma, haftalık özet, yeni boss, ceza, olaylar, eski bildirim temizliği), 30 saniyede bir push kuyruğu.
+  İşler kullanıcının yerel saatine göre çalışır ve 3 saatlik pencerede tekrar anahtarıyla bir kez gönderilir.
+* Web Push kütüphanesiz yazıldı: RFC 8291 (aes128gcm) şifreleme ve RFC 8292 VAPID (ES256). VAPID anahtarı `Push:PublicKey`
+  ve `Push:PrivateKey` ile verilir, yoksa ilk açılışta üretilip ayarlara yazılır.
+* APK'da push servisi yok. Uygulama `GET /api/notifications/local-schedule` ile önümüzdeki hatırlatmaları alır ve
+  cihazın yerel bildirimleriyle zamanlar; uygulama her öne geldiğinde liste yenilenir.
+* Akıllı hatırlatma: son 30 gündeki antrenman başlangıç saatlerinin en sık olanı (en az 3 antrenman), bir saat önce.
+
+### Akış
+
+* İlerleme yeniden hesaplandığında son iki günün antrenmanları, rekorlar, seviye atlamaları ve başarımlar akışa
+  yazılır; rütbe ve boss zaferleri savaş servisinden gelir. Silinen antrenmanın kaydı akıştan da kalkar.
+* Paylaşım tercihleri okuma anında uygulanır, yani bir türü kapatmak eski kayıtları da gizler. Fotoğraf sadece hem
+  tercih açıksa hem de o kayıt için paylaşıldıysa arkadaşlara görünür.
+
+### Paylaşım kartı
+
+* 1080×1920 kart tarayıcıda canvas ile çizilir (`shareCard.ts`), sunucuya gitmez. Paylaşım menüsü varsa dosya olarak
+  paylaşılır, yoksa indirilir.
+
+### API
+
+* `/api/social`: `search`, `friends`, `friends/requests`, `friends/requests/{id}/accept`, `DELETE friends/{userId}`,
+  `blocks/{userId}`, `users/{name}`, `users/{name}/compare`, `invite`, `privacy`; `GET /api/invites/{code}` (girişsiz)
+* `/api/chat`: `info`, `conversations`, `conversations/{id}/messages`, `.../read`, `messages/{id}/report`
+* `/api/feed`, `/api/feed/{id}/reaction`, `/api/feed/{id}/photo`
+* `/api/notifications`, `.../unread`, `.../read`, `.../preferences`, `.../push`, `.../local-schedule`
+* Yönetim: `/api/admin/moderation/*` (moderatör de görür), `/api/admin/social/*` (sadece yönetici)
+
+## 17. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -395,7 +462,7 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 17. Bağımlılıklar ve nedenleri
+## 18. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|
@@ -423,3 +490,5 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 | @react-three/drei | Hazır kamera kontrolü, temas gölgesi, parçacıklar (şartname) |
 | three-stdlib | OrbitControls tipi. drei zaten kullanıyor, tip için açıkça eklendi |
 | @types/three | three.js TypeScript tipleri (geliştirme) |
+| @microsoft/signalr | Şartnamedeki SignalR istemcisi: yeniden bağlanma ve WebSocket/SSE yedeği hazır |
+| uqr | Profil ve davet QR kodu. Bağımlılığı olmayan küçük bir kodlayıcı; QR standardını elle yazmak hata riski taşır |

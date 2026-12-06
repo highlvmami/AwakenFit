@@ -28,6 +28,7 @@ public sealed class AesGcmMessageCipher : IMessageCipher
         {
             if (!int.TryParse(child.Key, out var version) || version < 1) throw new InvalidOperationException("Chat:Keys entries must be numbered from 1");
             var secret = child.Value ?? "";
+            if (secret.Length == 0) continue; // an empty variable (docker-compose default) means "not set"
             if (secret.Length < 32) throw new InvalidOperationException($"Chat:Keys:{version} must be at least 32 characters");
             _keys[version] = Derive(secret, $"awakenfit-chat-v{version}");
         }

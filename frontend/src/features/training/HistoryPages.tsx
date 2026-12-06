@@ -1,3 +1,4 @@
+import { ShareCardButton } from '../social/ShareCard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -209,7 +210,7 @@ function RewardCard({ reward }: { reward: RewardSummary }) {
       )}
       {reward.records.length > 0 && (
         <ul className="mt-2 text-sm text-amber-100">
-          {reward.records.map((r, i) => <li key={i}>🏆 {t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) })}</li>)}
+          {reward.records.map((r, i) => <li key={i}>🏆 {t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) })} <ShareCardButton kind="record" detail={`${name(r.kind, r.sourceId)} · ${t(`progress.records.types.${r.type}`)}`} className="system-button-ghost ml-1 px-2 py-0 text-xs" /></li>)}
         </ul>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { ShareCardButton } from '../social/ShareCard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -61,6 +62,7 @@ export function ProfilePage() {
               <p className="text-xs text-slate-500">{t('progress.joined', { date: new Date(p.joinedAt).toLocaleDateString(i18n.language) })}</p>
             </div>
             <Link to="/profile/edit" className="system-button-ghost px-2 py-1 text-xs">{t('progress.editProfile')}</Link>
+            <ShareCardButton kind="profile" className="system-button-ghost px-2 py-1 text-xs" />
           </div>
 
           <div>

@@ -33,6 +33,14 @@ import { CharacterEditorPage } from '../features/character/CharacterEditorPage'
 import { ShowcasePage } from '../features/character/ShowcasePage'
 import { AdminCharacter } from '../features/admin/AdminCharacter'
 import { NotFoundPage } from './NotFoundPage'
+import { FriendsPage } from '../features/social/FriendsPage'
+import { ComparePage, UserProfilePage } from '../features/social/ProfilePages'
+import { ChatListPage, ChatPage, ChatWithPage } from '../features/social/ChatPages'
+import { FeedPage } from '../features/social/FeedPage'
+import { PrivacyPage } from '../features/social/PrivacyPage'
+import { JoinPage } from '../features/social/JoinPage'
+import { NotificationSettingsPage, NotificationsPage } from '../features/notifications/NotificationsPage'
+import { AdminModeration, AdminSocial } from '../features/admin/AdminSocial'
 import { InventoryPage } from '../features/economy/InventoryPage'
 import { MarketPage } from '../features/economy/MarketPage'
 import { CombatPage } from '../features/combat/CombatPage'
@@ -55,6 +63,7 @@ export const routes = [
     children: [
       { path: '/login', element: <RedirectIfAuthenticated><LoginPage /></RedirectIfAuthenticated> },
       { path: '/register', element: <RedirectIfAuthenticated><RegisterPage /></RedirectIfAuthenticated> },
+      { path: '/join/:code', element: <JoinPage /> },
       {
         element: <RequireAuth><AppLayout /></RequireAuth>,
         children: [
@@ -84,6 +93,16 @@ export const routes = [
           { path: '/inventory', element: <InventoryPage /> },
           { path: '/market', element: <MarketPage /> },
           { path: '/combat', element: <CombatPage /> },
+          { path: '/feed', element: <FeedPage /> },
+          { path: '/friends', element: <FriendsPage /> },
+          { path: '/u/:userName', element: <UserProfilePage /> },
+          { path: '/u/:userName/compare', element: <ComparePage /> },
+          { path: '/chat', element: <ChatListPage /> },
+          { path: '/chat/with/:userName', element: <ChatWithPage /> },
+          { path: '/chat/:id', element: <ChatPage /> },
+          { path: '/notifications', element: <NotificationsPage /> },
+          { path: '/settings/notifications', element: <NotificationSettingsPage /> },
+          { path: '/settings/privacy', element: <PrivacyPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -107,6 +126,8 @@ export const routes = [
               { path: 'character', element: <AdminCharacter /> },
               { path: 'economy', element: <AdminEconomy /> },
               { path: 'combat', element: <AdminCombat /> },
+              { path: 'moderation', element: <AdminModeration /> },
+              { path: 'social', element: <AdminSocial /> },
             ],
           },
         ],

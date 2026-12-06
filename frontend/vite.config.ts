@@ -51,6 +51,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/swagger/, /^\/health/, /^\/hubs\//],
         cleanupOutdatedCaches: true,
+        // G2 — push and notification-click handlers live in a plain file next to the generated worker.
+        importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
       },
     }),

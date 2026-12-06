@@ -13,6 +13,7 @@ import i18n from '../../i18n'
 import { rewardParts } from '../quests/logic'
 import type { Earned } from '../quests/types'
 import { loc } from '../training/types'
+import { ShareCardButton } from '../social/ShareCard'
 
 /**
  * H3 — level-up cinematic: the screen darkens, a burst of light, "LEVEL UP", the new level counting up and the gained points.
@@ -61,6 +62,7 @@ export function LevelUpCinematic() {
         </div>
         <div className="mt-3 flex gap-2">
           <button type="button" className="system-button" onClick={() => close(true)} autoFocus>{t('progress.levelUp.distribute')}</button>
+          <ShareCardButton kind="level" className="system-button-ghost" onClick={() => close(false)} />
           <button type="button" className="system-button-ghost" onClick={() => close(false)}>{t('common.close')}</button>
         </div>
       </div>

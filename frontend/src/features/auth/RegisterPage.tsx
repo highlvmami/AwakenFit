@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { INVITE_STORAGE_KEY } from '../social/JoinPage'
 import { LanguageSwitch } from '../../app/LanguageSwitch'
 import { translateError } from '../../lib/apiError'
 import { SystemWindow } from '../../system-ui/SystemWindow'
@@ -13,7 +14,8 @@ export function RegisterPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const setSession = useAuthStore((s) => s.setSession)
-  const [form, setForm] = useState({ email: '', userName: '', password: '' })
+  const [params] = useSearchParams()
+  const [form, setForm] = useState({ email: '', userName: '', password: '', inviteCode: params.get('invite') ?? sessionStorage.getItem(INVITE_STORAGE_KEY) ?? '' })
   const [accept, setAccept] = useState(false)
   const [showPrivacy, setShowPrivacy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +28,8 @@ export function RegisterPage() {
     setBusy(true)
     setError(null)
     try {
-      const auth = await authApi.register({ ...form, acceptPrivacy: accept, language: i18n.language })
+      const auth = await authApi.register({ ...form, inviteCode: form.inviteCode.trim() || null, acceptPrivacy: accept, language: i18n.language })
+      sessionStorage.removeItem(INVITE_STORAGE_KEY)
       setSession(auth)
       notify({ title: t('auth.welcomeTitle'), message: t('auth.welcomeBody', { name: auth.user.userName }), variant: 'success' })
       navigate('/', { replace: true })
@@ -59,6 +62,11 @@ export function RegisterPage() {
               onChange={update('password')} aria-describedby="password-hint" required />
             <span id="password-hint" className="text-xs text-slate-500">{t('auth.passwordHint')}</span>
           </label>
+          <label className="block text-sm">
+            <span className="mb-1 block text-slate-300">{t('auth.inviteCode')}</span>
+            <input className="system-input font-mono uppercase" autoComplete="off" maxLength={12} value={form.inviteCode} onChange={update('inviteCode')} />
+            <span className="text-xs text-slate-500">{t('auth.inviteHint')}</span>
+          </label>
           <label className="flex items-start gap-2 text-sm text-slate-300">
             <input type="checkbox" className="mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
             <span>
@@ -70,6 +78,7 @@ export function RegisterPage() {
           </label>
           {showPrivacy && <p className="rounded-sm border border-slate-600/50 bg-slate-900/60 p-3 text-xs text-slate-300">{t('auth.privacyText')}</p>}
           <p className="text-xs text-slate-500">{t('auth.healthNote')}</p>
+          <p className="text-xs text-slate-500">{t('social.chat.notice')}</p>
           {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
           <button type="submit" className="system-button w-full" disabled={busy || !accept || !form.email || !form.userName || !form.password}>
             {busy ? t('common.loading') : t('auth.submitRegister')}

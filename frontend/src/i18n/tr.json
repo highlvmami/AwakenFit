@@ -37,7 +37,11 @@
     "character": "Karakter",
     "inventory": "Envanter",
     "market": "Market",
-    "combat": "Savaş"
+    "combat": "Savaş",
+    "social": "Sosyal",
+    "friends": "Arkadaşlar",
+    "privacy": "Gizlilik",
+    "notifications": "Bildirimler"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -91,10 +95,12 @@
     "google": "Google ile devam et",
     "privacyAccept": "KVKK aydınlatma metnini okudum ve kabul ediyorum.",
     "privacyLink": "Aydınlatma metni",
-    "privacyText": "AwakenFit; hesabını yönetmek, antrenmanlarını oyunlaştırmak ve güvenliği sağlamak için e-posta, kullanıcı adı ve uygulama içi verilerini işler. Şifren geri döndürülemez biçimde (hash) saklanır. Verilerini dışa aktarabilir ve hesabını silebilirsin. Mesajların sunucuda şifreli saklanır; güvenlik ve moderasyon amacıyla yöneticiler tarafından görüntülenebilir. Bu bir uçtan uca şifreleme değildir.",
+    "privacyText": "AwakenFit; hesabını yönetmek, antrenmanlarını oyunlaştırmak ve güvenliği sağlamak için e-posta, kullanıcı adı ve uygulama içi verilerini işler. Şifren geri döndürülemez biçimde (hash) saklanır. Sosyal özelliklerde arkadaş listen, akış paylaşımların, davet bağlantın ve bildirim tercihlerin saklanır; akışta neyin görüneceğini Gizlilik ayarlarından seçersin. Mesajların sunucuda şifreli saklanır; güvenlik ve moderasyon amacıyla yöneticiler tarafından görüntülenebilir. Bir mesaj görüntülendiğinde bu, kim tarafından ve hangi gerekçeyle açıldığıyla birlikte kayda geçer. Verilerini dışa aktarabilir ve hesabını silebilirsin.",
     "healthNote": "AwakenFit tıbbi tavsiye vermez. Ağrı veya rahatsızlık hissedersen antrenmanı bırak ve bir uzmana danış.",
     "welcomeTitle": "Hoş geldin, Avcı",
-    "welcomeBody": "{{name}}, sistem seni tanıdı."
+    "welcomeBody": "{{name}}, sistem seni tanıdı.",
+    "inviteCode": "Davet kodu (isteğe bağlı)",
+    "inviteHint": "Bir arkadaşın seni davet ettiyse kodunu yaz. İkiniz de ödül kazanırsınız."
   },
   "home": {
     "title": "Sistem Durumu",
@@ -152,7 +158,8 @@
       "progress": "İlerleme",
       "quests": "Görevler",
       "inventory": "Envanter",
-      "combat": "Savaş"
+      "combat": "Savaş",
+      "chats": "Sohbetler"
     },
     "auditTable": {
       "time": "Zaman",
@@ -523,7 +530,27 @@
       "codexMilestones": "Kodeks ödül eşikleri (%)",
       "codexReward": "Kodeks ödülü",
       "exams": "Rütbe sınavları",
-      "boss": "Sınav muhafızı"
+      "boss": "Sınav muhafızı",
+      "maxFriends": "Maks. arkadaş",
+      "maxPendingRequests": "Maks. bekleyen istek",
+      "inviteRewardLevel": "Davet ödül seviyesi",
+      "maxRewardedInvites": "Maks. ödüllü davet",
+      "inviterReward": "Davet edene ödül",
+      "inviteeReward": "Davet edilene ödül",
+      "maxMessageLength": "Maks. mesaj uzunluğu",
+      "messagesPerMinute": "Dakikada mesaj",
+      "messagePageSize": "Mesaj sayfası",
+      "reactions": "Tepkiler",
+      "feedPageSize": "Akış sayfası",
+      "reportReasons": "Bildirim nedenleri",
+      "streakWarningHour": "Seri uyarı saati",
+      "weeklySummaryDay": "Haftalık rapor günü (0=Pazar)",
+      "weeklySummaryHour": "Haftalık rapor saati",
+      "newBossHour": "Yeni boss bildirimi saati",
+      "reminderLookbackDays": "Alışkanlık için bakılan gün",
+      "reminderMinWorkouts": "Alışkanlık için min. antrenman",
+      "reminderFallbackHour": "Varsayılan hatırlatma saati",
+      "keepDays": "Bildirim saklama (gün)"
     },
     "motivationEnums": {
       "NoQuestCompleted": "Hiç günlük görev yapılmazsa",
@@ -693,6 +720,75 @@
       "clearClass": "Sınıfı kaldır",
       "clearTitle": "Unvanı kaldır",
       "resetSkills": "Yetenekleri sıfırla"
+    },
+    "moderation": {
+      "title": "Moderasyon",
+      "help": "Bildirilen mesajlar, sohbet inceleme ve küfür filtresi. Her sohbet açılışı gerekçesiyle denetim kaydına yazılır.",
+      "reports": "Bildirimler",
+      "status": "Durum",
+      "all": "Hepsi",
+      "statuses": {
+        "Open": "Açık",
+        "Actioned": "İşlem yapıldı",
+        "Dismissed": "Reddedildi"
+      },
+      "reportLine": "{{reporter}}, {{reported}} kullanıcısını bildirdi",
+      "againstUser": "bu kullanıcıya {{count}} bildirim",
+      "view": "Sohbeti incele",
+      "resolve": "Sonuçlandır",
+      "dismiss": "Reddet",
+      "action": "İşlem yap",
+      "removeMessage": "Mesajı kaldır",
+      "resolution": "Not",
+      "viewer": "Sohbet inceleme",
+      "auditWarning": "Sohbetin şifresi çözülecek. Bu işlem adın ve gerekçenle denetim kaydına yazılır.",
+      "reason": "Gerekçe",
+      "open": "Sohbeti aç",
+      "remove": "Kaldır",
+      "olderHidden": "Daha eski mesajlar var.",
+      "profanity": "Küfür filtresi",
+      "profanityHelp": "Her satıra bir kelime. Sonuna * koyarsan o kökle başlayan her kelime yakalanır. Harf benzerleri (4→a, 0→o) ve tekrarlar otomatik yakalanır.",
+      "profanityOn": "Filtre açık",
+      "words": "Kelime listesi",
+      "test": "Dene",
+      "testPlaceholder": "Bir cümle veya kullanıcı adı yaz",
+      "found": "küfür bulundu",
+      "clean": "temiz",
+      "badName": "kullanıcı adı olarak reddedilir"
+    },
+    "social": {
+      "title": "Sosyal ve bildirimler",
+      "dashboard": "Sosyal özet",
+      "settings": "Sosyal ayarlar",
+      "settingsHelp": "Arkadaş sınırları, davet ödülleri, sohbet sınırları, tepkiler ve bildirim nedenleri.",
+      "notifications": "Bildirim zamanlaması",
+      "pushOk": "Web Push anahtarları hazır.",
+      "pushMissing": "Web Push anahtarı yok, bildirimler sadece uygulama içinde görünür.",
+      "textsHelp": "Boş bırakılan alan varsayılan metni kullanır. {user}, {days} gibi yer tutucular korunmalı.",
+      "test": "Test bildirimi",
+      "testTitle": "Başlık",
+      "testBody": "Metin",
+      "testSend": "Gönder",
+      "testSent": "Gönderildi",
+      "testMuted": "Kullanıcı sistem bildirimlerini kapatmış.",
+      "stats": {
+        "friendships": "Arkadaşlık",
+        "pendingRequests": "Bekleyen istek",
+        "blocks": "Engelleme",
+        "onlineNow": "Şu an çevrimiçi",
+        "messages24h": "Mesaj (24 sa)",
+        "conversations": "Sohbet",
+        "openReports": "Açık bildirim",
+        "feedItems24h": "Akış (24 sa)",
+        "reactions24h": "Tepki (24 sa)",
+        "invited": "Davetle gelen",
+        "invitesRewarded": "Ödüllü davet",
+        "notifications24h": "Bildirim (24 sa)",
+        "pushSent24h": "Push (24 sa)",
+        "pushPending": "Bekleyen push",
+        "subscriptions": "Push aboneliği",
+        "unread": "Okunmamış"
+      }
     }
   },
   "errors": {
@@ -803,7 +899,34 @@
     "TITLE_UNKNOWN": "Böyle bir unvan yok.",
     "TITLE_LOCKED": "Bu unvan henüz kilitli.",
     "COMBAT_INVALID": "Savaş ayarları geçersiz.",
-    "COMBAT_EMPTY": "Bu savaşta düşman yok."
+    "COMBAT_EMPTY": "Bu savaşta düşman yok.",
+    "CHAT_BLOCKED": "Bu kişiyle mesajlaşamazsın.",
+    "CHAT_EMPTY": "Boş mesaj gönderilemez.",
+    "CHAT_NOT_FRIENDS": "Sadece arkadaşlarınla mesajlaşabilirsin.",
+    "CHAT_RATE_LIMIT": "Çok hızlı mesaj gönderiyorsun. Biraz bekle.",
+    "CHAT_SELF": "Kendinle sohbet açamazsın.",
+    "CHAT_TOO_LONG": "Mesaj çok uzun.",
+    "COMPARE_SELF": "Kendinle karşılaştıramazsın.",
+    "FEED_NO_PHOTO": "Bu paylaşımın fotoğrafı yok.",
+    "FEED_REACTION": "Bu tepki kullanılamıyor.",
+    "FRIEND_BLOCKED_BY_YOU": "Bu kişiyi engelledin. Önce engeli kaldır.",
+    "FRIEND_EXISTS": "Zaten arkadaşsınız.",
+    "FRIEND_LIMIT": "Arkadaş sınırına ulaştın.",
+    "FRIEND_NOT_RECEIVER": "Bu isteği sadece alıcı kabul edebilir.",
+    "FRIEND_PENDING": "Zaten bekleyen bir istek var.",
+    "FRIEND_PENDING_LIMIT": "Çok fazla bekleyen isteğin var.",
+    "FRIEND_SELF": "Kendine istek gönderemezsin.",
+    "INVITE_INVALID": "Davet kodu geçersiz.",
+    "INVITE_SELF": "Kendi davet kodunu kullanamazsın.",
+    "NOTIFY_INVALID": "Bildirim ayarları geçersiz.",
+    "PROFANITY_INVALID": "Kelime listesi geçersiz.",
+    "PROFILE_PRIVATE": "Bu profil gizli.",
+    "PUSH_INVALID": "Bildirim aboneliği geçersiz.",
+    "REPORT_EXISTS": "Bu mesajı zaten bildirdin.",
+    "REPORT_INVALID": "Bildirim nedeni geçersiz.",
+    "REPORT_SELF": "Kendi mesajını bildiremezsin.",
+    "SOCIAL_INVALID": "Sosyal ayarlar geçersiz.",
+    "USERNAME_OFFENSIVE": "Bu kullanıcı adı uygun değil. Başka bir ad seç."
   },
   "notFound": {
     "title": "Kapı Bulunamadı",
@@ -1902,5 +2025,261 @@
     },
     "noBattles": "Henüz savaş yok. İlk kapına gir!",
     "replay": "İzle"
+  },
+  "social": {
+    "title": "Sosyal",
+    "levelShort": "Sv. {{level}}",
+    "copied": "Bağlantı kopyalandı",
+    "lastSeen": "Son görülme: {{when}}",
+    "ago": {
+      "now": "az önce",
+      "minutes": "{{count}} dk önce",
+      "hours": "{{count}} sa önce",
+      "days": "{{count}} gün önce"
+    },
+    "presence": {
+      "Online": "Çevrimiçi",
+      "Training": "Şu an antrenmanda",
+      "Offline": "Çevrimdışı"
+    },
+    "tabs": {
+      "feed": "Akış",
+      "friends": "Arkadaşlar",
+      "chat": "Sohbet",
+      "notifications": "Bildirimler"
+    },
+    "badges": {
+      "chat": "Sohbet, {{count}} okunmamış",
+      "notifications": "Bildirimler, {{count}} okunmamış"
+    },
+    "search": {
+      "title": "Avcı ara",
+      "placeholder": "Kullanıcı adı ara...",
+      "none": "Bu adla bir avcı bulunamadı."
+    },
+    "friends": {
+      "title": "Arkadaşlar",
+      "incoming": "Gelen istekler",
+      "outgoing": "Gönderilen istekler",
+      "blocked": "Engellenenler",
+      "empty": "Henüz arkadaşın yok",
+      "emptyBody": "Yukarıdan bir avcı ara, davet kodunu paylaş ya da QR kodunu okut.",
+      "add": "Arkadaş ekle",
+      "accept": "Kabul et",
+      "decline": "Reddet",
+      "cancel": "İsteği geri çek",
+      "remove": "Çıkar",
+      "removeConfirm": "{{name}} arkadaş listenden çıkarılsın mı?",
+      "removed": "Arkadaşlıktan çıkarıldı",
+      "requestSent": "İstek gönderildi",
+      "accepted": "İttifak kuruldu",
+      "block": "Engelle",
+      "blockConfirm": "{{name}} engellensin mi? Arkadaşlığınız biter ve birbirinize mesaj gönderemezsiniz.",
+      "blockedDone": "Engellendi",
+      "unblock": "Engeli kaldır"
+    },
+    "invite": {
+      "title": "Davet kodu",
+      "qr": "Davet bağlantısının QR kodu",
+      "share": "Davet et",
+      "shareTitle": "AwakenFit'e katıl",
+      "rule": "Davet ettiğin arkadaşın {{level}}. seviyeye ulaştığında ikiniz de ödül alırsınız.",
+      "you": "Sen:",
+      "friend": "Arkadaşın:",
+      "count": "Ödüllü davet: {{count}} / {{max}}",
+      "invitedBy": "Seni {{name}} davet etti.",
+      "rewarded": "Ödül alındı",
+      "progress": "Sv. {{level}} / {{target}}"
+    },
+    "qr": {
+      "mine": "Profil QR kodum",
+      "scan": "QR okut",
+      "scanTitle": "QR kodu okut",
+      "scanHelp": "Bir avcının profil veya davet QR kodunu kameraya göster.",
+      "cameraError": "Kameraya erişilemedi.",
+      "unknown": "Bu QR kodu tanınmadı.",
+      "shareLink": "Bağlantıyı paylaş"
+    },
+    "profile": {
+      "title": "Avcı profili",
+      "notFound": "Bu avcı bulunamadı",
+      "character": "Karakter vitrini",
+      "hiddenBody": "Bu avcı profilini paylaşmıyor.",
+      "hidden": {
+        "Private": "Bu profil gizli",
+        "Friends": "Bu profili sadece arkadaşları görebilir",
+        "Public": "Bu profil görünür değil"
+      },
+      "tabs": {
+        "stats": "Profil",
+        "feed": "Akış"
+      }
+    },
+    "highlights": {
+      "workouts": "Antrenman",
+      "minutes": "Dakika",
+      "streak": "Seri",
+      "longest": "En uzun seri",
+      "records": "Rekor"
+    },
+    "compare": {
+      "button": "Karşılaştır",
+      "title": "Sen ve {{name}}",
+      "legend": "Renkli: sen · Gri kesikli: {{name}}",
+      "records": "Ortak rekorlar",
+      "unavailable": "Bu avcıyla karşılaştırma yapılamıyor."
+    },
+    "chat": {
+      "notice": "Mesajların sunucuda şifreli saklanır; güvenlik ve moderasyon amacıyla yöneticiler tarafından görüntülenebilir.",
+      "message": "Mesaj",
+      "messages": "Mesajlar",
+      "empty": "Henüz sohbet yok",
+      "emptyBody": "Bir arkadaşının profilinden mesaj göndererek başla.",
+      "noMessages": "Henüz mesaj yok",
+      "you": "Sen",
+      "removed": "Bu mesaj kaldırıldı",
+      "older": "Eski mesajları yükle",
+      "typing": "yazıyor...",
+      "typingLong": "{{name}} yazıyor...",
+      "seen": "Görüldü",
+      "placeholder": "Mesaj yaz...",
+      "send": "Gönder",
+      "cannotSend": "Bu kişiyle artık mesajlaşamazsın.",
+      "report": "Bildir",
+      "reportTitle": "Mesajı bildir",
+      "reportSend": "Bildir",
+      "reported": "Bildirimin moderatörlere iletildi.",
+      "reason": "Neden",
+      "note": "Not (isteğe bağlı)",
+      "reportHelp": "Bildirilen mesaj ve çevresindeki konuşma, bir moderatör tarafından incelenebilir.",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Taciz",
+        "hate": "Nefret söylemi",
+        "sexual": "Cinsel içerik",
+        "other": "Diğer"
+      }
+    },
+    "feed": {
+      "help": "Arkadaşlarının antrenmanları, rekorları ve başarıları. Neleri paylaştığını seçebilirsin:",
+      "empty": "Akış boş",
+      "emptyBody": "Arkadaş ekledikçe burada onların ilerlemesini göreceksin.",
+      "more": "Daha fazla",
+      "sharePhoto": "Fotoğrafı arkadaşlarla paylaş",
+      "workout": "{{sport}} antrenmanı · {{minutes}} dk · +{{xp}} XP",
+      "record_one": "Yeni rekor: {{name}} · {{value}}",
+      "record_other": "{{count}} yeni rekor, ilki: {{name}} · {{value}}",
+      "level": "{{level}}. seviyeye ulaştı",
+      "rank": "{{rank}} rütbesine yükseldi",
+      "boss": "Haftanın boss'u {{boss}} yenildi",
+      "achievement": {
+        "achievement": "Başarım kazandı: {{name}}",
+        "hidden": "Gizli görevi çözdü: {{name}}",
+        "chain": "Görev zincirini tamamladı: {{name}}"
+      }
+    },
+    "reactions": {
+      "congrats": "Tebrikler",
+      "fire": "Ateş",
+      "strong": "Güçlü",
+      "clap": "Alkış"
+    },
+    "privacy": {
+      "title": "Gizlilik",
+      "visibility": "Profil görünürlüğü: {{value}}.",
+      "visibilities": {
+        "Public": "Herkese açık",
+        "Friends": "Sadece arkadaşlar",
+        "Private": "Gizli"
+      },
+      "showOnline": "Arkadaşlarım çevrimiçi olduğumu ve antrenmanda olduğumu görebilsin",
+      "sharing": "Akışta paylaşılanlar",
+      "sharingHelp": "Kapattığın türler eski paylaşımlarda da gizlenir. Fotoğraflar sadece seçtiğin antrenmanlarda görünür.",
+      "kinds": {
+        "workouts": "Antrenmanlar",
+        "levelUps": "Seviye atlamaları",
+        "records": "Rekorlar",
+        "achievements": "Başarımlar ve görevler",
+        "combat": "Rütbe ve boss zaferleri",
+        "photos": "Antrenman fotoğrafları"
+      }
+    },
+    "join": {
+      "title": "Davet",
+      "body": "{{name}} seni AwakenFit'e davet etti. Kayıt olunca davet kodu otomatik eklenir."
+    },
+    "share": {
+      "button": "Paylaş",
+      "title": "Paylaşım kartı",
+      "preview": "Paylaşım kartı önizlemesi",
+      "send": "Paylaş / indir",
+      "downloaded": "Kart indirildi",
+      "motto": "Sadece ben seviye atlayabilirim.",
+      "headline": {
+        "profile": "HUNTER",
+        "level": "LEVEL UP",
+        "record": "NEW RECORD",
+        "rank": "RANK UP",
+        "achievement": "ACHIEVEMENT",
+        "workout": "QUEST CLEAR",
+        "boss": "BOSS DEFEATED"
+      },
+      "detail": {
+        "profile": "Seviye {{level}} · Rütbe {{rank}}",
+        "level": "Seviye {{level}}",
+        "record": "Yeni kişisel rekor",
+        "rank": "Yeni rütbe: {{rank}}",
+        "achievement": "Yeni başarım",
+        "workout": "Antrenman tamamlandı",
+        "boss": "Haftanın boss'u yenildi"
+      }
+    }
+  },
+  "notifications": {
+    "empty": "Bildirim yok",
+    "readAll": "Tümünü okundu yap",
+    "unread": "Okunmamış",
+    "types": {
+      "streak-danger": "Seri tehlikede",
+      "penalty": "Ceza görevi",
+      "new-boss": "Yeni haftalık boss",
+      "friend-request": "Arkadaşlık isteği",
+      "friend-accepted": "İstek kabul edildi",
+      "message": "Yeni mesaj",
+      "reaction": "Paylaşımına tepki",
+      "event": "Etkinlik / acil görev",
+      "reminder": "Günlük antrenman hatırlatması",
+      "weekly-summary": "Haftalık rapor",
+      "invite-reward": "Davet ödülü",
+      "challenge": "Meydan okuma",
+      "raid": "Lonca raid'i",
+      "system": "Sistem duyuruları"
+    },
+    "settings": {
+      "title": "Bildirim ayarları",
+      "types": "Bildirim türleri",
+      "quiet": "Sessiz saatler",
+      "quietOn": "Sessiz saatleri kullan",
+      "from": "Başlangıç",
+      "until": "Bitiş",
+      "quietHelp": "Bu saatlerde bildirim gelmez, sabah toplu gelir. Seri tehlikede uyarısı gibi acil olanlar yine gelir.",
+      "reminder": "Günlük hatırlatma",
+      "reminderModes": {
+        "Smart": "Akıllı: alışkanlık saatimden 1 saat önce",
+        "Fixed": "Sabit saatte",
+        "Off": "Kapalı"
+      },
+      "reminderHour": "Hatırlatma saati",
+      "smartHabit": "Genelde {{habit}} civarında antrenman yapıyorsun, hatırlatma {{at}}'da gelir.",
+      "smartNoHabit": "Henüz yeterli geçmiş yok, hatırlatma {{at}}'da gelir.",
+      "streakHelp": "O gün antrenman yapmadıysan ve serin varsa saat {{hour}} sonrası uyarı gelir.",
+      "delivery": "Teslim",
+      "pushAccount": "Uygulama kapalıyken bildirim gönder",
+      "pushDevice": "Bu tarayıcıda anlık bildirimleri aç",
+      "pushDenied": "Tarayıcı bildirim izni vermedi.",
+      "pushError": "Anlık bildirim açılamadı.",
+      "pushUnsupported": "Bu tarayıcı anlık bildirimleri desteklemiyor. Bildirimler uygulama içinde görünmeye devam eder.",
+      "native": "Telefonda hatırlatmalar cihazın kendi bildirimleriyle zamanlanır."
+    }
   }
 }

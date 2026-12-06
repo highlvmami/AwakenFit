@@ -25,6 +25,9 @@ services:
     environment:
       ConnectionStrings__Default: Host=db;Port=5432;Database=awakenfit;Username=awakenfit;Password=${POSTGRES_PASSWORD}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
+      Chat__Keys__1: ${CHAT_KEY:-}
+      Push__PublicKey: ${PUSH_PUBLIC_KEY:-}
+      Push__PrivateKey: ${PUSH_PRIVATE_KEY:-}
       Seed__AdminEmail: ${ADMIN_EMAIL:-}
       Seed__AdminUserName: ${ADMIN_USERNAME:-admin}
       Seed__AdminPassword: ${ADMIN_PASSWORD:-}

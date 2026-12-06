@@ -37,7 +37,11 @@
     "character": "Character",
     "inventory": "Inventory",
     "market": "Market",
-    "combat": "Combat"
+    "combat": "Combat",
+    "social": "Social",
+    "friends": "Friends",
+    "privacy": "Privacy",
+    "notifications": "Notifications"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -91,10 +95,12 @@
     "google": "Continue with Google",
     "privacyAccept": "I have read and accept the privacy notice.",
     "privacyLink": "Privacy notice",
-    "privacyText": "AwakenFit processes your e-mail, username and in-app data to manage your account, gamify your workouts and keep the service secure. Your password is stored as an irreversible hash. You can export your data and delete your account. Your messages are stored encrypted on the server and may be viewed by administrators for safety and moderation. This is not end-to-end encryption.",
+    "privacyText": "AwakenFit processes your email, username and in-app data to manage your account, gamify your training and keep the service safe. Your password is stored as an irreversible hash. For social features we store your friend list, feed posts, invite link and notification choices; you choose what appears in the feed in Privacy settings. Your messages are stored encrypted on the server and may be viewed by administrators for safety and moderation. When a message is viewed, who opened it and why is recorded. You can export your data and delete your account.",
     "healthNote": "AwakenFit is not medical advice. Stop training if you feel pain or discomfort and consult a professional.",
     "welcomeTitle": "Welcome, Hunter",
-    "welcomeBody": "{{name}}, the system recognizes you."
+    "welcomeBody": "{{name}}, the system recognizes you.",
+    "inviteCode": "Invite code (optional)",
+    "inviteHint": "If a friend invited you, enter their code. You both earn a reward."
   },
   "home": {
     "title": "System Status",
@@ -152,7 +158,8 @@
       "progress": "Progress",
       "quests": "Quests",
       "inventory": "Inventory",
-      "combat": "Combat"
+      "combat": "Combat",
+      "chats": "Chats"
     },
     "auditTable": {
       "time": "Time",
@@ -523,7 +530,27 @@
       "codexMilestones": "Codex milestones (%)",
       "codexReward": "Codex reward",
       "exams": "Rank exams",
-      "boss": "Exam warden"
+      "boss": "Exam warden",
+      "maxFriends": "Max friends",
+      "maxPendingRequests": "Max pending requests",
+      "inviteRewardLevel": "Invite reward level",
+      "maxRewardedInvites": "Max rewarded invites",
+      "inviterReward": "Inviter reward",
+      "inviteeReward": "Invitee reward",
+      "maxMessageLength": "Max message length",
+      "messagesPerMinute": "Messages per minute",
+      "messagePageSize": "Message page size",
+      "reactions": "Reactions",
+      "feedPageSize": "Feed page size",
+      "reportReasons": "Report reasons",
+      "streakWarningHour": "Streak warning hour",
+      "weeklySummaryDay": "Weekly report day (0=Sunday)",
+      "weeklySummaryHour": "Weekly report hour",
+      "newBossHour": "New boss notice hour",
+      "reminderLookbackDays": "Habit lookback days",
+      "reminderMinWorkouts": "Min. workouts for habit",
+      "reminderFallbackHour": "Fallback reminder hour",
+      "keepDays": "Keep notifications (days)"
     },
     "motivationEnums": {
       "NoQuestCompleted": "No daily quest completed",
@@ -693,6 +720,75 @@
       "clearClass": "Remove class",
       "clearTitle": "Remove title",
       "resetSkills": "Reset skills"
+    },
+    "moderation": {
+      "title": "Moderation",
+      "help": "Reported messages, conversation review and the profanity filter. Every opened conversation is written to the audit log with the reason.",
+      "reports": "Reports",
+      "status": "Status",
+      "all": "All",
+      "statuses": {
+        "Open": "Open",
+        "Actioned": "Actioned",
+        "Dismissed": "Dismissed"
+      },
+      "reportLine": "{{reporter}} reported {{reported}}",
+      "againstUser": "{{count}} reports against this user",
+      "view": "Review chat",
+      "resolve": "Resolve",
+      "dismiss": "Dismiss",
+      "action": "Take action",
+      "removeMessage": "Remove the message",
+      "resolution": "Note",
+      "viewer": "Conversation review",
+      "auditWarning": "The conversation will be decrypted. This is written to the audit log with your name and reason.",
+      "reason": "Reason",
+      "open": "Open conversation",
+      "remove": "Remove",
+      "olderHidden": "There are older messages.",
+      "profanity": "Profanity filter",
+      "profanityHelp": "One word per line. End it with * to catch every word starting with that root. Look-alike letters (4→a, 0→o) and repeats are caught automatically.",
+      "profanityOn": "Filter on",
+      "words": "Word list",
+      "test": "Test",
+      "testPlaceholder": "Type a sentence or username",
+      "found": "profanity found",
+      "clean": "clean",
+      "badName": "rejected as a username"
+    },
+    "social": {
+      "title": "Social and notifications",
+      "dashboard": "Social overview",
+      "settings": "Social settings",
+      "settingsHelp": "Friend limits, invite rewards, chat limits, reactions and report reasons.",
+      "notifications": "Notification schedule",
+      "pushOk": "Web Push keys are ready.",
+      "pushMissing": "No Web Push key: notifications only show inside the app.",
+      "textsHelp": "Empty fields use the default text. Keep placeholders such as {user} and {days}.",
+      "test": "Test notification",
+      "testTitle": "Title",
+      "testBody": "Text",
+      "testSend": "Send",
+      "testSent": "Sent",
+      "testMuted": "The user turned system notifications off.",
+      "stats": {
+        "friendships": "Friendships",
+        "pendingRequests": "Pending requests",
+        "blocks": "Blocks",
+        "onlineNow": "Online now",
+        "messages24h": "Messages (24 h)",
+        "conversations": "Conversations",
+        "openReports": "Open reports",
+        "feedItems24h": "Feed (24 h)",
+        "reactions24h": "Reactions (24 h)",
+        "invited": "Joined by invite",
+        "invitesRewarded": "Rewarded invites",
+        "notifications24h": "Notifications (24 h)",
+        "pushSent24h": "Push (24 h)",
+        "pushPending": "Pending push",
+        "subscriptions": "Push subscriptions",
+        "unread": "Unread"
+      }
     }
   },
   "errors": {
@@ -803,7 +899,34 @@
     "TITLE_UNKNOWN": "No such title.",
     "TITLE_LOCKED": "This title is still locked.",
     "COMBAT_INVALID": "The combat settings are not valid.",
-    "COMBAT_EMPTY": "This fight has no enemies."
+    "COMBAT_EMPTY": "This fight has no enemies.",
+    "CHAT_BLOCKED": "You can't message this person.",
+    "CHAT_EMPTY": "An empty message can't be sent.",
+    "CHAT_NOT_FRIENDS": "You can only message friends.",
+    "CHAT_RATE_LIMIT": "You're sending messages too fast. Wait a moment.",
+    "CHAT_SELF": "You can't chat with yourself.",
+    "CHAT_TOO_LONG": "The message is too long.",
+    "COMPARE_SELF": "You can't compare with yourself.",
+    "FEED_NO_PHOTO": "This post has no photo.",
+    "FEED_REACTION": "This reaction isn't available.",
+    "FRIEND_BLOCKED_BY_YOU": "You blocked this person. Unblock them first.",
+    "FRIEND_EXISTS": "You're already friends.",
+    "FRIEND_LIMIT": "You reached the friend limit.",
+    "FRIEND_NOT_RECEIVER": "Only the receiver can accept this request.",
+    "FRIEND_PENDING": "There's already a pending request.",
+    "FRIEND_PENDING_LIMIT": "You have too many pending requests.",
+    "FRIEND_SELF": "You can't send a request to yourself.",
+    "INVITE_INVALID": "Invalid invite code.",
+    "INVITE_SELF": "You can't use your own invite code.",
+    "NOTIFY_INVALID": "Invalid notification settings.",
+    "PROFANITY_INVALID": "Invalid word list.",
+    "PROFILE_PRIVATE": "This profile is private.",
+    "PUSH_INVALID": "Invalid push subscription.",
+    "REPORT_EXISTS": "You already reported this message.",
+    "REPORT_INVALID": "Invalid report reason.",
+    "REPORT_SELF": "You can't report your own message.",
+    "SOCIAL_INVALID": "Invalid social settings.",
+    "USERNAME_OFFENSIVE": "This username isn't allowed. Pick another one."
   },
   "notFound": {
     "title": "Gate Not Found",
@@ -1902,5 +2025,261 @@
     },
     "noBattles": "No battles yet. Enter your first gate!",
     "replay": "Watch"
+  },
+  "social": {
+    "title": "Social",
+    "levelShort": "Lv. {{level}}",
+    "copied": "Link copied",
+    "lastSeen": "Last seen {{when}}",
+    "ago": {
+      "now": "just now",
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} h ago",
+      "days": "{{count}} d ago"
+    },
+    "presence": {
+      "Online": "Online",
+      "Training": "Training now",
+      "Offline": "Offline"
+    },
+    "tabs": {
+      "feed": "Feed",
+      "friends": "Friends",
+      "chat": "Chat",
+      "notifications": "Notifications"
+    },
+    "badges": {
+      "chat": "Chat, {{count}} unread",
+      "notifications": "Notifications, {{count}} unread"
+    },
+    "search": {
+      "title": "Find hunters",
+      "placeholder": "Search by username...",
+      "none": "No hunter with that name."
+    },
+    "friends": {
+      "title": "Friends",
+      "incoming": "Incoming requests",
+      "outgoing": "Sent requests",
+      "blocked": "Blocked",
+      "empty": "No friends yet",
+      "emptyBody": "Search for a hunter above, share your invite code or scan a QR code.",
+      "add": "Add friend",
+      "accept": "Accept",
+      "decline": "Decline",
+      "cancel": "Withdraw request",
+      "remove": "Remove",
+      "removeConfirm": "Remove {{name}} from your friends?",
+      "removed": "Friend removed",
+      "requestSent": "Request sent",
+      "accepted": "Alliance formed",
+      "block": "Block",
+      "blockConfirm": "Block {{name}}? Your friendship ends and you can't message each other.",
+      "blockedDone": "Blocked",
+      "unblock": "Unblock"
+    },
+    "invite": {
+      "title": "Invite code",
+      "qr": "QR code of the invite link",
+      "share": "Invite",
+      "shareTitle": "Join AwakenFit",
+      "rule": "When your friend reaches level {{level}}, you both get a reward.",
+      "you": "You:",
+      "friend": "Your friend:",
+      "count": "Rewarded invites: {{count}} / {{max}}",
+      "invitedBy": "You were invited by {{name}}.",
+      "rewarded": "Rewarded",
+      "progress": "Lv. {{level}} / {{target}}"
+    },
+    "qr": {
+      "mine": "My profile QR",
+      "scan": "Scan QR",
+      "scanTitle": "Scan a QR code",
+      "scanHelp": "Point the camera at a hunter's profile or invite QR code.",
+      "cameraError": "Couldn't open the camera.",
+      "unknown": "This QR code wasn't recognised.",
+      "shareLink": "Share link"
+    },
+    "profile": {
+      "title": "Hunter profile",
+      "notFound": "Hunter not found",
+      "character": "Character showcase",
+      "hiddenBody": "This hunter doesn't share their profile.",
+      "hidden": {
+        "Private": "This profile is private",
+        "Friends": "Only friends can see this profile",
+        "Public": "This profile isn't visible"
+      },
+      "tabs": {
+        "stats": "Profile",
+        "feed": "Feed"
+      }
+    },
+    "highlights": {
+      "workouts": "Workouts",
+      "minutes": "Minutes",
+      "streak": "Streak",
+      "longest": "Longest streak",
+      "records": "Records"
+    },
+    "compare": {
+      "button": "Compare",
+      "title": "You and {{name}}",
+      "legend": "Coloured: you · Grey dashed: {{name}}",
+      "records": "Shared records",
+      "unavailable": "You can't compare with this hunter."
+    },
+    "chat": {
+      "notice": "Your messages are stored encrypted on the server and may be viewed by administrators for safety and moderation.",
+      "message": "Message",
+      "messages": "Messages",
+      "empty": "No chats yet",
+      "emptyBody": "Start by sending a message from a friend's profile.",
+      "noMessages": "No messages yet",
+      "you": "You",
+      "removed": "This message was removed",
+      "older": "Load older messages",
+      "typing": "typing...",
+      "typingLong": "{{name}} is typing...",
+      "seen": "Seen",
+      "placeholder": "Write a message...",
+      "send": "Send",
+      "cannotSend": "You can no longer message this person.",
+      "report": "Report",
+      "reportTitle": "Report message",
+      "reportSend": "Report",
+      "reported": "Your report was sent to the moderators.",
+      "reason": "Reason",
+      "note": "Note (optional)",
+      "reportHelp": "The reported message and the conversation around it may be reviewed by a moderator.",
+      "reasons": {
+        "spam": "Spam",
+        "harassment": "Harassment",
+        "hate": "Hate speech",
+        "sexual": "Sexual content",
+        "other": "Other"
+      }
+    },
+    "feed": {
+      "help": "Your friends' workouts, records and achievements. You choose what you share:",
+      "empty": "The feed is empty",
+      "emptyBody": "As you add friends, their progress shows up here.",
+      "more": "Load more",
+      "sharePhoto": "Share the photo with friends",
+      "workout": "{{sport}} workout · {{minutes}} min · +{{xp}} XP",
+      "record_one": "New record: {{name}} · {{value}}",
+      "record_other": "{{count}} new records, first: {{name}} · {{value}}",
+      "level": "Reached level {{level}}",
+      "rank": "Promoted to rank {{rank}}",
+      "boss": "Defeated the weekly boss {{boss}}",
+      "achievement": {
+        "achievement": "Earned an achievement: {{name}}",
+        "hidden": "Solved a hidden quest: {{name}}",
+        "chain": "Finished a quest chain: {{name}}"
+      }
+    },
+    "reactions": {
+      "congrats": "Congrats",
+      "fire": "Fire",
+      "strong": "Strong",
+      "clap": "Clap"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "visibility": "Profile visibility: {{value}}.",
+      "visibilities": {
+        "Public": "Public",
+        "Friends": "Friends only",
+        "Private": "Private"
+      },
+      "showOnline": "Let friends see when I'm online or training",
+      "sharing": "Shared in the feed",
+      "sharingHelp": "Turning a kind off also hides older posts. Photos only appear on workouts you pick.",
+      "kinds": {
+        "workouts": "Workouts",
+        "levelUps": "Level-ups",
+        "records": "Records",
+        "achievements": "Achievements and quests",
+        "combat": "Rank-ups and boss wins",
+        "photos": "Workout photos"
+      }
+    },
+    "join": {
+      "title": "Invite",
+      "body": "{{name}} invited you to AwakenFit. The invite code is filled in when you sign up."
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share card",
+      "preview": "Share card preview",
+      "send": "Share / download",
+      "downloaded": "Card downloaded",
+      "motto": "Only I can level up.",
+      "headline": {
+        "profile": "HUNTER",
+        "level": "LEVEL UP",
+        "record": "NEW RECORD",
+        "rank": "RANK UP",
+        "achievement": "ACHIEVEMENT",
+        "workout": "QUEST CLEAR",
+        "boss": "BOSS DEFEATED"
+      },
+      "detail": {
+        "profile": "Level {{level}} · Rank {{rank}}",
+        "level": "Level {{level}}",
+        "record": "New personal record",
+        "rank": "New rank: {{rank}}",
+        "achievement": "New achievement",
+        "workout": "Workout complete",
+        "boss": "Weekly boss defeated"
+      }
+    }
+  },
+  "notifications": {
+    "empty": "No notifications",
+    "readAll": "Mark all read",
+    "unread": "Unread",
+    "types": {
+      "streak-danger": "Streak in danger",
+      "penalty": "Penalty quest",
+      "new-boss": "New weekly boss",
+      "friend-request": "Friend request",
+      "friend-accepted": "Request accepted",
+      "message": "New message",
+      "reaction": "Reaction to your post",
+      "event": "Events / urgent quests",
+      "reminder": "Daily training reminder",
+      "weekly-summary": "Weekly report",
+      "invite-reward": "Invite reward",
+      "challenge": "Challenges",
+      "raid": "Guild raids",
+      "system": "System announcements"
+    },
+    "settings": {
+      "title": "Notification settings",
+      "types": "Notification types",
+      "quiet": "Quiet hours",
+      "quietOn": "Use quiet hours",
+      "from": "From",
+      "until": "Until",
+      "quietHelp": "Nothing arrives in these hours; it comes in the morning instead. Urgent ones like a streak in danger still come.",
+      "reminder": "Daily reminder",
+      "reminderModes": {
+        "Smart": "Smart: an hour before my usual time",
+        "Fixed": "At a fixed time",
+        "Off": "Off"
+      },
+      "reminderHour": "Reminder time",
+      "smartHabit": "You usually train around {{habit}}, so the reminder comes at {{at}}.",
+      "smartNoHabit": "Not enough history yet, so the reminder comes at {{at}}.",
+      "streakHelp": "If you have a streak and haven't trained by {{hour}}, you get a warning.",
+      "delivery": "Delivery",
+      "pushAccount": "Send notifications when the app is closed",
+      "pushDevice": "Turn on push notifications in this browser",
+      "pushDenied": "The browser didn't allow notifications.",
+      "pushError": "Couldn't turn on push notifications.",
+      "pushUnsupported": "This browser doesn't support push. Notifications still show inside the app.",
+      "native": "On the phone, reminders are scheduled as the device's own notifications."
+    }
   }
 }

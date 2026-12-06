@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { setTrainingPresence } from '../social/realtime'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { translateError } from '../../lib/apiError'
@@ -50,6 +51,8 @@ export function LoggerPage() {
   }, [])
   const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo])
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
+  // L8 — friends see "training now" while the logger is open.
+  useEffect(() => { setTrainingPresence(true); return () => setTrainingPresence(false) }, [])
 
   if (!draft) return finished.current ? null : <Navigate to="/train" replace />
   if (!sport) return <SkeletonList rows={3} />

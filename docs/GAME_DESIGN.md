@@ -566,3 +566,36 @@ Ortalama statı seviyesinin 0,8 katı olan bir avcıyla 200'er savaşlık simül
 kapılar en düşük seviyelerinde %88–100, sınavlar %48–97 kazanılıyor. Boss'lar bilerek zor: sınıf, yetenek ve iksir
 olmadan 20. seviyede kazanmak düşük olasılıklı.
 
+
+## 12. Sosyal ve bildirimler (Aşama 9)
+
+Hepsi Yönetim → Sosyal ve bildirimler sayfasından değiştirilir.
+
+| Ayar | Değer |
+|---|---|
+| Arkadaş sınırı | 300 |
+| Aynı anda bekleyen giden istek | 50 |
+| Davet ödülü için arkadaşın ulaşması gereken seviye | 5 |
+| Davet edene ödül | 300 altın, 10 elmas, +6 CHA |
+| Davet edilene ödül | 200 altın, 5 elmas |
+| Ödül alınabilecek en fazla davet | 20 |
+| Mesaj uzunluğu | 1000 karakter |
+| Dakikada en fazla mesaj | 30 |
+| Akış tepkileri | tebrikler, ateş, güçlü, alkış |
+
+* Davet ödülü yapışkan bir ödül olarak yazılır (yeniden hesaplamada kaybolmaz). CHA'nın şimdilik tek kaynağı budur.
+* Sadece arkadaşlar mesajlaşabilir. Engelleme arkadaşlığı bitirir, iki taraf da mesaj gönderemez, engellenen kişi
+  profili göremez.
+
+### Bildirim zamanları (kullanıcının yerel saati)
+
+| Bildirim | Ne zaman |
+|---|---|
+| Seri tehlikede | Serin en az 2 gün ve o gün antrenman yoksa 20:00 sonrası. Sessiz saatlerde de gelir |
+| Akıllı hatırlatma | Alışkanlık saatinden 1 saat önce (son 30 günde en az 3 antrenman). Yoksa 18:00 |
+| Haftalık rapor | Pazar 19:00 |
+| Yeni boss | Pazartesi 09:00 |
+| Ceza görevi, olaylar | Başladığında |
+| Sessiz saatler (varsayılan) | 23:00 – 08:00 |
+
+Bildirim metinleri sistem dilindedir ("[UYARI] Serin tehlikede") ve yönetim panelinden dil başına değiştirilebilir.
