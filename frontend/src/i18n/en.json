@@ -41,7 +41,16 @@
     "social": "Social",
     "friends": "Friends",
     "privacy": "Privacy",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "groups": {
+      "main": "Main",
+      "hunter": "Hunter",
+      "social": "Social",
+      "settings": "Settings"
+    },
+    "feed": "Feed",
+    "chat": "Chat",
+    "notificationSettings": "Notification settings"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -113,7 +122,32 @@
     "role": "Role",
     "testWindow": "Try the system window",
     "testWindowTitle": "Quest Completed",
-    "testWindowBody": "The system window component works. Reward: +0 XP (for now)."
+    "testWindowBody": "The system window component works. Reward: +0 XP (for now).",
+    "system": "SYSTEM",
+    "greet": {
+      "night": "A midnight hunt, {{name}}?",
+      "morning": "Good morning, {{name}}.",
+      "day": "The gates are open, {{name}}.",
+      "evening": "Good evening, {{name}}."
+    },
+    "startWorkout": "Start workout",
+    "summary": "Summary",
+    "tiles": {
+      "streak": "Streak",
+      "trainedToday": "Trained today",
+      "notYet": "No workout yet today",
+      "xpToday": "XP today",
+      "rank": "Rank",
+      "nextRank": "Next: {{rank}}",
+      "quests": "Daily quests"
+    },
+    "all": "All",
+    "weekly": "Weekly",
+    "shortcuts": "Shortcuts",
+    "boss": "Weekly boss",
+    "bossWon": "Defeated this week",
+    "bossChance": "Win chance {{chance}}% · until {{ends}}",
+    "friends": "What your friends are doing"
   },
   "sessions": {
     "title": "My Open Sessions",
@@ -1742,7 +1776,8 @@
       "threeQuarter": "Three-quarter",
       "side": "Side",
       "low": "Low hero angle",
-      "portrait": "Portrait"
+      "portrait": "Portrait",
+      "card": "Close-up"
     },
     "photo": {
       "open": "Photo mode",

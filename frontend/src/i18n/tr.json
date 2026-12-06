@@ -41,7 +41,16 @@
     "social": "Sosyal",
     "friends": "Arkadaşlar",
     "privacy": "Gizlilik",
-    "notifications": "Bildirimler"
+    "notifications": "Bildirimler",
+    "groups": {
+      "main": "Ana",
+      "hunter": "Avcı",
+      "social": "Sosyal",
+      "settings": "Ayarlar"
+    },
+    "feed": "Akış",
+    "chat": "Sohbet",
+    "notificationSettings": "Bildirim ayarları"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -113,7 +122,32 @@
     "role": "Rol",
     "testWindow": "Sistem penceresini dene",
     "testWindowTitle": "Görev Tamamlandı",
-    "testWindowBody": "Sistem penceresi bileşeni çalışıyor. Ödül: +0 XP (şimdilik)."
+    "testWindowBody": "Sistem penceresi bileşeni çalışıyor. Ödül: +0 XP (şimdilik).",
+    "system": "SİSTEM",
+    "greet": {
+      "night": "Gece yarısı avı mı, {{name}}?",
+      "morning": "Günaydın, {{name}}.",
+      "day": "Kapılar açık, {{name}}.",
+      "evening": "İyi akşamlar, {{name}}."
+    },
+    "startWorkout": "Antrenman başlat",
+    "summary": "Özet",
+    "tiles": {
+      "streak": "Seri",
+      "trainedToday": "Bugün antrenman yapıldı",
+      "notYet": "Bugün henüz antrenman yok",
+      "xpToday": "Bugünkü XP",
+      "rank": "Rütbe",
+      "nextRank": "Sıradaki: {{rank}}",
+      "quests": "Günlük görevler"
+    },
+    "all": "Tümü",
+    "weekly": "Haftalık",
+    "shortcuts": "Kısayollar",
+    "boss": "Haftanın boss'u",
+    "bossWon": "Bu hafta yenildi",
+    "bossChance": "Kazanma şansı %{{chance}} · {{ends}} gününe kadar",
+    "friends": "Arkadaşların ne yapıyor"
   },
   "sessions": {
     "title": "Açık Oturumlarım",
@@ -1742,7 +1776,8 @@
       "threeQuarter": "Çapraz",
       "side": "Yandan",
       "low": "Alttan kahraman açısı",
-      "portrait": "Portre"
+      "portrait": "Portre",
+      "card": "Yakın plan"
     },
     "photo": {
       "open": "Fotoğraf modu",

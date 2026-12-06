@@ -87,6 +87,8 @@ export const CAMERA_PRESETS = {
   side: { position: [3.4, 1.2, 0], target: [0, 1, 0] },
   low: { position: [0.9, 0.35, 2.4], target: [0, 1.15, 0] },
   portrait: { position: [0, 1.6, 1.25], target: [0, 1.55, 0] },
+  /** Sidebar card: a little closer and turned, so the character fills a small box. */
+  card: { position: [1.1, 1.35, 2.3], target: [0, 1.0, 0] },
 } as const
 export type CameraPreset = keyof typeof CAMERA_PRESETS
 

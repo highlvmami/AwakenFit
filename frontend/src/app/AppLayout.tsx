@@ -13,6 +13,7 @@ import { APP_NAME } from './config'
 import { OnboardingGate } from '../features/ui/Onboarding'
 import { PullToRefresh } from '../system-ui/gestures'
 import { LanguageSwitch } from './LanguageSwitch'
+import { Sidebar } from './Sidebar'
 import { WalletBadge } from '../features/economy/components'
 import { SocialBadges, SocialRuntime } from '../features/social/SocialRuntime'
 import { ShareCardHost } from '../features/social/ShareCard'
@@ -37,9 +38,11 @@ export function AppLayout() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col">
+    <div className="flex min-h-screen">
       <a href="#main" className="skip-link system-button">{t('a11y.skipToContent')}</a>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/20 px-4 py-3">
+      <Sidebar user={user} onLogout={logout} />
+      <div className="mx-auto flex min-w-0 max-w-6xl flex-1 flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/20 px-4 py-3 lg:hidden">
         <span lang="en" className="text-lg font-bold tracking-[0.3em] text-sky-200 uppercase drop-shadow-[0_0_8px_var(--glow)]">{APP_NAME}</span>
         <nav className="-mx-1 flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap md:flex-wrap" aria-label="main">
           <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
@@ -58,7 +61,7 @@ export function AppLayout() {
           <NavLink to="/settings/appearance" className={linkClass}>{t('nav.appearance')}</NavLink>
           <NavLink to="/settings/account" className={linkClass}>{t('nav.account')}</NavLink>
           <NavLink to="/settings/privacy" className={linkClass}>{t('nav.privacy')}</NavLink>
-          <NavLink to="/settings/notifications" className={linkClass}>{t('nav.notifications')}</NavLink>
+          <NavLink to="/settings/notifications" className={linkClass}>{t('nav.notificationSettings')}</NavLink>
           <NavLink to="/settings/sessions" className={linkClass}>{t('nav.sessions')}</NavLink>
           {isStaff(user) && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
         </nav>
@@ -68,9 +71,10 @@ export function AppLayout() {
           <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={logout}>{t('nav.logout')}</button>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none">
+      <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none lg:p-6">
         {user?.mustChangePassword ? <PasswordRequired /> : <PullToRefresh><Outlet /></PullToRefresh>}
       </main>
+      </div>
       {!user?.mustChangePassword && <>
         <QuickAddFab />
         <TrainingBackground />
