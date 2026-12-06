@@ -314,7 +314,47 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * Yönetim: `GET|PUT /api/admin/settings/character-visuals`, `GET .../character-visuals/defaults`,
   `GET /api/admin/users/{id}/character`, `POST /api/admin/users/{id}/character/reset` (denetim kaydına yazılır)
 
-## 14. Yayın (Render)
+## 14. Ekipman ve ekonomi (Aşama 7)
+
+### Veri modeli
+
+* Eşyalar, setler ve market teklifleri içerik tablosunda durur (`item`, `set`, `offer`); sunucu her kaydı
+  `ItemSpec.Validate` vb. ile doğrular. Silah ve set görünüşleri `ItemOnly` karakter parçalarıdır: düzenleyicide
+  seçilemez, sadece takılan eşyadan gelir.
+* `InventoryItems`: kullanıcının eşyaları. Yığılabilen türler (tüketilebilir, malzeme, sandık) tek satırda adetle,
+  ekipman ve yoldaşlar ayrı satırlarda (güçlendirme seviyesi, yoldaşın başladığı toplam XP).
+* `UserLoadouts`: yuva → eşya kimliği eşlemeleri (ekipman ve kozmetik ayrı), seçili yoldaş, "ekipmanı göster".
+* `ActiveEffects`: süreli etkiler (başlangıç, bitiş, tür, miktar).
+* `WalletTransactions`: her harcama ve satış satırı (neden, referans, adet, gün). Cüzdan = ödüller + antrenman altını +
+  bu satırlar; sonuç `UserProgress` içinde önbelleğe yazılır. Değişiklikler kullanıcı başına kilitle sıraya girer.
+* `ItemDeliveries`: ödüldeki eşyaların bir kez teslim edildiğini tutar (ödül kimliği başına).
+
+### Hesap
+
+* `Gear.Compute` takılı eşyalardan stat, bonus ve set kademelerini toplar. İlerleme servisi bunları statlarda
+  "Ekipman" ve "Yoldaş" kaynağı, türetilmiş değerlerde "equipment" parçası olarak gösterir.
+* Etkiler yeniden hesaplamaya girer: XP iksiri `EffectMultiplier` ile, toparlanma tonu yorgunluk modelinde önceki
+  yükleri azaltarak, seri kalkanı korunan günleri dinlenme günü gibi sayarak.
+* Sandık açma ve güçlendirme rastgeleliği sunucuda üretilir; olasılıklar istemciye aynı formülle gösterilir.
+* Market vitrini tarih tohumlu SHA-256 ile seçilir: aynı gün herkes aynı vitrini görür, sunucu yeniden başlasa da değişmez.
+
+### Çizim
+
+* Takılı eşyalar `LookOverride` (parça, renk) olarak karakter verisiyle birlikte gelir; istemci bunları görünümün
+  üstüne uygular (`applyGear`). Kaydedilmiş görünüm değişmez. Düzenleyici yalnızca silah ve kolyeyi üste çizer.
+* Silahlar sağ elde, kolye göğüste, yoldaş karakterin yanında; hepsi model dosyası olmadan temel şekillerden.
+* Sandık açılışı CSS animasyonu, Web Audio sesi ve titreşimle yapılır; azaltılmış hareket seçiliyse animasyon atlanır.
+
+### API
+
+* `GET /api/me/inventory`, `POST .../equip`, `POST .../unequip`, `PUT .../companion`, `PUT .../show-gear`,
+  `POST .../{id}/use|sell|open|enhance`, `POST .../preview` (K4), `GET /api/chests/{key}/odds`
+* `GET /api/market`, `POST /api/market/{offerKey}/buy`
+* Yönetim: `GET /api/admin/economy/dashboard`, `GET|PUT /api/admin/economy/balance`, `GET .../balance/defaults`,
+  `GET|POST /api/admin/users/{id}/inventory`, `DELETE .../inventory/{itemId}`, `POST /api/admin/users/{id}/wallet`
+  (hepsi denetim kaydına yazılır)
+
+## 15. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -323,7 +363,7 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 15. Bağımlılıklar ve nedenleri
+## 16. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|

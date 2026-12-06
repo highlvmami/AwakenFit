@@ -1,5 +1,6 @@
 using AwakenFit.Application.Auditing;
 using AwakenFit.Application.Common;
+using AwakenFit.Application.Economy;
 using AwakenFit.Application.Motivation;
 using AwakenFit.Application.Progression;
 using AwakenFit.Application.Settings;
@@ -16,14 +17,17 @@ using Microsoft.EntityFrameworkCore;
 namespace AwakenFit.Application.Character;
 
 public sealed record PartDto(string Key, string Slot, LocalizedText Name, string Shape, IReadOnlyDictionary<string, double> Params,
-    string? Color, string? Color2, bool IsDefault, bool Unlocked, UnlockRule? Unlock, int SortOrder);
+    string? Color, string? Color2, bool IsDefault, bool Unlocked, UnlockRule? Unlock, int SortOrder, bool ItemOnly = false);
 
+/// <param name="Gear">Stage 7 — slots whose look comes from worn gear or cosmetics (C1, C4).</param>
+/// <param name="Companion">C5 — the pet beside the character.</param>
 public sealed record CharacterDto(CharacterAppearance Appearance, IReadOnlyList<SavedLook> Looks, int LookSlots,
-    CharacterVisualState Visual, IReadOnlyList<PartDto> Parts);
+    CharacterVisualState Visual, IReadOnlyList<PartDto> Parts, IReadOnlyDictionary<string, LookOverride>? Gear = null,
+    CompanionLook? Companion = null);
 
 /// <summary>C6 — what others see in the character showcase.</summary>
 public sealed record ShowcaseDto(Guid UserId, string UserName, int Level, CharacterAppearance Appearance, CharacterVisualState Visual,
-    IReadOnlyList<PartDto> Parts);
+    IReadOnlyList<PartDto> Parts, IReadOnlyDictionary<string, LookOverride>? Gear = null, CompanionLook? Companion = null);
 
 public sealed record SaveLookRequest(string Name);
 
@@ -50,7 +54,8 @@ public sealed class CharacterService(
     IContentService content,
     IProgressionService progression,
     IUserDirectory users,
-    IAuditService audit) : ICharacterService
+    IAuditService audit,
+    IGearService gear) : ICharacterService
 {
     public Task<CharacterDto> GetMineAsync(CancellationToken ct = default) => BuildAsync(user.RequireUserId(), ct);
 
@@ -106,7 +111,9 @@ public sealed class CharacterService(
         var dto = await BuildAsync(target.Id, ct);
         var level = (await progression.GetForUserAsync(target.Id, ct)).Level;
         var used = dto.Appearance.UsedParts().Select(p => p.Key).ToHashSet();
-        return new ShowcaseDto(target.Id, target.UserName, level, dto.Appearance, dto.Visual, dto.Parts.Where(p => used.Contains(p.Key)).ToList());
+        var gearParts = dto.Gear?.Values.Select(g => g.Part).ToHashSet() ?? [];
+        return new ShowcaseDto(target.Id, target.UserName, level, dto.Appearance, dto.Visual,
+            dto.Parts.Where(p => used.Contains(p.Key) || gearParts.Contains(p.Key)).ToList(), dto.Gear, dto.Companion);
     }
 
     public Task<CharacterDto> AdminGetAsync(Guid userId, CancellationToken ct = default) => BuildAsync(userId, ct);
@@ -150,6 +157,7 @@ public sealed class CharacterService(
         {
             if (!byKey.TryGetValue(key, out var part) || part.Spec.Slot != slot)
                 throw new DomainException($"Unknown {slot} part '{key}'", "PART_UNKNOWN");
+            if (part.Spec.ItemOnly) throw new DomainException($"Part '{key}' comes from an item", "PART_LOCKED");
             if (!worn.Contains(key) && !Unlocks.IsUnlocked(part.Spec.Unlock, unlock))
                 throw new DomainException($"Part '{key}' is locked", "PART_LOCKED");
         }
@@ -163,7 +171,7 @@ public sealed class CharacterService(
     /// <summary>Drops parts that no longer exist or are locked and fills required slots with defaults.</summary>
     internal static CharacterAppearance Sanitize(CharacterAppearance a, IReadOnlyList<Content<PartSpec>> catalog, UnlockContext unlock)
     {
-        bool Ok(string slot, string key) => catalog.Any(c => c.Key == key && c.Spec.Slot == slot && Unlocks.IsUnlocked(c.Spec.Unlock, unlock));
+        bool Ok(string slot, string key) => catalog.Any(c => c.Key == key && c.Spec.Slot == slot && !c.Spec.ItemOnly && Unlocks.IsUnlocked(c.Spec.Unlock, unlock));
         var parts = a.Parts.Where(p => Ok(p.Key, p.Value)).ToDictionary(p => p.Key, p => p.Value);
         foreach (var (slot, key) in DefaultAppearance(catalog).Parts)
         {
@@ -183,7 +191,7 @@ public sealed class CharacterService(
         var parts = new Dictionary<string, string>();
         foreach (var slot in PartSlots.Single)
         {
-            var inSlot = catalog.Where(c => c.Spec.Slot == slot && (c.Spec.Unlock is null || c.Spec.Unlock.Kind == UnlockKind.None))
+            var inSlot = catalog.Where(c => c.Spec.Slot == slot && !c.Spec.ItemOnly && (c.Spec.Unlock is null || c.Spec.Unlock.Kind == UnlockKind.None))
                 .OrderByDescending(c => c.Spec.IsDefault).ThenBy(c => c.SortOrder).ToList();
             if (inSlot.Count == 0) continue;
             if (PartSlots.Optional.Contains(slot) && !inSlot[0].Spec.IsDefault) continue;
@@ -211,9 +219,11 @@ public sealed class CharacterService(
         var row = await db.UserCharacters.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == uid, ct);
         var appearance = row?.Appearance ?? DefaultAppearance(catalog);
         var parts = catalog.OrderBy(c => c.SortOrder).Select(c => new PartDto(c.Key, c.Spec.Slot, c.Spec.Name, c.Spec.Shape, c.Spec.Params,
-            c.Spec.Color, c.Spec.Color2, c.Spec.IsDefault, Unlocks.IsUnlocked(c.Spec.Unlock, unlock), c.Spec.Unlock, c.SortOrder)).ToList();
+            c.Spec.Color, c.Spec.Color2, c.Spec.IsDefault, Unlocks.IsUnlocked(c.Spec.Unlock, unlock), c.Spec.Unlock, c.SortOrder, c.Spec.ItemOnly)).ToList();
         var looks = (row?.Looks ?? new()).Where(l => l.Slot <= s.LookSlots).ToList();
-        return new CharacterDto(appearance, looks, s.LookSlots, await VisualAsync(uid, s, ct), parts);
+        var p = await progression.GetForUserAsync(uid, ct);
+        var state = await gear.ReadAsync(uid, p.TotalXp, ct);
+        return new CharacterDto(appearance, looks, s.LookSlots, await VisualAsync(uid, s, ct), parts, state.Looks, state.Companion);
     }
 
     private async Task<CharacterVisualState> VisualAsync(Guid uid, CharacterVisualSettings s, CancellationToken ct)

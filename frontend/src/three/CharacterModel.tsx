@@ -130,6 +130,52 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
     </mesh>
   )
 
+  // ---------------------------------------------------------------- stage 7 gear: weapon in the right hand, pendant
+  const weaponPart = single.weapon
+  const weaponColor = (a.colors as Record<string, string | undefined>).weapon ?? weaponPart?.color ?? '#cbd5e1'
+  const weaponAccent = weaponPart?.color2 ?? '#475569'
+  const weapon = weaponPart && (() => {
+    const w = weaponPart.shape
+    const glow = weaponPart.color2 && ['#a855f7', '#ef4444', '#38bdf8'].includes(weaponPart.color2) ? 0.9 : 0.15
+    const blade = (len: number, width: number) => (
+      <>
+        <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.018, 0.018, 0.13, 6]} /><Mat color={weaponAccent} /></mesh>
+        <mesh position={[0, 0.13, 0]}><boxGeometry args={[width * 3.2, 0.025, 0.04]} /><Mat color={weaponAccent} metal={0.6} rough={0.4} /></mesh>
+        <mesh position={[0, 0.14 + len / 2, 0]} castShadow><boxGeometry args={[width, len, 0.012]} /><Mat color={weaponColor} metal={0.35} rough={0.35} emissive={weaponAccent} glow={glow} /></mesh>
+        <mesh position={[0, 0.14 + len + width * 0.35, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[width * 0.7, width * 0.7, 0.012]} /><Mat color={weaponColor} metal={0.35} rough={0.35} /></mesh>
+      </>
+    )
+    return (
+      <group position={[0, -forearm - 0.03, 0.02]} rotation={[w === 'staff' ? 0.15 : 1.15, 0, 0]} scale={h}>
+        {w === 'sword' && blade(0.55, 0.045)}
+        {w === 'dagger' && blade(0.26, 0.035)}
+        {w === 'greatsword' && blade(0.9, 0.075)}
+        {w === 'axe' && (
+          <>
+            <mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.018, 0.02, 0.62, 6]} /><Mat color={weaponAccent} /></mesh>
+            <mesh position={[0.06, 0.5, 0]}><boxGeometry args={[0.14, 0.16, 0.015]} /><Mat color={weaponColor} metal={0.8} rough={0.3} /></mesh>
+          </>
+        )}
+        {w === 'staff' && (
+          <>
+            <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.016, 0.022, 1.3, 6]} /><Mat color={weaponColor} /></mesh>
+            <mesh position={[0, 0.9, 0]}><icosahedronGeometry args={[0.06, 0]} /><Mat color={weaponAccent} emissive={weaponAccent} glow={1.4} /></mesh>
+          </>
+        )}
+      </group>
+    )
+  })()
+  const necklacePart = single.necklace
+  const pendant = necklacePart && (
+    <group>
+      <mesh position={[0, torsoLen + 0.01, 0.02]} rotation={[Math.PI / 2 - 0.3, 0, 0]}><torusGeometry args={[headR * 0.62, 0.006, 4, seg * 2]} /><Mat color={necklacePart.color2 ?? '#e5e7eb'} metal={0.9} rough={0.2} /></mesh>
+      <mesh position={[0, torsoLen * 0.86, torsoW * 0.8]} rotation={[0, 0, Math.PI / 4]}>
+        <octahedronGeometry args={[0.028, 0]} />
+        <Mat color={(a.colors as Record<string, string | undefined>).necklace ?? necklacePart.color ?? '#38bdf8'} emissive={necklacePart.color ?? '#38bdf8'} glow={0.9} metal={0.5} rough={0.2} />
+      </mesh>
+    </group>
+  )
+
   const arm = (side: 1 | -1) => {
     const sleeve = torsoShape === 'tshirt' || torsoShape === 'hoodie'
     return (
@@ -162,6 +208,7 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
             <sphereGeometry args={[armR * (handsShape === 'gauntlets' ? 1.45 : 1.2), seg, seg]} />
             <Mat color={handsShape ? handsColor : skin} metal={handsShape === 'gauntlets' ? 0.7 : 0} />
           </mesh>
+          {side === -1 && weapon}
         </group>
       </group>
     )
@@ -374,6 +421,7 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
       {accessories.some((x) => x.shape === 'scarf') && (
         <mesh position={[0, torsoLen + neck * 0.4, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[headR * 0.6, headR * 0.22, 6, seg]} /><Mat color={accessories.find((x) => x.shape === 'scarf')?.color ?? '#b91c1c'} /></mesh>
       )}
+      {pendant}
       <group ref={head} position={[0, torsoLen + neck + headR * 0.9, 0]}>
         <mesh castShadow><sphereGeometry args={[headR, seg * 2, seg * 2]} /><Mat color={skin} emissive={visual.auraColor} glow={skinGlow} /></mesh>
         {[1, -1].map((s) => <mesh key={s} position={[s * headR, -headR * 0.05, 0]} scale={[0.4, 0.8, 0.6]}><sphereGeometry args={[headR * 0.22, 6, 6]} /><Mat color={skin} /></mesh>)}

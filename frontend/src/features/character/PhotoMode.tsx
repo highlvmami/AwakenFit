@@ -65,7 +65,7 @@ export function PhotoMode({ appearance, character, quality, onClose }: {
             <img src={shot} alt={t('character.photo.result')} className="max-h-[60vh] w-full rounded-sm object-contain" />
           ) : (
             <CharacterView className="aspect-[4/5] max-h-[60vh] w-full overflow-hidden rounded-sm border border-sky-900/60" appearance={appearance}
-              parts={character.parts} visual={character.visual} quality={quality} camera={camera} pose={pose} expression={expression}
+              parts={character.parts} visual={character.visual} quality={quality} gear={character.gear} companion={character.companion} camera={camera} pose={pose} expression={expression}
               background={background} onCapture={onCapture} label={t('character.previewLabel')} />
           )}
         </div>

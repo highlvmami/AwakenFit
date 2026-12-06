@@ -67,6 +67,39 @@ kırınca sevinir, çok yorgunsan omuzları düşer. Bunlar elle ayarlanmaz.
 Üç görünüm kaydedilebilir, telefonda daha hafif bir çizim modu otomatik açılır. Parçaların hepsi yönetim panelinden
 eklenip değiştirilebilir.
 
+### Ekipman ve market
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/inventory.png" alt="Envanter" /></td>
+    <td width="50%"><img src="docs/screenshots/market.png" alt="Market" /></td>
+  </tr>
+  <tr>
+    <td>Envanterde silah, baş, gövde, eller, bacaklar, ayaklar, yüzük ve kolye yuvaları var. Takılan eşya karakterin
+    üstünde görünür, statları ve setleri sayılır. Kozmetikler sadece görünüşü değiştirir. Yoldaş karakterin yanında durur
+    ve seninle birlikte seviye atlar.</td>
+    <td>Markette her gün yenilenen indirimli bir vitrin ve kalıcı raflar var. Altın antrenmandan, elmas görev ve
+    başarımlardan gelir. Gerçek parayla satın alma yok.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/chest-reveal.png" alt="Sandık açma" /></td>
+    <td><img src="docs/screenshots/try-on.png" alt="Deneme" /></td>
+  </tr>
+  <tr>
+    <td>Sandıkların düşme olasılıkları açılmadan önce görünür. Açılırken en iyi düşüşün renginde patlar; nadir eşyada ses ve
+    titreşim de büyür. Şans statı nadir düşüş ihtimalini artırır.</td>
+    <td>Bir eşyayı almadan önce karakterin üstünde denenip statların nasıl değişeceği görülebilir.</td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/screenshots/mobile-inventory.png" alt="Mobil envanter" width="24%" />
+  <img src="docs/screenshots/mobile-market.png" alt="Mobil market" width="24%" />
+</p>
+
+Ekipman +10'a kadar güçlendirilir. Her seviyenin başarı şansı ve maliyeti yazar; başarısız deneme eşyayı bozmaz, sadece
+altın ve taş harcar. XP iksiri, seri kalkanı ve toparlanma tonu gibi iksirlerden aynı anda en fazla üçü etkin olabilir.
+
 ### İlk giriş ve görünüm
 
 <p>
@@ -218,6 +251,14 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
     <td>İçerik düzenleme formu (istenirse JSON)</td>
     <td>Arayüz varsayılanları: tema, ses, tanıtım ve sağlık uyarısı metni</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-economy.png" alt="Ekonomi paneli" /></td>
+    <td><img src="docs/screenshots/admin-item-form.png" alt="Eşya formu" /></td>
+  </tr>
+  <tr>
+    <td>Ekonomi: dolaşımdaki altın ve elmas, günlük akış, fiyat çarpanı, güçlendirme olasılıkları</td>
+    <td>Eşya, set ve market teklifi ekleme. Kullanıcıya eşya verme ve cüzdan düzeltme Kullanıcılar sayfasında</td>
+  </tr>
 </table>
 
 <details>
@@ -280,8 +321,8 @@ Proje 14 aşamada geliştiriliyor.
 | 4 | Görevler ve motivasyon: günlük ve haftalık görevler, seri, ceza zindanı, gizli görevler, başarımlar, zincirler, hedefler, haftalık rapor | Tamamlandı |
 | 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | Tamamlandı |
 | 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura, fotoğraf modu, profil vitrini | Tamamlandı |
-| 7 | Ekipman ve ekonomi: eşyalar, sandıklar, market | Sırada |
-| 8 | Savaş: kapılar, boss'lar, rütbe, uyanış ve sınıflar | |
+| 7 | Ekipman ve ekonomi: eşyalar, setler, sandıklar, güçlendirme, yoldaşlar, iksirler, market | Tamamlandı |
+| 8 | Savaş: kapılar, boss'lar, rütbe, uyanış ve sınıflar | Sırada |
 | 9 | Sosyal: arkadaşlar, sohbet, akış | |
 | 10 | Rekabet: lonca, liderlik tablosu, raid | |
 | 11 | Gelişmiş antrenman: GPS, kamerayla tekrar sayma, vücut ölçüleri | |
@@ -329,8 +370,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 211 test
-cd frontend && npm test          # frontend: 92 test
+dotnet test                      # backend: 230 test
+cd frontend && npm test          # frontend: 105 test
 ```
 
 ### Android APK

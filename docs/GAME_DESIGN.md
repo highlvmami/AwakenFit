@@ -3,8 +3,7 @@
 > Bu belge tüm formüllerin ve denge sayılarının tek referansıdır. **Kural:** sayılar koda dağıtılmaz; Domain katmanında
 > tek yerde tanımlanır, veritabanından/yapılandırmadan okunur ve admin panelinden ayarlanır.
 >
-> Durum: **Aşama 2** — antrenman kuralları, 1RM ve stat ağırlıkları kodlandı; XP/stat hesapları Aşama 3'te. Aşağıdaki değerler şartnameden alınan **başlangıç değerleridir**;
-> ilgili aşamada Domain'e (`GameBalance` yapılandırması) taşınıp testlenecek ve bu belge güncellenecektir.
+> Durum: **Aşama 7** — 1–7. aşamaların sayıları kodda (Domain) ve yönetim panelinde. Savaş değerleri (bölüm 4) Aşama 8'de kesinleşecek.
 
 ## Aşama 1'de yürürlükte olan yapılandırılabilir değerler
 
@@ -381,3 +380,81 @@ parçaları**). Bir parçanın kilidi şunlardan biri olabilir:
 
 Kilit sunucuda kontrol edilir. Kullanıcının zaten giydiği bir parça sonradan kilitlenirse üstünde kalır.
 Dövme/yara ve aksesuar için en fazla 3'er parça seçilir. Kayıtlı görünüm yuvası varsayılan 3'tür (yönetimden 3-10).
+
+## 10. Ekipman ve ekonomi (Aşama 7)
+
+Bütün sayılar `EconomyBalance` (Yönetim → Ekonomi) ve içerik tablolarında (Görev içeriği → Eşyalar / Setler / Market
+teklifleri) durur.
+
+### Para birimleri (E1)
+
+| Birim | Nereden gelir | Nereye gider |
+|---|---|---|
+| Altın 🪙 | Antrenman (son XP × `GoldPerXp`, varsayılan 0,2), görevler, sandıklar, eşya satışı | Market, güçlendirme |
+| Elmas 💎 | Başarımlar, zincirler, seri ödülleri, nadir sandıklar | Nadir market teklifleri |
+
+Gerçek parayla satın alma yoktur. Cüzdan bir kayıt defteridir: ödüller + antrenman altını + harcama ve satış satırları.
+Yönetici düzeltmeleri de defterde ayrı satır olarak durur ve denetim kaydına yazılır.
+
+### Eşyalar (C1, C4, C5)
+
+| Tür | Not |
+|---|---|
+| Ekipman | Silah, baş, gövde, eller, bacaklar, ayaklar, yüzük, kolye. Stat ve bonusları sadece takılıyken sayılır. |
+| Kozmetik | Aynı yuvaların görünüşünü değiştirir, stat vermez. Altındaki ekipman stat vermeye devam eder. |
+| Tüketilebilir | XP iksiri, seri kalkanı, toparlanma tonu (+ savaşta kullanılacak HP/MP iksirleri). |
+| Malzeme | Güçlendirme taşı. |
+| Sandık | Düşüş tablosu olan eşya (C2). |
+| Yoldaş | Karakterin yanında durur, alındığı andan sonra kazanılan XP ile seviye atlar. |
+
+Nadirlik: Sıradan, Nadir, Epik, Efsanevi, Mitik. Renkleri sırasıyla gri, mavi, mor, turuncu, kırmızı (J9).
+
+Yoldaş bonusu: `min(MaxBonus, floor(seviye × PerLevel))`. Varsayılan `PerLevel` 0,2.
+
+### Setler (K3)
+
+Aynı setten giyilen parça sayısı bir kademeye ulaşınca o kademenin bonusu açılır (örnek Çırak seti: 2 parça Maks. HP +20,
+4 parça Güç +2 ve Dayanıklılık +2). Kozmetikler set sayısına girmez.
+
+### Güçlendirme (C3)
+
+| Hedef | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Şans % | 100 | 100 | 95 | 90 | 80 | 70 | 60 | 50 | 40 | 30 |
+| Taş | 1 | 1 | 1 | 2 | 2 | 3 | 3 | 4 | 5 | 6 |
+
+* Altın = `EnhanceGoldBase (50) × nadirlik çarpanı × hedef seviye`. Nadirlik çarpanları 1 / 1,5 / 2,5 / 4 / 6.
+* Her seviye eşyanın kendi stat ve bonuslarını %10 artırır (stat yukarı yuvarlanır).
+* Başarısız deneme eşyayı bozmaz ve seviyesini düşürmez; altın ve taş harcanır. Şans oyuncuya aynen gösterilir.
+
+### Sandıklar (C2)
+
+Her çekilişte bir eşya ağırlığa göre seçilir. Şans statından gelen `lootChance` nadir eşyaların ağırlığını artırır:
+
+`ağırlık × (1 + lootChance% / 100 × nadirlik sırası × LuckRarityFactor)`
+
+Sıradan eşyaların ağırlığı değişmez (sıra 0), mitik eşyalar en çok kazanır. Olasılıklar sandık açılmadan önce bu
+formülle hesaplanıp gösterilir. Varsayılan sandıklar: Tahta (1 çekiliş, 20–60 altın), Demir (2 çekiliş, 60–150 altın,
+0–2 elmas), Altın (3 çekiliş, 150–400 altın, 2–6 elmas). Seri ödülleri 7/30/100. günde tahta/demir/altın sandık,
+giriş ödülünün 7. günü demir sandık verir.
+
+### Market (E2)
+
+* Fiyat = `taban × PriceMultiplier × (vitrindeyse 1 − RotationDiscount) × (1 − karizma indirimi)`, en az 1.
+* Günün vitrini: `Rotation` teklifleri arasından tarihe göre sabit bir tohumla ağırlıklı seçilir, `RotationSize` (4)
+  tane, %25 indirimli. Vitrin kullanıcının saat diliminde gece yarısı yenilenir. Vitrin tekliflerinin günlük limiti 1'dir.
+* Satış fiyatı = `floor(değer × SellRatio (0,3)) × adet`.
+* Fiyat çarpanı enflasyon kontrolü içindir: ekonomi panelindeki haftalık altın artışı %25'i geçerse uyarı çıkar.
+
+### İksirler ve etkiler (J4)
+
+| Eşya | Etki | Süre |
+|---|---|---|
+| Küçük XP iksiri | XP ×1,25 | 4 saat |
+| XP iksiri | XP ×1,5 | 6 saat |
+| Seri kalkanı | Kullanıldığı günün bir öncesinden süre sonuna kadarki ilk kaçırılan günü kurtarır | 72 saat |
+| Toparlanma tonu | Biriken kas yorgunluğunu %40 azaltır | Anında |
+| HP / MP iksiri | Savaşta kullanılır | Aşama 8 |
+
+Aynı anda en fazla `MaxActiveEffects` (3) süreli etki olabilir, aynı türden ikinci bir etki üst üste binmez. XP iksiri
+yalnızca etki penceresi içinde başlayan antrenmanlara uygulanır.

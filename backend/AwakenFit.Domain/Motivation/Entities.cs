@@ -168,6 +168,8 @@ public class RewardGrant
     public long Diamonds { get; private set; }
     public Dictionary<string, double> StatProgress { get; private set; } = new();
     public int BonusPoints { get; private set; }
+    /// <summary>Stage 7 — items of the reward (delivered once, see ItemDelivery).</summary>
+    public Dictionary<string, int> Items { get; private set; } = new();
     public DateOnly Day { get; private set; }
     public DateTimeOffset GrantedAt { get; private set; }
 
@@ -177,7 +179,8 @@ public class RewardGrant
     {
         UserId = userId, Kind = kind, SourceId = sourceId, Key = key, Xp = reward.Xp, Gold = reward.Gold, Diamonds = reward.Diamonds,
         StatProgress = reward.Stats.Where(kv => kv.Value != 0).ToDictionary(kv => Progression.StatMap.Code(kv.Key), kv => kv.Value),
-        BonusPoints = reward.BonusPoints, Day = day, GrantedAt = now,
+        BonusPoints = reward.BonusPoints, Items = reward.Items.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key, kv => kv.Value),
+        Day = day, GrantedAt = now,
     };
 
     public string Identity => $"{Kind}|{SourceId}|{Key}";

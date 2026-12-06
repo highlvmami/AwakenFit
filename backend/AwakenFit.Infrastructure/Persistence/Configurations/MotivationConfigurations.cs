@@ -58,6 +58,7 @@ internal sealed class RewardGrantConfiguration : IEntityTypeConfiguration<Reward
         b.Property(g => g.Kind).HasMaxLength(20);
         b.Property(g => g.Key).HasMaxLength(60);
         b.Property(g => g.StatProgress).AsJson().HasMaxLength(1000);
+        b.Property(g => g.Items).AsJson().HasMaxLength(1000);
         b.HasIndex(g => new { g.UserId, g.Kind, g.SourceId, g.Key }).IsUnique();
         b.Ignore(g => g.Identity);
     }

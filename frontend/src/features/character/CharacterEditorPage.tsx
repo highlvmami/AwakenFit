@@ -13,6 +13,8 @@ import { PhotoMode } from './PhotoMode'
 import {
   BODY_KEYS, BODY_MAX, BODY_MIN, BODY_TYPES, CLOTHING_SLOTS, OPTIONAL_SLOTS, type CharacterAppearance, type Part, type Slot,
 } from './types'
+import type { GearLooks } from './types'
+import type { LookOverride } from '../economy/types'
 
 const TABS = ['body', 'face', 'hair', 'marks', 'outfit', 'accessories', 'pose', 'profile', 'looks'] as const
 type Tab = (typeof TABS)[number]
@@ -121,7 +123,7 @@ export function CharacterEditorPage() {
     <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="lg:sticky lg:top-4 lg:self-start">
         <CharacterView className="h-[55vh] min-h-80 w-full overflow-hidden rounded-sm border border-sky-900/60 lg:h-[70vh]"
-          appearance={draft} parts={c.parts} visual={c.visual} quality={quality} camera={TAB_CAMERA[tab] ?? 'front'} label={t('character.previewLabel')} />
+          appearance={draft} parts={c.parts} visual={c.visual} quality={quality} gear={heldGear(c.gear)} companion={c.companion} camera={TAB_CAMERA[tab] ?? 'front'} label={t('character.previewLabel')} />
         <p className="mt-2 text-xs text-slate-500">{t('character.dragHint')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className="system-button" disabled={!dirty || save.isPending} onClick={submit}>{t('common.save')}</button>
@@ -216,4 +218,10 @@ export function CharacterEditorPage() {
       {photo && <PhotoMode appearance={draft} character={c} quality={quality} onClose={() => setPhoto(false)} />}
     </div>
   )
+}
+
+/** The editor shows the clothes being edited, so only gear that has no editor slot (weapon, necklace) is drawn over them. */
+function heldGear(gear: GearLooks['gear']): Record<string, LookOverride> | null {
+  if (!gear) return null
+  return Object.fromEntries(Object.entries(gear).filter(([slot]) => slot === 'weapon' || slot === 'necklace'))
 }

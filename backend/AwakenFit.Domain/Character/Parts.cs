@@ -66,6 +66,8 @@ public sealed record PartSpec
     public UnlockRule? Unlock { get; init; }
     /// <summary>Shown to new characters (one per single slot).</summary>
     public bool IsDefault { get; init; }
+    /// <summary>Stage 7 — the look of an item (armour, weapon); not offered in the character editor.</summary>
+    public bool ItemOnly { get; init; }
 
     public void Validate()
     {
@@ -77,6 +79,8 @@ public sealed record PartSpec
         if (Params.Count > 12 || Params.Values.Any(v => double.IsNaN(v) || Math.Abs(v) > 100))
             throw new DomainException("At most 12 params between -100 and 100", "CONTENT_INVALID");
         Unlock?.Validate();
+        if (PartSlots.GearOnly.Contains(Slot) && !ItemOnly) throw new DomainException($"'{Slot}' parts are item looks only", "CONTENT_INVALID");
+        if (ItemOnly && IsDefault) throw new DomainException("An item look cannot be a default part", "CONTENT_INVALID");
     }
 }
 

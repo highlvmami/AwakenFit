@@ -11,7 +11,7 @@ export type QuestMetric = (typeof QUEST_METRICS)[number]
 export const GOAL_METRICS: QuestMetric[] = ['Workouts', 'Minutes', 'Reps', 'Sets', 'VolumeKg', 'DistanceKm', 'ActiveDays', 'BestSetReps', 'BestDistanceKm', 'BestWeightKg']
 
 export interface MetricFilter { sportId: string | null; exerciseId: string | null; muscle: string | null; category: string | null }
-export interface Reward { xp: number; gold: number; diamonds: number; stats: Record<string, number>; bonusPoints: number }
+export interface Reward { xp: number; gold: number; diamonds: number; stats: Record<string, number>; bonusPoints: number; items?: Record<string, number> }
 
 export type QuestStatus = 'Active' | 'Completed' | 'Failed'
 export interface Quest {
@@ -60,7 +60,7 @@ export interface ActivityCalendar { from: string; to: string; days: CalendarDay[
 export interface Earned { kind: string; name: Localized; icon: string; detail: string | null; reward: Reward }
 
 // Admin
-export const CONTENT_TYPES = ['quest', 'achievement', 'chain', 'combo', 'message', 'lock', 'part'] as const
+export const CONTENT_TYPES = ['quest', 'achievement', 'chain', 'combo', 'message', 'lock', 'part', 'item', 'set', 'offer'] as const
 export type ContentType = (typeof CONTENT_TYPES)[number]
 export interface ContentItem { id: string; type: ContentType; key: string; spec: Record<string, unknown>; isActive: boolean; sortOrder: number; updatedAt: string }
 export interface SaveContent { key: string; spec: Record<string, unknown>; isActive: boolean; sortOrder: number }

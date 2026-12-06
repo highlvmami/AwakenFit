@@ -8,6 +8,9 @@ import { CAMERA_PRESETS, resolveParts, type CameraPreset, type Quality } from '.
 import { Backdrop } from './Backdrop'
 import { CharacterModel, characterHeight } from './CharacterModel'
 import { Aura, SpeedLines, Sweat } from './Effects'
+import { Companion } from './Companion'
+import { applyGear } from '../features/economy/logic'
+import type { CompanionLook, LookOverride } from '../features/economy/types'
 
 export type CaptureFn = (width: number, height: number) => string
 
@@ -28,6 +31,9 @@ export interface CharacterSceneProps {
   onCapture?: (capture: CaptureFn) => void
   className?: string
   label?: string
+  /** Stage 7 — worn gear and cosmetics (slot → look) drawn over the appearance, and the pet beside the character. */
+  gear?: Record<string, LookOverride> | null
+  companion?: CompanionLook | null
 }
 
 /** Moves the camera when the preset changes, keeping orbit controls in sync. */
@@ -77,7 +83,8 @@ function Capture({ onCapture }: { onCapture?: (fn: CaptureFn) => void }) {
  * downloads when a character is on screen.
  */
 export default function CharacterScene(props: CharacterSceneProps) {
-  const { appearance, parts, visual, quality, camera = 'front', interactive = true, autoRotate = false, still } = props
+  const { parts, visual, quality, camera = 'front', interactive = true, autoRotate = false, still } = props
+  const appearance = useMemo(() => applyGear(props.appearance, props.gear), [props.appearance, props.gear])
   const controls = useRef<OrbitControlsImpl | null>(null)
   const height = characterHeight(appearance)
   const background = useMemo(() => {
@@ -103,6 +110,7 @@ export default function CharacterScene(props: CharacterSceneProps) {
         <directionalLight position={[2.5, 4, 3]} intensity={1.4} castShadow={high} shadow-mapSize={[1024, 1024]} />
         <pointLight position={[-2, 1.5, -1.5]} intensity={6} color={visual.auraColor} />
         <CharacterModel appearance={appearance} parts={parts} visual={visual} quality={quality} pose={props.pose} expression={props.expression} still={still} />
+        {props.companion && <Companion look={props.companion} quality={quality} still={still} />}
         <Aura visual={visual} quality={quality} height={height} />
         <SpeedLines speed={visual.speed} quality={quality} />
         {visual.sweat && !still && <Sweat height={height} />}

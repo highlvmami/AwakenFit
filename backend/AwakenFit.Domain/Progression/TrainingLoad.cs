@@ -103,7 +103,11 @@ public static class FatigueModel
 {
     public sealed record LoadEvent(DateTimeOffset At, IReadOnlyDictionary<string, double> Loads);
 
-    public static Dictionary<string, double> At(DateTimeOffset at, IEnumerable<LoadEvent> history, FatigueBalance b)
+    /// <summary>J4 — a fatigue relief potion: loads from before <see cref="At"/> shrink by <see cref="Share"/>.</summary>
+    public sealed record Relief(DateTimeOffset At, double Share);
+
+    public static Dictionary<string, double> At(DateTimeOffset at, IEnumerable<LoadEvent> history, FatigueBalance b,
+        IReadOnlyList<Relief>? reliefs = null)
     {
         var result = new Dictionary<string, double>();
         foreach (var e in history)
@@ -111,6 +115,9 @@ public static class FatigueModel
             var hours = (at - e.At).TotalHours;
             if (hours <= 0 || hours > b.LookbackDays * 24) continue;
             var decay = Math.Pow(0.5, hours / b.HalfLifeHours);
+            if (reliefs is not null)
+                foreach (var r in reliefs)
+                    if (r.At > e.At && r.At <= at) decay *= 1 - Math.Clamp(r.Share, 0, 1);
             foreach (var (m, load) in e.Loads)
                 result[m] = (result.TryGetValue(m, out var v) ? v : 0) + load * decay;
         }

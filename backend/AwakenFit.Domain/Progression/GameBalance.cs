@@ -147,9 +147,12 @@ public sealed record BonusBalance
     /// <summary>B5 — bonus XP per broken personal record.</summary>
     public int PersonalRecordXp { get; init; } = 25;
     public int MaxRecordBonusesPerWorkout { get; init; } = 3;
+    /// <summary>E1 — gold per XP earned by training (0.2 → 100 XP gives 20 gold).</summary>
+    public double GoldPerXp { get; init; } = 0.2;
 
     public void Validate()
     {
+        GameBalance.Range(nameof(GoldPerXp), GoldPerXp, 0, 10);
         GameBalance.Range(nameof(RecoveryMultiplier), RecoveryMultiplier, 1, 3);
         GameBalance.Range(nameof(RecoveryMaxGapDays), RecoveryMaxGapDays, 2, 30);
         GameBalance.Range(nameof(WarmupXp), WarmupXp, 0, 1000);

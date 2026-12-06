@@ -43,6 +43,11 @@ public interface IAppDbContext
     DbSet<UserMotivation> UserMotivations { get; }
     DbSet<UserQuest> UserQuests { get; }
     DbSet<RewardGrant> RewardGrants { get; }
+    DbSet<AwakenFit.Domain.Economy.InventoryItem> InventoryItems { get; }
+    DbSet<AwakenFit.Domain.Economy.UserLoadout> UserLoadouts { get; }
+    DbSet<AwakenFit.Domain.Economy.ActiveEffect> ActiveEffects { get; }
+    DbSet<AwakenFit.Domain.Economy.WalletTransaction> WalletTransactions { get; }
+    DbSet<AwakenFit.Domain.Economy.ItemDelivery> ItemDeliveries { get; }
     DbSet<UserGoal> UserGoals { get; }
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }

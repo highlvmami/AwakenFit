@@ -1,4 +1,5 @@
 import type { Localized } from '../training/types'
+import type { CompanionLook, LookOverride } from '../economy/types'
 
 /** Mirrors AwakenFit.Domain.Character (stage 6). */
 export const SINGLE_SLOTS = ['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'head', 'torso', 'hands', 'legs', 'feet', 'pose', 'expression', 'background', 'frame'] as const
@@ -26,7 +27,7 @@ export interface CharacterAppearance {
   hairColor: string
   beardColor: string
   parts: Partial<Record<SingleSlot, string>>
-  colors: Partial<Record<ClothingSlot, string>>
+  colors: Partial<Record<ClothingSlot | 'weapon' | 'necklace', string>>
   marks: string[]
   accessories: string[]
 }
@@ -37,6 +38,8 @@ export interface UnlockRule { kind: UnlockKind; level: number; achievement: stri
 export interface Part {
   key: string; slot: Slot; name: Localized; shape: string; params: Record<string, number>
   color: string | null; color2: string | null; isDefault: boolean; unlocked: boolean; unlock: UnlockRule | null; sortOrder: number
+  /** Stage 7 — looks that only come from items (weapons, gear sets); not pickable in the editor. */
+  itemOnly?: boolean
 }
 
 export type Mood = 'Idle' | 'Tired' | 'Celebrate'
@@ -44,9 +47,12 @@ export interface VisualState { muscle: number; glow: number; speed: number; eyeG
 
 export interface SavedLook { slot: number; name: string; appearance: CharacterAppearance; savedAt: string }
 
-export interface Character { appearance: CharacterAppearance; looks: SavedLook[]; lookSlots: number; visual: VisualState; parts: Part[] }
+/** Stage 7 — worn gear and cosmetics per slot (C1, C4) and the pet beside the character (C5). */
+export interface GearLooks { gear?: Record<string, LookOverride> | null; companion?: CompanionLook | null }
 
-export interface Showcase { userId: string; userName: string; level: number; appearance: CharacterAppearance; visual: VisualState; parts: Part[] }
+export interface Character extends GearLooks { appearance: CharacterAppearance; looks: SavedLook[]; lookSlots: number; visual: VisualState; parts: Part[] }
+
+export interface Showcase extends GearLooks { userId: string; userName: string; level: number; appearance: CharacterAppearance; visual: VisualState; parts: Part[] }
 
 export interface CharacterVisualSettings {
   muscleFullAt: number; glowFullAt: number; speedFrom: number; speedFullAt: number; eyeGlowFullAt: number

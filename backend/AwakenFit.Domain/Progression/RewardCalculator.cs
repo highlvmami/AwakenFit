@@ -33,6 +33,8 @@ public sealed record RewardResult(
 {
     public double StreakMultiplier { get; init; } = 1;
     public double EffectMultiplier { get; init; } = 1;
+    /// <summary>E1 — gold earned by training: final XP × GoldPerXp.</summary>
+    public long Gold { get; init; }
 }
 
 /// <summary>
@@ -82,6 +84,7 @@ public static class RewardCalculator
         {
             StreakMultiplier = ctx.StreakMultiplier,
             EffectMultiplier = ctx.EffectMultiplier,
+            Gold = (long)Math.Round(xp * b.Bonuses.GoldPerXp),
         };
     }
 }

@@ -30,4 +30,8 @@ public static class AuditActions
     public const string MotivationAdjusted = "motivation.adjusted";
     public const string OnboardingReset = "user.onboarding-reset";
     public const string CharacterReset = "user.character-reset";
+    public const string ItemGranted = "economy.item-granted";
+    public const string ItemRemoved = "economy.item-removed";
+    public const string WalletAdjusted = "economy.wallet-adjusted";
+    public const string EconomyUpdated = "economy.balance-updated";
 }

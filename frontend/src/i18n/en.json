@@ -34,7 +34,9 @@
     "account": "Account",
     "quests": "Quests",
     "appearance": "Appearance",
-    "character": "Character"
+    "character": "Character",
+    "inventory": "Inventory",
+    "market": "Market"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -147,7 +149,8 @@
       "signOutAll": "Sign out everywhere",
       "searchPlaceholder": "Username or e-mail",
       "progress": "Progress",
-      "quests": "Quests"
+      "quests": "Quests",
+      "inventory": "Inventory"
     },
     "auditTable": {
       "time": "Time",
@@ -290,7 +293,10 @@
         "combo": "Combos",
         "message": "System messages",
         "lock": "Level locks",
-        "part": "Character parts"
+        "part": "Character parts",
+        "item": "Items",
+        "set": "Sets",
+        "offer": "Market offers"
       },
       "key": "Key",
       "name": "Name",
@@ -307,7 +313,10 @@
         "combo": "Same day: at least minDistinctSports different sports and the requiredCategories (Strength, Cardio, Mobility, Team, Racket, Combat)",
         "message": "text: the [SYSTEM] line · weight: pick weight · date: shown only that day (YYYY-MM-DD) or null",
         "lock": "feature: feature key (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: unlock level",
-        "part": "slot · shape: renderer (hair: short, buzz, spiky, slick, long, ponytail, bun, mohawk; torso: tshirt, tank, hoodie, jacket, armor, cloak; background: gradient, stars, gate, city, pillars; frame: simple, neon, double, rank, flame, gold) · color/color2 · unlock: unlock rule · isDefault: worn by new characters"
+        "part": "slot · shape: renderer (hair: short, buzz, spiky, slick, long, ponytail, bun, mohawk; torso: tshirt, tank, hoodie, jacket, armor, cloak; background: gradient, stars, gate, city, pillars; frame: simple, neon, double, rank, flame, gold) · color/color2 · unlock: unlock rule · isDefault: worn by new characters",
+        "item": "Kind: Equipment (with slot and look), Cosmetic (look only), Consumable (effect), Material, Chest (drops), Companion (companion). Stats and bonuses count only while worn.",
+        "set": "Pieces are item keys. Each tier activates once that many pieces are worn.",
+        "offer": "Permanent offers are always on sale; Rotation offers enter the daily showcase by weight, at a discount. Daily limit 0 means unlimited (1 in the rotation)."
       },
       "mode": {
         "form": "Form",
@@ -416,7 +425,37 @@
       "rank": "Rank",
       "prestige": "Prestige",
       "event": "Event",
-      "level": "Level"
+      "level": "Level",
+      "item": "Item",
+      "quantity": "Quantity",
+      "priceGold": "Gold price",
+      "priceDiamonds": "Diamond price",
+      "dailyLimit": "Daily limit",
+      "rarity": "Rarity",
+      "bonuses": "Bonuses",
+      "set": "Set",
+      "look": "Look",
+      "part": "Part",
+      "value": "Value",
+      "sellable": "Sellable",
+      "effect": "Effect",
+      "type": "Type",
+      "amount": "Amount",
+      "hours": "Hours",
+      "drops": "Drops",
+      "rolls": "Rolls",
+      "goldMin": "Gold min",
+      "goldMax": "Gold max",
+      "diamondsMin": "Diamonds min",
+      "diamondsMax": "Diamonds max",
+      "entries": "Entries",
+      "companion": "Companion",
+      "stat": "Stat",
+      "perLevel": "Per level",
+      "maxBonus": "Max bonus",
+      "pieces": "Pieces",
+      "items": "Items",
+      "itemOnly": "Item only"
     },
     "motivationEnums": {
       "NoQuestCompleted": "No daily quest completed",
@@ -491,6 +530,55 @@
       },
       "reset": "Reset character",
       "resetDone": "Character is back to the default look."
+    },
+    "economy": {
+      "title": "Economy",
+      "help": "Gold and diamond flow, price multiplier, enhancement odds and market rotation. Items, sets and offers live in Content.",
+      "contentLink": "Content → Items",
+      "dashboard": "Economy dashboard",
+      "goldTotal": "Gold in circulation",
+      "diamondsTotal": "Diamonds in circulation",
+      "average": "Average gold",
+      "median": "Median gold",
+      "inflation": "Weekly gold growth",
+      "multiplier": "Price multiplier",
+      "inflationWarn": "Gold is growing fast. Consider raising the price multiplier or lowering gold rewards.",
+      "flow": "Gold flow, last 14 days",
+      "earned": "Earned",
+      "spent": "Spent",
+      "topItems": "Most bought",
+      "item": "Item",
+      "count": "Count",
+      "spentBy": "Spending by reason",
+      "holders": "{{n}} users hold a wallet.",
+      "reasons": {
+        "purchase": "Market",
+        "enhance": "Enhancement",
+        "sale": "Sales",
+        "chest": "Chests",
+        "admin": "Admin"
+      },
+      "balance": "Economy settings",
+      "fields": {
+        "priceMultiplier": "Price multiplier",
+        "sellRatio": "Sell ratio (0–1)",
+        "rotationSize": "Daily showcase size",
+        "rotationDiscount": "Showcase discount (0–0.9)",
+        "maxActiveEffects": "Max active effects",
+        "enhanceGoldBase": "Enhancement gold base",
+        "enhanceStatPerLevel": "Stat gain per level",
+        "luckRarityFactor": "Luck effect on rare drops",
+        "stoneItem": "Enhancement stone item"
+      },
+      "enhanceTable": "Enhancement odds",
+      "enhanceHelp": "Success chance (%) and stones for each level. Players see these exact values.",
+      "rate": "Chance %",
+      "stones": "Stones",
+      "rarityFactors": "Rarity cost factors",
+      "giveItem": "Give item",
+      "give": "Give",
+      "reason": "Reason",
+      "adjustWallet": "Adjust wallet"
     }
   },
   "errors": {
@@ -551,7 +639,30 @@
     "DIFFICULTY_INVALID": "Difficulty must be within the allowed range.",
     "CONTENT_INVALID": "The content definition is not valid.",
     "CONTENT_TYPE_UNKNOWN": "Unknown content type.",
-    "UI_INVALID": "Invalid appearance setting."
+    "UI_INVALID": "Invalid appearance setting.",
+    "ITEM_LEVEL": "Your level is too low for this item.",
+    "ITEM_NOT_WEARABLE": "This item cannot be worn.",
+    "ITEM_NOT_USABLE": "This item cannot be used.",
+    "ITEM_COMBAT_ONLY": "This potion is used in combat.",
+    "ITEM_NOT_SELLABLE": "This item cannot be sold.",
+    "ITEM_IN_USE": "Unequip the item first.",
+    "ITEM_NOT_CHEST": "This is not a chest.",
+    "ITEM_NOT_ENHANCEABLE": "This item cannot be enhanced.",
+    "ITEM_UNKNOWN": "Item not found.",
+    "ITEM_INVALID": "Invalid item action.",
+    "EFFECT_ACTIVE": "This effect is already active.",
+    "EFFECT_LIMIT": "You reached the active effect limit.",
+    "ENHANCE_MAX": "The item is at maximum level.",
+    "ENHANCE_STONES": "Not enough enhancement stones.",
+    "WALLET_NOT_ENOUGH": "Not enough gold or diamonds.",
+    "WALLET_INVALID": "Invalid amount.",
+    "MARKET_INVALID": "Invalid market action.",
+    "MARKET_LOCKED": "Your level is too low for this offer.",
+    "MARKET_NOT_TODAY": "This offer is not in today's showcase.",
+    "MARKET_LIMIT": "You reached today's purchase limit.",
+    "MARKET_OWNED": "You already own this companion.",
+    "ECONOMY_INVALID": "Invalid economy setting: {{message}}",
+    "PART_LOCKED": "This look is locked."
   },
   "notFound": {
     "title": "Gate Not Found",
@@ -860,7 +971,8 @@
     },
     "parts": {
       "base": "Base",
-      "level": "Level"
+      "level": "Level",
+      "equipment": "Equipment"
     },
     "highlights": {
       "totalWorkouts": "Workouts",
@@ -1389,5 +1501,125 @@
     "privateTitle": "This profile is private",
     "notFound": "Hunter not found",
     "privateBody": "The showcase is only visible when the profile is public. Friends arrive in stage 9."
+  },
+  "economy": {
+    "inventory": "Inventory",
+    "market": "Market",
+    "openMarket": "Wallet, open the market",
+    "free": "Free",
+    "equipment": "Equipment",
+    "items": "Items",
+    "showGear": "Show gear on the character",
+    "emptyInventory": "Your inventory is empty. Earn items from quests and chests, or buy them at the market.",
+    "wornShort": "Worn",
+    "minLevel": "Requires level {{level}}",
+    "cosmeticNote": "A cosmetic only changes the look; stats come from the gear underneath.",
+    "combatOnly": "Used in combat (Stage 8).",
+    "equip": "Equip",
+    "unequip": "Unequip",
+    "use": "Use",
+    "used": "{{name}} used",
+    "sell": "Sell (🪙 {{gold}})",
+    "sellCount": "Amount to sell",
+    "buy": "Buy",
+    "bought": "Bought {{name}}",
+    "count": "Amount",
+    "owned": "Owned",
+    "soldOutToday": "Sold out today",
+    "dailyLimit": "Today {{left}}/{{max}}",
+    "notEnough": "Not enough currency.",
+    "noRealMoney": "Gold and diamonds are earned only by playing; there are no real-money purchases.",
+    "chaDiscount": "Charisma discount {{value}}%",
+    "rotation": {
+      "title": "Today's showcase",
+      "resets": "Refreshes in"
+    },
+    "categories": {
+      "gear": "Gear",
+      "cosmetic": "Cosmetics",
+      "potion": "Potions",
+      "material": "Materials",
+      "chest": "Chests",
+      "companion": "Companions"
+    },
+    "kinds": {
+      "Equipment": "Equipment",
+      "Cosmetic": "Cosmetic",
+      "Consumable": "Consumable",
+      "Material": "Material",
+      "Chest": "Chest",
+      "Companion": "Companion"
+    },
+    "rarity": {
+      "Common": "Common",
+      "Rare": "Rare",
+      "Epic": "Epic",
+      "Legendary": "Legendary",
+      "Mythic": "Mythic"
+    },
+    "slots": {
+      "weapon": "Weapon",
+      "head": "Head",
+      "torso": "Torso",
+      "hands": "Hands",
+      "legs": "Legs",
+      "feet": "Feet",
+      "ring": "Ring",
+      "necklace": "Necklace",
+      "companion": "Companion"
+    },
+    "effects": {
+      "title": "Active effects",
+      "none": "No active effects.",
+      "starts": "starts soon",
+      "left": "{{h}}h {{m}}m left",
+      "hours": "{{n}} hours",
+      "types": {
+        "XpBoost": "XP +{{amount}}%",
+        "StreakShield": "Streak shield",
+        "FatigueRelief": "Fatigue −{{amount}}%",
+        "HpPotion": "HP +{{amount}}",
+        "MpPotion": "MP +{{amount}}"
+      }
+    },
+    "sets": {
+      "title": "Sets",
+      "tier": "{{n}} pieces",
+      "partOf": "Set: {{name}}"
+    },
+    "companion": {
+      "level": "Companion level {{level}}",
+      "grows": "Grows with you: {{stat}} up to +{{max}}",
+      "set": "Take along",
+      "unset": "Send back"
+    },
+    "enhance": {
+      "title": "Enhance to +{{level}}",
+      "chance": "Success chance {{chance}}%",
+      "stones": "Stones {{n}} (you have {{owned}})",
+      "note": "A failure never destroys or downgrades the item; only gold and stones are spent.",
+      "button": "Enhance",
+      "go": "Yes, try",
+      "success": "Enhancement succeeded! Now +{{level}}",
+      "failed": "Enhancement failed",
+      "kept": "Your item is unchanged.",
+      "max": "At maximum level."
+    },
+    "chest": {
+      "open": "Open",
+      "opened": "Chest opened",
+      "best": "Best drop:",
+      "empty": "Empty this time.",
+      "rolls": "{{n}} rolls",
+      "item": "Item",
+      "chance": "Chance",
+      "luck": "Your luck raises the odds of rare drops (+{{value}})."
+    },
+    "tryOn": {
+      "title": "Try on",
+      "button": "Try on",
+      "noSlot": "This item cannot be worn.",
+      "noChange": "Your stats would not change."
+    }
   }
 }

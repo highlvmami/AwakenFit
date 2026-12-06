@@ -14,7 +14,7 @@ public class UserProgress
     public Dictionary<string, int> Allocated { get; private set; } = new();
     /// <summary>Extra free points granted by admins (or later by quests).</summary>
     public int BonusPoints { get; private set; }
-    /// <summary>E1 — currencies earned from quests, bonuses and achievements (spent from Stage 7).</summary>
+    /// <summary>E1 — wallet cache: reward grants + workout gold + wallet transactions.</summary>
     public long Gold { get; private set; }
     public long Diamonds { get; private set; }
     /// <summary>Workouts that started before this moment no longer count (progress reset).</summary>
@@ -103,6 +103,8 @@ public class WorkoutReward
     public int BonusXp { get; private set; }
     public long XpBeforeCap { get; private set; }
     public long Xp { get; private set; }
+    /// <summary>E1 — gold from this workout.</summary>
+    public long Gold { get; private set; }
     public Dictionary<string, double> StatProgress { get; private set; } = new();
     public List<StatContribution> Contributions { get; private set; } = new();
     public List<RecordHit> Records { get; private set; } = new();
@@ -127,6 +129,7 @@ public class WorkoutReward
         BonusXp = r.BonusXp;
         XpBeforeCap = r.XpBeforeCap;
         Xp = r.Xp;
+        Gold = r.Gold;
         StatProgress = new Dictionary<string, double>(r.StatProgress);
         Contributions = r.Contributions.ToList();
         Records = records.ToList();

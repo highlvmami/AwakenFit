@@ -17,8 +17,14 @@ public static class ContentTypes
     public const string Lock = "lock";
     /// <summary>Stage 6 — 3D character parts, profile backgrounds and frames.</summary>
     public const string Part = "part";
+    /// <summary>Stage 7 — gear, cosmetics, potions, materials, chests and pets.</summary>
+    public const string Item = "item";
+    /// <summary>K3 — gear sets.</summary>
+    public const string Set = "set";
+    /// <summary>E2 — market listings.</summary>
+    public const string Offer = "offer";
 
-    public static readonly IReadOnlyList<string> All = [Quest, Achievement, Chain, Combo, Message, Lock, Part];
+    public static readonly IReadOnlyList<string> All = [Quest, Achievement, Chain, Combo, Message, Lock, Part, Item, Set, Offer];
 
     public static string Normalize(string type) =>
         All.FirstOrDefault(t => t == type?.Trim().ToLowerInvariant()) ?? throw new DomainException($"Unknown content type '{type}'", "CONTENT_TYPE_UNKNOWN");
@@ -80,7 +86,7 @@ public sealed record MetricFilter
     public bool IsEmpty => SportId is null && ExerciseId is null && Muscle is null && Category is null;
 }
 
-/// <summary>A prize. Gold and diamonds (E1) are tracked from now on and spent from Stage 7.</summary>
+/// <summary>A prize: XP, stat progress, free points, gold and diamonds (E1) and items.</summary>
 public sealed record Reward
 {
     public long Xp { get; init; }
@@ -88,6 +94,8 @@ public sealed record Reward
     public long Diamonds { get; init; }
     public Dictionary<string, double> Stats { get; init; } = new();
     public int BonusPoints { get; init; }
+    /// <summary>Stage 7 — item key → count (chests, potions, stones). Handed out once per grant.</summary>
+    public Dictionary<string, int> Items { get; init; } = new();
 
     public static Reward None => new();
 
@@ -100,6 +108,8 @@ public sealed record Reward
             StatMap.Code(k);
             if (v is < 0 or > 1000) throw new DomainException($"{field}: stat reward out of range", "CONTENT_INVALID");
         }
+        if (Items.Count > 10 || Items.Any(kv => string.IsNullOrWhiteSpace(kv.Key) || kv.Value is < 1 or > 99))
+            throw new DomainException($"{field}: at most 10 items, 1-99 each", "CONTENT_INVALID");
     }
 
     public Reward Scale(double factor) => this with

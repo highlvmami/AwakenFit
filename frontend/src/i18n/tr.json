@@ -34,7 +34,9 @@
     "account": "Hesap",
     "quests": "Görevler",
     "appearance": "Görünüm",
-    "character": "Karakter"
+    "character": "Karakter",
+    "inventory": "Envanter",
+    "market": "Market"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -147,7 +149,8 @@
       "signOutAll": "Tüm cihazlardan çıkar",
       "searchPlaceholder": "Kullanıcı adı veya e-posta",
       "progress": "İlerleme",
-      "quests": "Görevler"
+      "quests": "Görevler",
+      "inventory": "Envanter"
     },
     "auditTable": {
       "time": "Zaman",
@@ -290,7 +293,10 @@
         "combo": "Kombolar",
         "message": "Sistem mesajları",
         "lock": "Seviye kilitleri",
-        "part": "Karakter parçaları"
+        "part": "Karakter parçaları",
+        "item": "Eşyalar",
+        "set": "Setler",
+        "offer": "Market teklifleri"
       },
       "key": "Anahtar",
       "name": "Ad",
@@ -307,7 +313,10 @@
         "combo": "Aynı gün en az minDistinctSports farklı spor ve requiredCategories kategorileri (Strength, Cardio, Mobility, Team, Racket, Combat)",
         "message": "text: [SİSTEM] mesajı · weight: seçilme ağırlığı · date: sadece o gün gösterilir (YYYY-AA-GG) veya null",
         "lock": "feature: özellik anahtarı (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: açılış seviyesi",
-        "part": "slot: yuva · shape: çizici (saç: short, buzz, spiky, slick, long, ponytail, bun, mohawk; gövde: tshirt, tank, hoodie, jacket, armor, cloak; arka plan: gradient, stars, gate, city, pillars; çerçeve: simple, neon, double, rank, flame, gold) · color/color2 · unlock: açılma koşulu · isDefault: yeni karakterde"
+        "part": "slot: yuva · shape: çizici (saç: short, buzz, spiky, slick, long, ponytail, bun, mohawk; gövde: tshirt, tank, hoodie, jacket, armor, cloak; arka plan: gradient, stars, gate, city, pillars; çerçeve: simple, neon, double, rank, flame, gold) · color/color2 · unlock: açılma koşulu · isDefault: yeni karakterde",
+        "item": "Tür: Equipment (slot ve look ile), Cosmetic (yalnızca görünüm), Consumable (effect), Material, Chest (drops), Companion (companion). Statlar ve bonuslar sadece kuşanılınca sayılır.",
+        "set": "Parçalar eşya anahtarlarıdır. Her kademe, o kadar parça giyilince açılır.",
+        "offer": "Permanent her gün satılır; Rotation teklifleri ağırlıklarına göre günlük vitrine çıkar ve indirimli olur. Günlük limit 0 ise sınırsız (rotasyonda 1)."
       },
       "mode": {
         "form": "Form",
@@ -416,7 +425,37 @@
       "rank": "Rütbe",
       "prestige": "Prestij",
       "event": "Etkinlik",
-      "level": "Seviye"
+      "level": "Seviye",
+      "item": "Eşya",
+      "quantity": "Adet",
+      "priceGold": "Altın fiyatı",
+      "priceDiamonds": "Elmas fiyatı",
+      "dailyLimit": "Günlük limit",
+      "rarity": "Nadirlik",
+      "bonuses": "Bonuslar",
+      "set": "Set",
+      "look": "Görünüm",
+      "part": "Parça",
+      "value": "Değer",
+      "sellable": "Satılabilir",
+      "effect": "Etki",
+      "type": "Tür",
+      "amount": "Miktar",
+      "hours": "Saat",
+      "drops": "Düşüşler",
+      "rolls": "Çekiliş",
+      "goldMin": "Altın min",
+      "goldMax": "Altın max",
+      "diamondsMin": "Elmas min",
+      "diamondsMax": "Elmas max",
+      "entries": "Girdiler",
+      "companion": "Yoldaş",
+      "stat": "Stat",
+      "perLevel": "Seviye başına",
+      "maxBonus": "En fazla bonus",
+      "pieces": "Parçalar",
+      "items": "Eşyalar",
+      "itemOnly": "Sadece eşyadan"
     },
     "motivationEnums": {
       "NoQuestCompleted": "Hiç günlük görev yapılmazsa",
@@ -491,6 +530,55 @@
       },
       "reset": "Karakteri sıfırla",
       "resetDone": "Karakter varsayılan görünüme döndü."
+    },
+    "economy": {
+      "title": "Ekonomi",
+      "help": "Altın ve elmas akışı, fiyat çarpanı, güçlendirme olasılıkları ve market rotasyonu. Eşyalar, setler ve teklifler İçerik bölümünde.",
+      "contentLink": "İçerik → Eşyalar",
+      "dashboard": "Ekonomi paneli",
+      "goldTotal": "Dolaşımdaki altın",
+      "diamondsTotal": "Dolaşımdaki elmas",
+      "average": "Ortalama altın",
+      "median": "Medyan altın",
+      "inflation": "Haftalık altın artışı",
+      "multiplier": "Fiyat çarpanı",
+      "inflationWarn": "Altın hızlı artıyor. Fiyat çarpanını yükseltmeyi ya da altın ödüllerini düşürmeyi düşün.",
+      "flow": "Son 14 gün altın akışı",
+      "earned": "Kazanılan",
+      "spent": "Harcanan",
+      "topItems": "En çok alınanlar",
+      "item": "Eşya",
+      "count": "Adet",
+      "spentBy": "Harcama nedenleri",
+      "holders": "{{n}} kullanıcının cüzdanı var.",
+      "reasons": {
+        "purchase": "Market",
+        "enhance": "Güçlendirme",
+        "sale": "Satış",
+        "chest": "Sandık",
+        "admin": "Yönetici"
+      },
+      "balance": "Ekonomi ayarları",
+      "fields": {
+        "priceMultiplier": "Fiyat çarpanı",
+        "sellRatio": "Satış oranı (0–1)",
+        "rotationSize": "Günlük vitrin boyutu",
+        "rotationDiscount": "Vitrin indirimi (0–0.9)",
+        "maxActiveEffects": "Aynı anda en fazla etki",
+        "enhanceGoldBase": "Güçlendirme altın tabanı",
+        "enhanceStatPerLevel": "Seviye başına stat artışı",
+        "luckRarityFactor": "Şansın nadir düşüşe etkisi",
+        "stoneItem": "Güçlendirme taşı eşyası"
+      },
+      "enhanceTable": "Güçlendirme olasılıkları",
+      "enhanceHelp": "Her seviye için başarı şansı (%) ve gereken taş. Bu değerler oyuncuya aynen gösterilir.",
+      "rate": "Şans %",
+      "stones": "Taş",
+      "rarityFactors": "Nadirlik maliyet çarpanları",
+      "giveItem": "Eşya ver",
+      "give": "Ver",
+      "reason": "Neden",
+      "adjustWallet": "Cüzdanı düzelt"
     }
   },
   "errors": {
@@ -551,7 +639,30 @@
     "DIFFICULTY_INVALID": "Zorluk izin verilen aralıkta olmalı.",
     "CONTENT_INVALID": "İçerik tanımı geçersiz.",
     "CONTENT_TYPE_UNKNOWN": "Bilinmeyen içerik türü.",
-    "UI_INVALID": "Görünüm ayarı geçersiz."
+    "UI_INVALID": "Görünüm ayarı geçersiz.",
+    "ITEM_LEVEL": "Bu eşya için seviyen yetmiyor.",
+    "ITEM_NOT_WEARABLE": "Bu eşya kuşanılamaz.",
+    "ITEM_NOT_USABLE": "Bu eşya kullanılamaz.",
+    "ITEM_COMBAT_ONLY": "Bu iksir savaşta kullanılır.",
+    "ITEM_NOT_SELLABLE": "Bu eşya satılamaz.",
+    "ITEM_IN_USE": "Önce eşyayı çıkar.",
+    "ITEM_NOT_CHEST": "Bu bir sandık değil.",
+    "ITEM_NOT_ENHANCEABLE": "Bu eşya güçlendirilemez.",
+    "ITEM_UNKNOWN": "Eşya bulunamadı.",
+    "ITEM_INVALID": "Geçersiz eşya işlemi.",
+    "EFFECT_ACTIVE": "Bu etki zaten aktif.",
+    "EFFECT_LIMIT": "Aynı anda en fazla etki sayısına ulaştın.",
+    "ENHANCE_MAX": "Eşya en yüksek seviyede.",
+    "ENHANCE_STONES": "Yeterli güçlendirme taşın yok.",
+    "WALLET_NOT_ENOUGH": "Yeterli altın ya da elmasın yok.",
+    "WALLET_INVALID": "Geçersiz tutar.",
+    "MARKET_INVALID": "Geçersiz market işlemi.",
+    "MARKET_LOCKED": "Bu teklif için seviyen yetmiyor.",
+    "MARKET_NOT_TODAY": "Bu teklif bugünkü vitrinde değil.",
+    "MARKET_LIMIT": "Bugünkü alım limitine ulaştın.",
+    "MARKET_OWNED": "Bu yoldaş zaten sende.",
+    "ECONOMY_INVALID": "Ekonomi ayarı geçersiz: {{message}}",
+    "PART_LOCKED": "Bu görünüm kilitli."
   },
   "notFound": {
     "title": "Kapı Bulunamadı",
@@ -860,7 +971,8 @@
     },
     "parts": {
       "base": "Temel",
-      "level": "Seviye"
+      "level": "Seviye",
+      "equipment": "Ekipman"
     },
     "highlights": {
       "totalWorkouts": "Antrenman",
@@ -1389,5 +1501,125 @@
     "privateTitle": "Bu profil gizli",
     "notFound": "Avcı bulunamadı",
     "privateBody": "Profil herkese açık değilse vitrin görünmez. Arkadaşlık Aşama 9'da geliyor."
+  },
+  "economy": {
+    "inventory": "Envanter",
+    "market": "Market",
+    "openMarket": "Cüzdan, marketi aç",
+    "free": "Ücretsiz",
+    "equipment": "Ekipman",
+    "items": "Eşyalar",
+    "showGear": "Ekipmanı karakterde göster",
+    "emptyInventory": "Envanterin boş. Görevlerden ve sandıklardan eşya kazanır, marketten alabilirsin.",
+    "wornShort": "Takılı",
+    "minLevel": "Seviye {{level}} gerekir",
+    "cosmeticNote": "Kozmetik yalnızca görünümü değiştirir; statlar altındaki ekipmandan gelir.",
+    "combatOnly": "Savaşta kullanılır (Aşama 8).",
+    "equip": "Kuşan",
+    "unequip": "Çıkar",
+    "use": "Kullan",
+    "used": "{{name}} kullanıldı",
+    "sell": "Sat (🪙 {{gold}})",
+    "sellCount": "Satılacak adet",
+    "buy": "Satın al",
+    "bought": "{{name}} alındı",
+    "count": "Adet",
+    "owned": "Sende var",
+    "soldOutToday": "Bugünlük tükendi",
+    "dailyLimit": "Bugün {{left}}/{{max}}",
+    "notEnough": "Yeterli paran yok.",
+    "noRealMoney": "Altın ve elmas sadece oynayarak kazanılır; gerçek parayla satın alma yok.",
+    "chaDiscount": "Karizma indirimi %{{value}}",
+    "rotation": {
+      "title": "Günün vitrini",
+      "resets": "Yenilenmesine"
+    },
+    "categories": {
+      "gear": "Ekipman",
+      "cosmetic": "Kozmetik",
+      "potion": "İksirler",
+      "material": "Malzemeler",
+      "chest": "Sandıklar",
+      "companion": "Yoldaşlar"
+    },
+    "kinds": {
+      "Equipment": "Ekipman",
+      "Cosmetic": "Kozmetik",
+      "Consumable": "Tüketilebilir",
+      "Material": "Malzeme",
+      "Chest": "Sandık",
+      "Companion": "Yoldaş"
+    },
+    "rarity": {
+      "Common": "Sıradan",
+      "Rare": "Nadir",
+      "Epic": "Epik",
+      "Legendary": "Efsanevi",
+      "Mythic": "Mitik"
+    },
+    "slots": {
+      "weapon": "Silah",
+      "head": "Baş",
+      "torso": "Gövde",
+      "hands": "Eller",
+      "legs": "Bacaklar",
+      "feet": "Ayaklar",
+      "ring": "Yüzük",
+      "necklace": "Kolye",
+      "companion": "Yoldaş"
+    },
+    "effects": {
+      "title": "Aktif etkiler",
+      "none": "Aktif etki yok.",
+      "starts": "yakında başlar",
+      "left": "{{h}}sa {{m}}dk kaldı",
+      "hours": "{{n}} saat",
+      "types": {
+        "XpBoost": "XP +%{{amount}}",
+        "StreakShield": "Seri kalkanı",
+        "FatigueRelief": "Yorgunluk −%{{amount}}",
+        "HpPotion": "HP +{{amount}}",
+        "MpPotion": "MP +{{amount}}"
+      }
+    },
+    "sets": {
+      "title": "Setler",
+      "tier": "{{n}} parça",
+      "partOf": "Set: {{name}}"
+    },
+    "companion": {
+      "level": "Yoldaş seviyesi {{level}}",
+      "grows": "Seninle birlikte büyür: {{stat}} en fazla +{{max}}",
+      "set": "Yanıma al",
+      "unset": "Geri gönder"
+    },
+    "enhance": {
+      "title": "+{{level}} güçlendirme",
+      "chance": "Başarı şansı %{{chance}}",
+      "stones": "Taş {{n}} (sende {{owned}})",
+      "note": "Başarısız olursa eşya kaybolmaz, seviyesi düşmez; sadece altın ve taş harcanır.",
+      "button": "Güçlendir",
+      "go": "Evet, dene",
+      "success": "Güçlendirme başarılı! Artık +{{level}}",
+      "failed": "Güçlendirme başarısız",
+      "kept": "Eşyan olduğu gibi duruyor.",
+      "max": "En yüksek seviyede."
+    },
+    "chest": {
+      "open": "Aç",
+      "opened": "Sandık açıldı",
+      "best": "En iyi düşüş:",
+      "empty": "Bu sefer boş çıktı.",
+      "rolls": "{{n}} çekiliş",
+      "item": "Eşya",
+      "chance": "Şans",
+      "luck": "Şans statın nadir düşüş ihtimalini artırıyor (+{{value}})."
+    },
+    "tryOn": {
+      "title": "Dene",
+      "button": "Dene",
+      "noSlot": "Bu eşya kuşanılmaz.",
+      "noChange": "Statların değişmez."
+    }
   }
 }

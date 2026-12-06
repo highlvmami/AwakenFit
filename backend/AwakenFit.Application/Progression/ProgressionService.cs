@@ -48,7 +48,8 @@ public sealed class ProgressionService(
     IClock clock,
     ISystemSettingsService settings,
     IAuditService audit,
-    IMotivationEngine motivation) : IProgressionService
+    IMotivationEngine motivation,
+    AwakenFit.Application.Economy.IGearService gear) : IProgressionService
 {
     public const string HeldPending = "pending-review";
     public const string HeldRejected = "rejected";
@@ -143,7 +144,8 @@ public sealed class ProgressionService(
         var since = now.AddDays(-Math.Max(7, b.Fatigue.LookbackDays));
         var rewards = await db.WorkoutRewards.AsNoTracking()
             .Where(r => r.UserId == uid && r.StartedAt >= since && r.HeldReason != HeldRejected).ToListAsync(ct);
-        var fatigue = FatigueModel.At(now, rewards.Select(r => new FatigueModel.LoadEvent(r.StartedAt, r.MuscleLoads)), b.Fatigue);
+        var reliefs = (await EffectsAsync(uid, null, ct)).Reliefs;
+        var fatigue = FatigueModel.At(now, rewards.Select(r => new FatigueModel.LoadEvent(r.StartedAt, r.MuscleLoads)), b.Fatigue, reliefs);
         var weekAgo = now.AddDays(-7);
         var weeklyLoad = rewards.Where(r => r.StartedAt >= weekAgo).SelectMany(r => r.MuscleLoads)
             .GroupBy(kv => kv.Key).ToDictionary(g => g.Key, g => Math.Round(g.Sum(kv => kv.Value), 1));
@@ -227,7 +229,8 @@ public sealed class ProgressionService(
         var protect = DerivedStats.Compute(CurrentTotals(progress, b), Leveling.FromTotalXp(progress.TotalXp, b.Leveling).Level, b.Derived)
             .FirstOrDefault(d => d.Key == "streakProtect")?.Value ?? 0;
         var activeDays = workouts.Where(w => sports.ContainsKey(w.SportId) && Held(w) is null).Select(w => LocalDate(w.StartedAt, Zone(w))).ToHashSet();
-        var streak = StreakCalculator.Compute(activeDays, mctx.RestDays, today, _ => protect / 100, userId);
+        var effects = await EffectsAsync(userId, tz, ct);
+        var streak = StreakCalculator.Compute(activeDays, WithShields(mctx.RestDays, effects, activeDays, today), today, _ => protect / 100, userId);
 
         var loadHistory = new List<FatigueModel.LoadEvent>();
         var bests = new Dictionary<string, RecordValue>();
@@ -257,10 +260,11 @@ public sealed class ProgressionService(
                 var streakLength = streak.LengthOn.TryGetValue(day, out var len) ? len : 1;
                 var sleep = StatusEffects.FromSleep(mctx.Sleep.TryGetValue(day, out var h) ? h : null, now, mb.Effects);
                 var timeOfDay = local.Hour < mb.TimeOfDay.DawnHour || local.Hour >= mb.TimeOfDay.NightHour;
-                var ctx = new RewardContext(FatigueModel.At(w.StartedAt, loadHistory, b.Fatigue), earlierToday, afterRest, hits.Count)
+                var ctx = new RewardContext(FatigueModel.At(w.StartedAt, loadHistory, b.Fatigue, effects.Reliefs), earlierToday, afterRest, hits.Count)
                 {
                     StreakMultiplier = StreakCalculator.XpMultiplier(streakLength, mb.Streak),
-                    EffectMultiplier = sleep?.XpMultiplier ?? 1,
+                    // J3 sleep effect × J4 XP potions active when the workout started.
+                    EffectMultiplier = (sleep?.XpMultiplier ?? 1) * effects.XpAt(w.StartedAt),
                     TimeOfDayXp = timeOfDay ? mb.TimeOfDay.BonusXp : 0,
                     TimeOfDayWil = timeOfDay ? mb.TimeOfDay.WilProgress : 0,
                     StreakWil = counted && firstToday && streakLength >= 2 ? mb.Streak.WilPerDay : 0,
@@ -320,7 +324,9 @@ public sealed class ProgressionService(
         var level = Leveling.FromTotalXp(progress.TotalXp, b.Leveling).Level;
         var protect = DerivedStats.Compute(CurrentTotals(progress, b), level, b.Derived).FirstOrDefault(d => d.Key == "streakProtect")?.Value ?? 0;
         var today = LocalDate(clock.UtcNow, tz);
-        var streak = StreakCalculator.Compute(facts.Select(f => f.Day), mctx.RestDays, today, _ => protect / 100, userId);
+        var days = facts.Select(f => f.Day).ToHashSet();
+        var streak = StreakCalculator.Compute(days, WithShields(mctx.RestDays, await EffectsAsync(userId, tz, ct), days, today), today,
+            _ => protect / 100, userId);
         return new ActivitySnapshot(facts, streak, level, tz, today, protect, progress.Gold, progress.Diamonds, rewards.Values.ToList());
     }
 
@@ -415,6 +421,12 @@ public sealed class ProgressionService(
         (await db.UserMotivations.FirstOrDefaultAsync(m => m.UserId == userId, ct))?.Reset(now);
         // Stage 6: the character is part of game progress (spec §2), so it goes back to the default look.
         db.UserCharacters.RemoveRange(await db.UserCharacters.Where(c => c.UserId == userId).ToListAsync(ct));
+        // Stage 7: inventory, worn gear, potions and the wallet history.
+        db.InventoryItems.RemoveRange(await db.InventoryItems.Where(i => i.UserId == userId).ToListAsync(ct));
+        db.UserLoadouts.RemoveRange(await db.UserLoadouts.Where(l => l.UserId == userId).ToListAsync(ct));
+        db.ActiveEffects.RemoveRange(await db.ActiveEffects.Where(e => e.UserId == userId).ToListAsync(ct));
+        db.WalletTransactions.RemoveRange(await db.WalletTransactions.Where(t => t.UserId == userId).ToListAsync(ct));
+        db.ItemDeliveries.RemoveRange(await db.ItemDeliveries.Where(d => d.UserId == userId).ToListAsync(ct));
         if (mode == ResetMode.Everything)
         {
             db.RestDays.RemoveRange(await db.RestDays.Where(a => a.UserId == userId).ToListAsync(ct));
@@ -449,7 +461,39 @@ public sealed class ProgressionService(
         foreach (var g in grants) stats = StatMap.Add(stats, g.StatProgress);
         progress.SetTotals(counted.Sum(r => r.Xp) + adjustments.Sum(a => a.Xp) + grants.Sum(g => g.Xp), stats,
             adjustments.Sum(a => a.BonusPoints) + grants.Sum(g => g.BonusPoints), now);
-        progress.SetWallet(grants.Sum(g => g.Gold), grants.Sum(g => g.Diamonds));
+        // E1 — wallet = reward grants + workout gold + market, chest, enhancement and admin transactions.
+        var wallet = await db.WalletTransactions.AsNoTracking().Where(t => t.UserId == progress.UserId)
+            .GroupBy(t => t.UserId).Select(g => new { Gold = g.Sum(t => t.Gold), Diamonds = g.Sum(t => t.Diamonds) }).FirstOrDefaultAsync(ct);
+        progress.SetWallet(grants.Sum(g => g.Gold) + counted.Sum(r => r.Gold) + (wallet?.Gold ?? 0),
+            grants.Sum(g => g.Diamonds) + (wallet?.Diamonds ?? 0));
+        await gear.DeliverAsync(progress.UserId, grants, progress.TotalXp, ct);
+    }
+
+    /// <summary>J4 — potion and shield windows from the user's used consumables.</summary>
+    private sealed record EffectWindows(
+        IReadOnlyList<(DateTimeOffset From, DateTimeOffset Until, double Multiplier)> XpBoosts,
+        IReadOnlyList<FatigueModel.Relief> Reliefs,
+        IReadOnlyList<(DateOnly From, DateOnly Until)> Shields)
+    {
+        public double XpAt(DateTimeOffset at) => XpBoosts.Where(x => at >= x.From && at < x.Until).Aggregate(1.0, (m, x) => m * x.Multiplier);
+    }
+
+    private async Task<EffectWindows> EffectsAsync(Guid userId, string? tz, CancellationToken ct)
+    {
+        var rows = await db.ActiveEffects.AsNoTracking().Where(e => e.UserId == userId).ToListAsync(ct);
+        return new EffectWindows(
+            rows.Where(e => e.Type == AwakenFit.Domain.Economy.EffectType.XpBoost).Select(e => (e.StartsAt, e.EndsAt, e.Amount)).ToList(),
+            rows.Where(e => e.Type == AwakenFit.Domain.Economy.EffectType.FatigueRelief).Select(e => new FatigueModel.Relief(e.StartsAt, e.Amount)).ToList(),
+            // A shield also covers the day before it was used, so "I missed yesterday" can still be saved.
+            rows.Where(e => e.Type == AwakenFit.Domain.Economy.EffectType.StreakShield)
+                .Select(e => (LocalDate(e.StartsAt, tz).AddDays(-1), LocalDate(e.EndsAt, tz))).ToList());
+    }
+
+    private static HashSet<DateOnly> WithShields(IReadOnlySet<DateOnly> rest, EffectWindows effects, IReadOnlySet<DateOnly> active, DateOnly today)
+    {
+        var all = rest.ToHashSet();
+        all.UnionWith(AwakenFit.Domain.Economy.Shields.ProtectedDays(effects.Shields, active, rest, today));
+        return all;
     }
 
     private sealed record ProgressSnapshot(int Level, Dictionary<string, int> Stats);
@@ -469,11 +513,15 @@ public sealed class ProgressionService(
         var penalized = await db.UserQuests.AnyAsync(q => q.UserId == p.UserId && q.Kind == UserQuestKind.Penalty && !q.Closed
                                                           && q.Status == QuestStatus.Active, ct);
         var statMultiplier = penalized ? mb.Penalty.StatMultiplier : 1;
+        var gearState = await gear.ReadAsync(p.UserId, p.TotalXp, ct);
+        var g = gearState.Totals;
         var stats = StatMap.Codes.Select(code =>
         {
             var growth = StatGrowth.FromProgress(p.TrainingProgress.TryGetValue(code, out var v) ? v : 0, b.StatGrowth);
             var allocated = p.Allocated.TryGetValue(code, out var a) ? a : 0;
-            var breakdown = new StatBreakdown(code, growth.Value, allocated).WithMultiplier(statMultiplier);
+            var breakdown = new StatBreakdown(code, growth.Value, allocated,
+                Equipment: g.EquipmentStats.TryGetValue(code, out var e) ? e : 0,
+                Companion: g.CompanionStats.TryGetValue(code, out var c) ? c : 0).WithMultiplier(statMultiplier);
             return new StatDto(code, breakdown.Total, breakdown.Training, breakdown.Allocated, breakdown.Equipment, breakdown.Title,
                 breakdown.Class, breakdown.Companion, Math.Round(growth.ProgressInto, 2), Math.Round(growth.CostForNext, 2), breakdown.Effects);
         }).ToList();
@@ -499,8 +547,8 @@ public sealed class ProgressionService(
         return new ProgressDto(p.UserId, level.Level, level.TotalXp, level.XpIntoLevel, level.XpForNext, level.IsMax,
             p.FreePoints(b.Leveling), b.Leveling.PointsPerLevel, p.AcknowledgedLevel, xpToday, b.Leveling.DailyXpCap,
             held.Sum(r => r.Xp), held.Count, stats, monthAgoStats,
-            DerivedStats.Compute(totals, level.Level, b.Derived).Select(DerivedValueDto.From).ToList(),
-            StatMap.Codes.ToDictionary(c => c, c => (IReadOnlyList<StatEffectDto>)DerivedStats.EffectOfOnePoint(c, totals, level.Level, b.Derived)
+            DerivedStats.Compute(totals, level.Level, b.Derived, g.Bonuses).Select(DerivedValueDto.From).ToList(),
+            StatMap.Codes.ToDictionary(c => c, c => (IReadOnlyList<StatEffectDto>)DerivedStats.EffectOfOnePoint(c, totals, level.Level, b.Derived, g.Bonuses)
                 .Select(e => new StatEffectDto(e.Key, e.Delta)).ToList()),
             p.ResetAt, p.Gold, p.Diamonds, statMultiplier);
     }

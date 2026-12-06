@@ -247,3 +247,21 @@ body {
 .frame-flame { box-shadow: 0 0 20px color-mix(in srgb, var(--frame-a) 60%, transparent); animation: frame-flicker 1.8s ease-in-out infinite; }
 @keyframes frame-flicker { 0%, 100% { box-shadow: 0 0 14px color-mix(in srgb, var(--frame-a) 50%, transparent); } 50% { box-shadow: 0 0 26px color-mix(in srgb, var(--frame-b) 70%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .frame-flame { animation: none; } }
+
+/* J9 — chest opening: the chest shakes, bursts in the rarity colour, then drops rise in one by one. */
+@keyframes chest-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg) scale(1.05); } 40% { transform: rotate(8deg) scale(1.08); } 60% { transform: rotate(-10deg) scale(1.1); } 80% { transform: rotate(10deg) scale(1.15); } }
+@keyframes chest-burst { 0% { transform: scale(0.2); opacity: 0.95; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes chest-ray { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes chest-particle { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+@keyframes loot-in { 0% { opacity: 0; transform: translateY(18px) scale(0.6); } 70% { transform: translateY(-4px) scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes rarity-glow { 0%, 100% { box-shadow: 0 0 8px var(--rarity); } 50% { box-shadow: 0 0 22px var(--rarity); } }
+.chest-shake { animation: chest-shake 0.9s ease-in-out both; }
+.chest-burst { animation: chest-burst 0.9s ease-out both; }
+.chest-rays { animation: chest-ray 8s linear infinite; }
+.chest-particle { animation: chest-particle 1.2s ease-out both; }
+.loot-in { animation: loot-in 0.5s ease-out both; }
+.rarity-frame { border-color: var(--rarity); }
+.rarity-glow { animation: rarity-glow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .chest-shake, .chest-burst, .chest-rays, .chest-particle, .loot-in, .rarity-glow { animation: none; }
+}

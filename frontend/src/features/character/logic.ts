@@ -3,7 +3,7 @@ import { BODY_MAX, BODY_MIN, MAX_ACCESSORIES, MAX_MARKS } from './types'
 
 /** Parts of one slot in display order. */
 export function partsOf(parts: Part[], slot: Slot): Part[] {
-  return parts.filter((p) => p.slot === slot).sort((a, b) => a.sortOrder - b.sortOrder)
+  return parts.filter((p) => p.slot === slot && !p.itemOnly).sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
 /** The parts an appearance wears, by slot (marks and accessories as lists). Unknown keys are skipped. */

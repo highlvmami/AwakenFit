@@ -66,9 +66,9 @@ public sealed record StreakBalance
     public double WilPerDay { get; init; } = 0.5;
     public List<StreakMilestone> Milestones { get; init; } =
     [
-        new() { Days = 7, Reward = new Reward { Xp = 150, Gold = 100, Stats = new() { ["WIL"] = 5 } } },
-        new() { Days = 30, Reward = new Reward { Xp = 600, Gold = 400, Diamonds = 5, Stats = new() { ["WIL"] = 20 } } },
-        new() { Days = 100, Reward = new Reward { Xp = 2000, Gold = 1500, Diamonds = 20, Stats = new() { ["WIL"] = 60 }, BonusPoints = 3 } },
+        new() { Days = 7, Reward = new Reward { Xp = 150, Gold = 100, Stats = new() { ["WIL"] = 5 }, Items = new() { ["chest-wooden"] = 1 } } },
+        new() { Days = 30, Reward = new Reward { Xp = 600, Gold = 400, Diamonds = 5, Stats = new() { ["WIL"] = 20 }, Items = new() { ["chest-iron"] = 1 } } },
+        new() { Days = 100, Reward = new Reward { Xp = 2000, Gold = 1500, Diamonds = 20, Stats = new() { ["WIL"] = 60 }, BonusPoints = 3, Items = new() { ["chest-golden"] = 1 } } },
     ];
 
     public void Validate()
@@ -98,7 +98,7 @@ public sealed record DailyBonusBalance
         new() { Xp = 35, Gold = 50, Stats = new() { ["LUK"] = 1.5 } },
         new() { Xp = 40, Gold = 60, Stats = new() { ["LUK"] = 1.5 } },
         new() { Xp = 50, Gold = 80, Stats = new() { ["LUK"] = 2 } },
-        new() { Xp = 80, Gold = 120, Diamonds = 3, Stats = new() { ["LUK"] = 3 } },
+        new() { Xp = 80, Gold = 120, Diamonds = 3, Stats = new() { ["LUK"] = 3 }, Items = new() { ["chest-iron"] = 1 } },
     ];
 
     public void Validate()

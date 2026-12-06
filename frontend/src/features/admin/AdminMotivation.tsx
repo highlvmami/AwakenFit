@@ -9,8 +9,9 @@ import { CONTENT_TYPES, QUEST_METRICS, type ContentItem, type ContentType, type 
 import { loc, type Localized } from '../training/types'
 import { useExerciseMap, useSports } from '../training/catalog'
 import { Empty, ErrorText, PageTitle, tableClass } from './shared'
+import { BONUS_KEYS, EFFECT_TYPES, EQUIP_SLOTS, ITEM_KINDS, OFFER_CATEGORIES, RARITIES } from '../economy/types'
 
-const reward = { xp: 50, gold: 20, diamonds: 0, stats: { STR: 1 }, bonusPoints: 0 }
+const reward = { xp: 50, gold: 20, diamonds: 0, stats: { STR: 1 }, bonusPoints: 0, items: {} }
 const text = (tr: string, en: string) => ({ tr, en })
 const filter = { sportId: null, exerciseId: null, muscle: null, category: null }
 
@@ -35,11 +36,27 @@ export const CONTENT_TEMPLATES: Record<ContentType, Record<string, unknown>> = {
   lock: { feature: 'new-feature', name: text('Yeni özellik', 'New feature'), minLevel: 5 },
   part: {
     name: text('Yeni parça', 'New part'), slot: 'hair', shape: 'short', params: {}, color: null, color2: null, isDefault: false,
-    unlock: { kind: 'None', level: 0, achievement: null, rank: null, prestige: 0, event: null },
+    unlock: { kind: 'None', level: 0, achievement: null, rank: null, prestige: 0, event: null }, itemOnly: false,
   },
+  item: {
+    name: text('Yeni eşya', 'New item'), description: text('', ''), kind: 'Equipment', rarity: 'Common', icon: '🗡️', slot: 'weapon',
+    stats: { STR: 1 }, bonuses: { physicalDamage: 5 }, set: null, look: { part: 'weapon-sword-iron', color: null }, minLevel: 1, value: 100,
+    sellable: true, effect: null, drops: null, companion: null,
+  },
+  set: { name: text('Yeni set', 'New set'), pieces: [], tiers: [{ pieces: 2, stats: { STR: 1 }, bonuses: {} }, { pieces: 4, stats: { STR: 3 }, bonuses: {} }] },
+  offer: { item: 'mat-stone', quantity: 1, priceGold: 100, priceDiamonds: 0, kind: 'Permanent', weight: 10, dailyLimit: 0, minLevel: 1, category: 'gear' },
+}
+
+/** Sub-objects of an item that are optional: the form shows a button that adds them with these defaults. */
+const OPTIONAL_OBJECTS: Record<string, Json> = {
+  look: { part: '', color: null },
+  effect: { type: 'XpBoost', amount: 1.25, hours: 4 },
+  drops: { rolls: 1, goldMin: 0, goldMax: 0, diamondsMin: 0, diamondsMax: 0, entries: [{ item: 'mat-stone', weight: 10, min: 1, max: 1 }] },
+  companion: { shape: 'wolf', color: '#94a3b8', stat: 'STR', perLevel: 0.2, maxBonus: 10 },
 }
 
 function specTitle(type: ContentType, spec: Record<string, unknown>, lang: string) {
+  if (type === 'offer') return `🏷️ ${String(spec.item ?? '')}`
   const name = (type === 'message' ? spec.text : spec.name) as Localized | undefined
   const icon = typeof spec.icon === 'string' ? `${spec.icon} ` : ''
   return `${icon}${loc(name, lang)}`
@@ -56,8 +73,11 @@ function specInfo(type: ContentType, spec: Record<string, unknown>) {
     case 'part': {
       const u = spec.unlock as { kind?: string; level?: number; achievement?: string; rank?: string } | null
       const lock = !u || u.kind === 'None' ? '' : ` · 🔒 ${u.kind} ${u.level || u.achievement || u.rank || ''}`
-      return `${spec.slot} · ${spec.shape}${spec.isDefault ? ' · default' : ''}${lock}`
+      return `${spec.slot} · ${spec.shape}${spec.isDefault ? ' · default' : ''}${spec.itemOnly ? ' · item' : ''}${lock}`
     }
+    case 'item': return `${spec.kind} · ${spec.rarity}${spec.slot ? ` · ${spec.slot}` : ''} · ${spec.value} 🪙${Number(spec.minLevel) > 1 ? ` · Lv ${spec.minLevel}` : ''}`
+    case 'set': return `${(spec.pieces as string[] | undefined)?.length ?? 0} pieces · ${(spec.tiers as { pieces: number }[] | undefined)?.map((x) => x.pieces).join('/')}`
+    case 'offer': return `${spec.item} ×${spec.quantity} · ${spec.priceGold} 🪙 ${Number(spec.priceDiamonds) > 0 ? `${spec.priceDiamonds} 💎 ` : ''}· ${spec.kind} · ${spec.category}`
   }
 }
 
@@ -72,9 +92,17 @@ export function AdminContent() {
   const [mode, setMode] = useState<'form' | 'json'>('form')
   const sports = useSports()
   const { map: exerciseMap } = useExerciseMap()
+  // Item, part and set keys are offered in dropdowns (reward items, offers, set pieces, item looks).
+  const itemContent = useQuery({ queryKey: ['admin', 'content', 'item'], queryFn: () => adminQuestsApi.content('item') })
+  const partContent = useQuery({ queryKey: ['admin', 'content', 'part'], queryFn: () => adminQuestsApi.content('part'), enabled: type === 'item' })
+  const setContent = useQuery({ queryKey: ['admin', 'content', 'set'], queryFn: () => adminQuestsApi.content('set'), enabled: type === 'item' })
   const pickers = {
     sports: (sports.data ?? []).map((x) => ({ id: x.id, label: `${x.icon} ${loc(x.name, i18n.language)}` })),
     exercises: [...exerciseMap.values()].map((x) => ({ id: x.id, label: loc(x.name, i18n.language) })).sort((a, b) => a.label.localeCompare(b.label)),
+    items: (itemContent.data ?? []).map((x) => ({ id: x.key, label: `${String(x.spec.icon ?? '')} ${loc(x.spec.name as Localized, i18n.language)}` })),
+    parts: (partContent.data ?? []).filter((x) => x.spec.itemOnly || ['head', 'torso', 'hands', 'legs', 'feet'].includes(String(x.spec.slot)))
+      .map((x) => ({ id: x.key, label: `${String(x.spec.slot)} · ${loc(x.spec.name as Localized, i18n.language)}` })),
+    sets: (setContent.data ?? []).map((x) => ({ id: x.key, label: loc(x.spec.name as Localized, i18n.language) })),
   }
   let parsed: Record<string, Json> | null = null
   try { parsed = editing ? JSON.parse(editing.json) as Record<string, Json> : null } catch { parsed = null }
@@ -183,7 +211,7 @@ export function AdminContent() {
               <PickerContext.Provider value={pickers}>
                 <div className="grid max-h-[55vh] gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
                   {Object.entries(parsed).map(([k, v]) => (
-                    <JsonFields key={k} value={v} path={k} onChange={(nv) => setEditing({ ...editing, json: JSON.stringify({ ...parsed, [k]: nv }, null, 2) })} />
+                    <JsonFields key={k} value={v} path={`${type}.${k}`} onChange={(nv) => setEditing({ ...editing, json: JSON.stringify({ ...parsed, [k]: nv }, null, 2) })} />
                   ))}
                 </div>
               </PickerContext.Provider>
@@ -224,15 +252,25 @@ const ENUMS: Record<string, string[]> = {
   requiredCategories: CATEGORIES,
   slot: ['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'mark', 'head', 'torso', 'hands', 'legs', 'feet', 'accessory', 'pose', 'expression', 'background', 'frame'],
   'unlock.kind': ['None', 'Level', 'Achievement', 'Rank', 'Prestige', 'Event'],
+  'part.slot': ['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'mark', 'head', 'torso', 'hands', 'legs', 'feet', 'accessory', 'pose', 'expression', 'background', 'frame', 'weapon', 'necklace'],
+  'item.kind': [...ITEM_KINDS],
+  'item.rarity': [...RARITIES],
+  'item.slot': [...EQUIP_SLOTS],
+  'effect.type': [...EFFECT_TYPES],
+  'offer.kind': ['Permanent', 'Rotation'],
+  'offer.category': [...OFFER_CATEGORIES],
+  'companion.shape': ['wolf', 'owl', 'slime', 'cat', 'drake'],
+  'companion.stat': ['STR', 'END', 'AGI', 'PRE', 'FLX', 'INT', 'WIL', 'CHA', 'LUK'],
   rank: ['E', 'D', 'C', 'B', 'A', 'S'],
 }
 /** Keys whose empty value means "none" (sent as null). */
-const NULLABLE = new Set(['hint', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date', 'color', 'color2', 'achievement', 'rank', 'event'])
+const NULLABLE = new Set(['slot', 'set', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date', 'color', 'color2', 'achievement', 'rank', 'event'])
 /** Read-only values the server derives (old rows may still carry them); hidden from the form. */
 const COMPUTED_KEYS = new Set(['isEmpty'])
 
 /** Catalog options for id fields (sports, exercises) inside the form editor. */
-export const PickerContext = createContext<{ sports: { id: string; label: string }[]; exercises: { id: string; label: string }[] }>({ sports: [], exercises: [] })
+type Option = { id: string; label: string }
+export const PickerContext = createContext<{ sports: Option[]; exercises: Option[]; items?: Option[]; parts?: Option[]; sets?: Option[] }>({ sports: [], exercises: [] })
 
 /** Edits any nested settings object: numbers, text, enums, lists (add/remove rows) and sub-sections. */
 export function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json) => void; path: string }) {
@@ -243,9 +281,9 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
   const parentKey = parts.length > 1 ? parts[parts.length - 2] : ''
   const isIndex = /^\d+$/.test(key)
   const enumKey = isIndex ? parentKey : key
-  const label = isIndex ? `${Number(key) + 1}` : t(`admin.motivationKeys.${key}`, { defaultValue: key })
+  const label = isIndex ? `${Number(key) + 1}` : t(`admin.motivationKeys.${key}`, { defaultValue: t(`progress.derived.${key}`, { defaultValue: key }) })
   if (Array.isArray(value)) {
-    const blank = value.length > 0 ? JSON.parse(JSON.stringify(value[value.length - 1])) as Json : (ENUMS[key]?.[0] ?? 0)
+    const blank = value.length > 0 ? JSON.parse(JSON.stringify(value[value.length - 1])) as Json : (ENUMS[key]?.[0] ?? (key === 'pieces' ? '' : 0))
     return (
       <fieldset className="rounded border border-slate-700 p-2 sm:col-span-3">
         <legend className="px-1 text-xs text-sky-300">{label}</legend>
@@ -266,6 +304,8 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
   }
   if (value !== null && typeof value === 'object') {
     const isStats = key === 'stats'
+    const adder = key === 'bonuses' ? BONUS_KEYS.map((b) => ({ id: b, label: t(`progress.derived.${b}`, { defaultValue: b }) }))
+      : key === 'items' ? (pickers.items ?? []) : null
     return (
       <fieldset className="rounded border border-slate-700/60 p-2 sm:col-span-3">
         <legend className="px-1 text-xs text-sky-300">{label}</legend>
@@ -273,6 +313,14 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
           {Object.entries(value).filter(([k]) => !COMPUTED_KEYS.has(k)).map(([k, v]) => (
             <JsonFields key={k} value={v} path={`${path}.${k}`} onChange={(nv) => onChange({ ...value, [k]: nv })} />
           ))}
+          {adder && (
+            <label className="text-xs text-slate-400">{t('admin.motivationBalance.addStat')}
+              <select className="system-input" value="" onChange={(e) => e.target.value && onChange({ ...value, [e.target.value]: 1 })}>
+                <option value="">—</option>
+                {adder.filter((o) => !(o.id in value)).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+            </label>
+          )}
           {isStats && (
             <label className="text-xs text-slate-400">{t('admin.motivationBalance.addStat')}
               <select className="system-input" value="" onChange={(e) => e.target.value && onChange({ ...value, [e.target.value]: 1 })}>
@@ -285,6 +333,9 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
       </fieldset>
     )
   }
+  if (value === null && key in OPTIONAL_OBJECTS) {
+    return <button type="button" className="system-button-ghost self-end px-2 py-1 text-xs" onClick={() => onChange(OPTIONAL_OBJECTS[key])}>+ {label}</button>
+  }
   if (value === null && key === 'hint') {
     return <button type="button" className="system-button-ghost self-end px-2 py-1 text-xs" onClick={() => onChange({ tr: '', en: '' })}>+ {label}</button>
   }
@@ -292,6 +343,9 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
     return <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>
   }
   const options = key === 'sportId' ? pickers.sports : key === 'exerciseId' ? pickers.exercises
+    : (key === 'item' || (isIndex && parentKey === 'pieces')) && pickers.items ? pickers.items
+    : key === 'part' && parentKey === 'look' && pickers.parts ? pickers.parts
+    : key === 'set' && pickers.sets ? pickers.sets
     : (key === 'category' && parentKey === 'filter') ? CATEGORIES.map((c) => ({ id: c, label: t(`quests.categories.${c}`) }))
       : (ENUMS[`${parentKey}.${enumKey}`] ?? ENUMS[enumKey])?.map((o) => ({ id: o, label: t(`admin.motivationEnums.${o}`, { defaultValue: enumKey === 'metric' ? t(`quests.metrics.${o}`) : o }) }))
   if (options && (typeof value === 'string' || value === null)) {

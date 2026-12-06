@@ -33,6 +33,9 @@ import { CharacterEditorPage } from '../features/character/CharacterEditorPage'
 import { ShowcasePage } from '../features/character/ShowcasePage'
 import { AdminCharacter } from '../features/admin/AdminCharacter'
 import { NotFoundPage } from './NotFoundPage'
+import { InventoryPage } from '../features/economy/InventoryPage'
+import { MarketPage } from '../features/economy/MarketPage'
+import { AdminEconomy } from '../features/admin/AdminEconomy'
 
 function Root() {
   useUiPrefsSync()
@@ -76,6 +79,8 @@ export const routes = [
           { path: '/quests/chains', element: <ChainsPage /> },
           { path: '/quests/goals', element: <GoalsPage /> },
           { path: '/quests/report', element: <ReportPage /> },
+          { path: '/inventory', element: <InventoryPage /> },
+          { path: '/market', element: <MarketPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -97,6 +102,7 @@ export const routes = [
               { path: 'motivation-balance', element: <AdminMotivationBalance /> },
               { path: 'interface', element: <AdminInterface /> },
               { path: 'character', element: <AdminCharacter /> },
+              { path: 'economy', element: <AdminEconomy /> },
             ],
           },
         ],

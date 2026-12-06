@@ -13,6 +13,7 @@ import { APP_NAME } from './config'
 import { OnboardingGate } from '../features/ui/Onboarding'
 import { PullToRefresh } from '../system-ui/gestures'
 import { LanguageSwitch } from './LanguageSwitch'
+import { WalletBadge } from '../features/economy/components'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-1.5 text-sm tracking-wider uppercase transition ${isActive ? 'text-sky-200 border-b-2 border-sky-400' : 'text-slate-400 hover:text-sky-200'}`
@@ -43,6 +44,8 @@ export function AppLayout() {
           <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
           <NavLink to="/character" className={linkClass}>{t('nav.character')}</NavLink>
           <NavLink to="/quests" className={linkClass}>{t('nav.quests')}</NavLink>
+          <NavLink to="/inventory" className={linkClass}>{t('nav.inventory')}</NavLink>
+          <NavLink to="/market" className={linkClass}>{t('nav.market')}</NavLink>
           <NavLink to="/train" className={linkClass}>{t('nav.train')}</NavLink>
           <NavLink to="/history" className={linkClass}>{t('nav.history')}</NavLink>
           <NavLink to="/library" className={linkClass}>{t('nav.library')}</NavLink>
@@ -53,7 +56,7 @@ export function AppLayout() {
           {isStaff(user) && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
         </nav>
         <div className="flex items-center gap-3">
-          {!user?.mustChangePassword && <LevelBadge />}
+          {!user?.mustChangePassword && <><WalletBadge /><LevelBadge /></>}
           <LanguageSwitch />
           <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={logout}>{t('nav.logout')}</button>
         </div>

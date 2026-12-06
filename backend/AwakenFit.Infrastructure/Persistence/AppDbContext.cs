@@ -50,6 +50,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<RestDay> RestDays => Set<RestDay>();
     public DbSet<SleepLog> SleepLogs => Set<SleepLog>();
     public DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters => Set<AwakenFit.Domain.Character.UserCharacter>();
+    public DbSet<AwakenFit.Domain.Economy.InventoryItem> InventoryItems => Set<AwakenFit.Domain.Economy.InventoryItem>();
+    public DbSet<AwakenFit.Domain.Economy.UserLoadout> UserLoadouts => Set<AwakenFit.Domain.Economy.UserLoadout>();
+    public DbSet<AwakenFit.Domain.Economy.ActiveEffect> ActiveEffects => Set<AwakenFit.Domain.Economy.ActiveEffect>();
+    public DbSet<AwakenFit.Domain.Economy.WalletTransaction> WalletTransactions => Set<AwakenFit.Domain.Economy.WalletTransaction>();
+    public DbSet<AwakenFit.Domain.Economy.ItemDelivery> ItemDeliveries => Set<AwakenFit.Domain.Economy.ItemDelivery>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

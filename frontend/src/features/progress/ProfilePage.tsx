@@ -43,6 +43,7 @@ export function ProfilePage() {
         <div className="order-2 lg:order-1">
           {character.data ? (
             <CharacterShowcase appearance={character.data.appearance} parts={character.data.parts} visual={character.data.visual} quality={quality}
+              gear={character.data.gear} companion={character.data.companion}
               actions={<><Link to="/character" className="system-button-ghost px-2 py-1 text-xs">{t('character.edit')}</Link>
                 <Link to={`/u/${p.userName}/character`} className="system-button-ghost px-2 py-1 text-xs">{t('character.publicView')}</Link></>} />
           ) : <CharacterPlaceholder level={progress.level} />}
@@ -233,7 +234,7 @@ function DerivedGrid({ progress }: { progress: Progress }) {
             {open === d.key && (
               <span className="mt-1 block border-t border-slate-700 pt-1 text-[11px] text-slate-300">
                 {d.parts.map((part) => (
-                  <span key={part.source} className="block">{part.source === 'base' || part.source === 'level' ? t(`progress.parts.${part.source}`) : part.source}: +{formatDerived(part.amount, d.unit)}</span>
+                  <span key={part.source} className="block">{['base', 'level', 'equipment'].includes(part.source) ? t(`progress.parts.${part.source}`) : part.source}: +{formatDerived(part.amount, d.unit)}</span>
                 ))}
                 {d.cap != null && <span className="block text-slate-500">{t('progress.cap', { cap: formatDerived(d.cap, d.unit) })}</span>}
               </span>

@@ -40,6 +40,8 @@ public static class DependencyInjection
         services.AddScoped<Motivation.IMotivationService, Motivation.MotivationService>();
         services.AddScoped<IUiService, UiService>();
         services.AddScoped<Character.ICharacterService, Character.CharacterService>();
+        services.AddScoped<Economy.IGearService, Economy.GearService>();
+        services.AddScoped<Economy.IEconomyService, Economy.EconomyService>();
         return services;
     }
 }

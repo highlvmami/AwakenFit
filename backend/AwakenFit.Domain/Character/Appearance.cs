@@ -24,6 +24,9 @@ public static class PartSlots
     public const string Background = "background";
     /// <summary>K7 — profile frame.</summary>
     public const string Frame = "frame";
+    /// <summary>Stage 7 — only items show here (C1 weapon, necklace).</summary>
+    public const string Weapon = "weapon";
+    public const string Necklace = "necklace";
 
     /// <summary>Slots that hold exactly one part (or none where <see cref="Optional"/>).</summary>
     public static readonly IReadOnlyList<string> Single =
@@ -38,9 +41,12 @@ public static class PartSlots
     /// <summary>Clothing slots get their own colour.</summary>
     public static readonly IReadOnlyList<string> Clothing = [Head, Torso, Hands, Legs, Feet];
 
+    /// <summary>Slots that only equipment and cosmetics fill; the appearance never holds them.</summary>
+    public static readonly IReadOnlyList<string> GearOnly = [Weapon, Necklace];
+
     public static IEnumerable<string> All => Single.Concat(Multi);
 
-    public static bool IsKnown(string slot) => All.Contains(slot);
+    public static bool IsKnown(string slot) => All.Contains(slot) || GearOnly.Contains(slot);
 }
 
 public static class BodyTypes

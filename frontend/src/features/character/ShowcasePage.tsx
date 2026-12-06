@@ -22,7 +22,7 @@ export function ShowcasePage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="mb-3 text-xl font-bold tracking-wider text-sky-100">{s.userName}</h1>
-      <CharacterShowcase appearance={s.appearance} parts={s.parts} visual={s.visual} quality={quality}
+      <CharacterShowcase appearance={s.appearance} parts={s.parts} visual={s.visual} quality={quality} gear={s.gear} companion={s.companion}
         caption={<>{t('progress.level')} {s.level} · {t('progress.rank')} {s.visual.rank}</>} />
     </div>
   )
