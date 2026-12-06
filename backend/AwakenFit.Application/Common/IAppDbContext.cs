@@ -46,6 +46,7 @@ public interface IAppDbContext
     DbSet<UserGoal> UserGoals { get; }
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }
+    DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

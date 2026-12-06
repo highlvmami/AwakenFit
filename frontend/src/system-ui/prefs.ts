@@ -6,6 +6,7 @@ export const THEMES = ['system', 'crimson', 'shadow', 'emerald'] as const
 export const TEXT_SIZES = ['normal', 'large', 'xlarge'] as const
 export const PALETTES = ['default', 'colorblind'] as const
 export const MOTION_MODES = ['auto', 'reduced', 'full'] as const
+export const GRAPHICS_MODES = ['auto', 'low', 'high'] as const
 
 export interface UiPreferences {
   theme: (typeof THEMES)[number]
@@ -16,10 +17,12 @@ export interface UiPreferences {
   effectsVolume: number
   musicOn: boolean
   musicVolume: number
+  /** Stage 6 — 3D quality (light mode for weak devices). */
+  graphics: (typeof GRAPHICS_MODES)[number]
 }
 
 export const DEFAULT_PREFERENCES: UiPreferences = {
-  theme: 'system', textSize: 'normal', palette: 'default', motion: 'auto', soundOn: true, effectsVolume: 0.6, musicOn: false, musicVolume: 0.3,
+  theme: 'system', textSize: 'normal', palette: 'default', motion: 'auto', soundOn: true, effectsVolume: 0.6, musicOn: false, musicVolume: 0.3, graphics: 'auto',
 }
 
 interface UiPrefsState {

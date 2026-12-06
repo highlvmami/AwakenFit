@@ -7,6 +7,8 @@ import { notify } from '../../system-ui/notificationStore'
 import { useSports } from '../training/catalog'
 import { loc } from '../training/types'
 import { Avatar, Bar, CharacterPlaceholder, RadarChart, STAT_ICONS } from './components'
+import { CharacterShowcase } from '../character/CharacterShowcase'
+import { useCharacter, useQuality } from '../character/hooks'
 import { haptic } from './haptics'
 import { CountUp, PROGRESS_KEY, useProgress } from './hooks'
 import { formatDerived, levelPercent, pendingTotal, previewAllocation } from './logic'
@@ -15,7 +17,7 @@ import type { Progress, Stat, StatCode } from './types'
 import { SkeletonList } from '../../system-ui/states'
 
 /**
- * Profile tab (spec §9): 3D character area (placeholder until stage 6) on the left, identity, level, XP/HP/MP and the
+ * Profile tab (spec §9): the 3D character showcase (C6) on the left, identity, level, XP/HP/MP and the
  * nine stats on the right, detailed derived values and the radar chart below. Mobile stacks them vertically.
  */
 export function ProfilePage() {
@@ -24,6 +26,8 @@ export function ProfilePage() {
   const profile = useQuery({ queryKey: ['profile'], queryFn: progressApi.profile })
   const sports = useSports()
   const [compare, setCompare] = useState(false)
+  const character = useCharacter()
+  const quality = useQuality()
 
   if (error) return <p className="text-red-300">{t('errors.generic')}</p>
   if (!progress || !profile.data) return <SkeletonList rows={4} />
@@ -36,7 +40,13 @@ export function ProfilePage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="order-2 lg:order-1"><CharacterPlaceholder level={progress.level} /></div>
+        <div className="order-2 lg:order-1">
+          {character.data ? (
+            <CharacterShowcase appearance={character.data.appearance} parts={character.data.parts} visual={character.data.visual} quality={quality}
+              actions={<><Link to="/character" className="system-button-ghost px-2 py-1 text-xs">{t('character.edit')}</Link>
+                <Link to={`/u/${p.userName}/character`} className="system-button-ghost px-2 py-1 text-xs">{t('character.publicView')}</Link></>} />
+          ) : <CharacterPlaceholder level={progress.level} />}
+        </div>
 
         <section className="system-card order-1 flex flex-col gap-3 lg:order-2" aria-labelledby="hunter-name">
           <div className="flex items-center gap-3">
@@ -44,7 +54,7 @@ export function ProfilePage() {
             <div className="min-w-0 flex-1">
               <h1 id="hunter-name" className="truncate text-xl font-bold tracking-wider text-sky-100">{p.userName}</h1>
               <p className="text-xs text-slate-400">
-                {t('progress.rank')}: <span className="text-slate-200">E</span> · {t('progress.class')}: <span className="text-slate-200">{t('progress.unawakened')}</span>
+                {t('progress.rank')}: <span className="text-slate-200">{character.data?.visual.rank ?? 'E'}</span> · {t('progress.class')}: <span className="text-slate-200">{t('progress.unawakened')}</span>
                 {' · '}{t('progress.titleLabel')}: <span className="text-slate-200">—</span>
               </p>
               <p className="text-xs text-slate-500">{t('progress.joined', { date: new Date(p.joinedAt).toLocaleDateString(i18n.language) })}</p>

@@ -9,6 +9,7 @@ public sealed record UiPreferences
     public static readonly string[] TextSizes = ["normal", "large", "xlarge"];
     public static readonly string[] Palettes = ["default", "colorblind"];
     public static readonly string[] MotionModes = ["auto", "reduced", "full"];
+    public static readonly string[] GraphicsModes = ["auto", "low", "high"];
 
     public string Theme { get; init; } = "system";
     /// <summary>M10 — large text mode.</summary>
@@ -21,10 +22,13 @@ public sealed record UiPreferences
     public double EffectsVolume { get; init; } = 0.6;
     public bool MusicOn { get; init; }
     public double MusicVolume { get; init; } = 0.3;
+    /// <summary>Stage 6 — 3D quality; "low" is the light mode for weak phones, "auto" decides per device.</summary>
+    public string Graphics { get; init; } = "auto";
 
     public void Validate()
     {
-        if (!Themes.Contains(Theme) || !TextSizes.Contains(TextSize) || !Palettes.Contains(Palette) || !MotionModes.Contains(Motion))
+        if (!Themes.Contains(Theme) || !TextSizes.Contains(TextSize) || !Palettes.Contains(Palette) || !MotionModes.Contains(Motion)
+            || !GraphicsModes.Contains(Graphics))
             throw new DomainException("Unknown appearance option", "UI_INVALID");
         if (EffectsVolume is < 0 or > 1 || MusicVolume is < 0 or > 1)
             throw new DomainException("Volume must be between 0 and 1", "UI_INVALID");

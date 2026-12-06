@@ -234,3 +234,16 @@ body {
 .animate-awaken-rise { animation: awaken-rise 700ms cubic-bezier(.2,.8,.2,1) both; }
 .animate-awaken-pulse { animation: awaken-pulse 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .animate-awaken-rise, .animate-awaken-pulse { animation: none; } }
+
+/* K7 — profile frames. The part's colours arrive as --frame-a / --frame-b. */
+.profile-frame { --frame-a: #334155; --frame-b: #334155; }
+.frame-none { border: 1px solid #1e293b; }
+.frame-simple { border: 2px solid var(--frame-a); }
+.frame-neon { border: 2px solid var(--frame-a); box-shadow: 0 0 12px var(--frame-a), inset 0 0 12px color-mix(in srgb, var(--frame-a) 40%, transparent); }
+.frame-double { border: 6px double var(--frame-a); }
+.frame-rank { border: 2px solid var(--frame-a); box-shadow: 0 0 18px color-mix(in srgb, var(--frame-a) 70%, transparent); }
+.frame-flame, .frame-gold { border: 3px solid; border-image: linear-gradient(135deg, var(--frame-a), var(--frame-b), var(--frame-a)) 1; }
+.frame-gold { box-shadow: 0 0 14px color-mix(in srgb, var(--frame-a) 45%, transparent); }
+.frame-flame { box-shadow: 0 0 20px color-mix(in srgb, var(--frame-a) 60%, transparent); animation: frame-flicker 1.8s ease-in-out infinite; }
+@keyframes frame-flicker { 0%, 100% { box-shadow: 0 0 14px color-mix(in srgb, var(--frame-a) 50%, transparent); } 50% { box-shadow: 0 0 26px color-mix(in srgb, var(--frame-b) 70%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .frame-flame { animation: none; } }

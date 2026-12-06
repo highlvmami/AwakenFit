@@ -33,7 +33,8 @@
     "profile": "Profil",
     "account": "Hesap",
     "quests": "Görevler",
-    "appearance": "Görünüm"
+    "appearance": "Görünüm",
+    "character": "Karakter"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -95,7 +96,7 @@
   "home": {
     "title": "Sistem Durumu",
     "greeting": "Uyanış başladı, {{name}}.",
-    "stage": "Aşama 5: temalar, ses, erişilebilirlik ve Uyanış tanıtımı açık.",
+    "stage": "Aşama 6: 3D karakter, görünümler, fotoğraf modu ve profil temaları açık.",
     "version": "Sürüm",
     "webVersion": "Web sürümü",
     "nativeVersion": "Uygulama sürümü",
@@ -288,7 +289,8 @@
         "chain": "Zincirler",
         "combo": "Kombolar",
         "message": "Sistem mesajları",
-        "lock": "Seviye kilitleri"
+        "lock": "Seviye kilitleri",
+        "part": "Karakter parçaları"
       },
       "key": "Anahtar",
       "name": "Ad",
@@ -304,7 +306,8 @@
         "chain": "steps sırayla açılır; her adımın metric, filter, target ve reward alanı var",
         "combo": "Aynı gün en az minDistinctSports farklı spor ve requiredCategories kategorileri (Strength, Cardio, Mobility, Team, Racket, Combat)",
         "message": "text: [SİSTEM] mesajı · weight: seçilme ağırlığı · date: sadece o gün gösterilir (YYYY-AA-GG) veya null",
-        "lock": "feature: özellik anahtarı (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: açılış seviyesi"
+        "lock": "feature: özellik anahtarı (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: açılış seviyesi",
+        "part": "slot: yuva · shape: çizici (saç: short, buzz, spiky, slick, long, ponytail, bun, mohawk; gövde: tshirt, tank, hoodie, jacket, armor, cloak; arka plan: gradient, stars, gate, city, pillars; çerçeve: simple, neon, double, rank, flame, gold) · color/color2 · unlock: açılma koşulu · isDefault: yeni karakterde"
       },
       "mode": {
         "form": "Form",
@@ -401,7 +404,19 @@
       "feature": "Özellik",
       "tr": "Türkçe",
       "en": "İngilizce",
-      "alwaysOffered": "Herkese sun (son antrenmana bakmadan)"
+      "alwaysOffered": "Herkese sun (son antrenmana bakmadan)",
+      "slot": "Yuva",
+      "shape": "Çizici",
+      "params": "Ayarlar",
+      "color": "Renk",
+      "color2": "İkinci renk",
+      "isDefault": "Varsayılan",
+      "unlock": "Açılma koşulu",
+      "achievement": "Başarım anahtarı",
+      "rank": "Rütbe",
+      "prestige": "Prestij",
+      "event": "Etkinlik",
+      "level": "Seviye"
     },
     "motivationEnums": {
       "NoQuestCompleted": "Hiç günlük görev yapılmazsa",
@@ -421,7 +436,13 @@
       "Mobility": "Mobilite",
       "Team": "Takım sporu",
       "Racket": "Raket sporu",
-      "Combat": "Dövüş sporu"
+      "Combat": "Dövüş sporu",
+      "None": "Koşulsuz",
+      "Level": "Seviye",
+      "Achievement": "Başarım",
+      "Rank": "Rütbe",
+      "Prestige": "Prestij",
+      "Event": "Etkinlik"
     },
     "userMotivation": {
       "title": "{{name}} · görevler",
@@ -447,6 +468,29 @@
       "healthEn": "Sağlık uyarısı (İngilizce)",
       "resetOnboarding": "Tanıtımı yeniden göster",
       "onboardingReset": "Kullanıcı bir sonraki açılışta tanıtımı görecek."
+    },
+    "character": {
+      "title": "Karakter",
+      "help": "Antrenmanın karakterde nasıl göründüğü ve kayıtlı görünüm sayısı. Saç, kıyafet, poz, arka plan ve çerçeveler Görev içeriği → Karakter parçaları sekmesinde.",
+      "partsLink": "Parçaları düzenle",
+      "visuals": "Görünüm eşikleri",
+      "ranks": "Rütbe ve aura",
+      "ranksHelp": "Aşama 8'de terfi sınavları gelene kadar rütbe seviyeye göre belirlenir. Aura rengi rütbeye göredir.",
+      "rankLevel": "Gereken seviye",
+      "rankColor": "Aura rengi",
+      "fields": {
+        "muscleFullAt": "Tam kas (STR)",
+        "glowFullAt": "Tam parıltı (END)",
+        "speedFrom": "Hız çizgisi başlangıcı (AGI)",
+        "speedFullAt": "Tam hız (AGI)",
+        "eyeGlowFullAt": "Tam göz parlaması (INT+WIL)",
+        "tiredFatigue": "Yorgun animasyonu (yorgunluk %)",
+        "sweatHours": "Ter süresi (saat)",
+        "celebrateHours": "Rekor sevinci (saat)",
+        "lookSlots": "Görünüm yuvası"
+      },
+      "reset": "Karakteri sıfırla",
+      "resetDone": "Karakter varsayılan görünüme döndü."
     }
   },
   "errors": {
@@ -1176,7 +1220,14 @@
     "music": "Arka plan müziği",
     "musicVolume": "Müzik sesi",
     "health": "Sağlık uyarısı",
-    "replayOnboarding": "Tanıtımı tekrar izle"
+    "replayOnboarding": "Tanıtımı tekrar izle",
+    "graphics": "3D kalitesi",
+    "graphicsModes": {
+      "auto": "Cihaza göre",
+      "low": "Hafif mod",
+      "high": "Yüksek"
+    },
+    "graphicsHelp": "Hafif mod gölgeleri, parçacıkları ve kenar yumuşatmayı kapatır. Zayıf telefonlarda akıcı çalışır."
   },
   "onboarding": {
     "title": "Uyanış",
@@ -1200,8 +1251,7 @@
       "title": "AVCI KAYDI",
       "sports": "Favori sporların (en fazla 5):",
       "unit": "Ağırlık birimi:",
-      "theme": "Sistem rengi:",
-      "character": "3D karakterini Aşama 6'da tasarlayacaksın. Şimdilik Sistem seni bu bilgilerle tanıyacak."
+      "theme": "Sistem rengi:"
     },
     "system": {
       "title": "SİSTEM NASIL ÇALIŞIR",
@@ -1228,6 +1278,116 @@
       "body": "Ödül: XP, stat ilerlemesi ve Sistem'in güveni.",
       "start": "Antrenmana başla",
       "later": "Sonra"
+    },
+    "character": {
+      "title": "KARAKTERİNİ OLUŞTUR",
+      "more": "Yüz, kıyafet, aksesuar ve daha fazlası Karakter sayfasında."
     }
+  },
+  "character": {
+    "title": "Karakter",
+    "edit": "Karakteri düzenle",
+    "publicView": "Vitrin",
+    "showcase": "Karakter vitrini",
+    "showcaseLabel": "3D karakter, {{rank}} rütbe aurası",
+    "previewLabel": "3D karakter önizlemesi",
+    "rankAura": "{{rank}} RÜTBE AURASI",
+    "noWebgl": "Bu cihaz 3D görüntülemeyi desteklemiyor. Görünüm → 3D kalitesi ayarından hafif modu deneyebilirsin.",
+    "dragHint": "Sürükleyerek döndür, iki parmakla veya tekerlekle yakınlaştır.",
+    "revert": "Değişiklikleri geri al",
+    "saved": "[SİSTEM] Görünüm kaydedildi.",
+    "toProfile": "Profile dön",
+    "none": "Yok",
+    "colorOf": "{{slot}} rengi",
+    "bodyType": "Vücut tipi",
+    "bodyTypes": {
+      "slim": "İnce",
+      "athletic": "Atletik",
+      "heavy": "İri"
+    },
+    "body": {
+      "height": "Boy",
+      "width": "Genişlik",
+      "shoulders": "Omuzlar",
+      "head": "Baş",
+      "legs": "Bacak boyu"
+    },
+    "skin": "Ten rengi",
+    "eyeColor": "Göz rengi",
+    "hairColor": "Saç rengi",
+    "beardColor": "Sakal rengi",
+    "statHint": "Kas belirginliği Güç (STR), vücut parıltısı Dayanıklılık (END), hız çizgileri Çeviklik (AGI), göz parlaması Zeka ve İrade ile antrenmandan gelir. Elle ayarlanmaz.",
+    "profileHint": "Arka plan ve çerçeve profilindeki vitrinde görünür. Kilitli olanlar seviye, rütbe ve başarımlarla açılır.",
+    "tabs": {
+      "body": "Vücut",
+      "face": "Yüz",
+      "hair": "Saç ve sakal",
+      "marks": "İzler",
+      "outfit": "Kıyafet",
+      "accessories": "Aksesuar",
+      "pose": "Poz",
+      "profile": "Profil teması",
+      "looks": "Görünümler"
+    },
+    "slots": {
+      "hair": "Saç",
+      "beard": "Sakal",
+      "eyes": "Gözler",
+      "brows": "Kaşlar",
+      "nose": "Burun",
+      "mouth": "Ağız",
+      "mark": "Dövme ve yara izleri",
+      "head": "Baş",
+      "torso": "Gövde",
+      "hands": "Eller",
+      "legs": "Bacaklar",
+      "feet": "Ayaklar",
+      "accessory": "Aksesuarlar",
+      "pose": "Poz",
+      "expression": "İfade",
+      "background": "Profil arka planı",
+      "frame": "Profil çerçevesi"
+    },
+    "unlock": {
+      "level": "Seviye {{level}}'de açılır",
+      "achievement": "\"{{achievement}}\" başarımıyla açılır",
+      "rank": "{{rank}} rütbede açılır",
+      "prestige": "Prestij {{prestige}} ile açılır",
+      "event": "Etkinlikle açılır"
+    },
+    "looksHelp": "Kombinini bir yuvaya kaydet, sonra tek dokunuşla geri dön.",
+    "lookSlot": "Yuva {{n}}",
+    "lookName": "Örn. Spor salonu",
+    "saveLook": "Şu anki görünümü kaydet",
+    "applyLook": "Giy",
+    "saveFirst": "Önce değişiklikleri kaydet veya geri al.",
+    "cameras": {
+      "front": "Önden",
+      "threeQuarter": "Çapraz",
+      "side": "Yandan",
+      "low": "Alttan kahraman açısı",
+      "portrait": "Portre"
+    },
+    "photo": {
+      "open": "Fotoğraf modu",
+      "title": "FOTOĞRAF MODU",
+      "camera": "Kamera açısı",
+      "size": "Boyut",
+      "sizes": {
+        "post": "Gönderi",
+        "story": "Hikâye",
+        "square": "Kare"
+      },
+      "take": "Çek",
+      "result": "Çekilen fotoğraf",
+      "download": "İndir (PNG)",
+      "share": "Paylaş",
+      "again": "Yeniden çek",
+      "shareUnsupported": "Bu tarayıcı dosya paylaşmayı desteklemiyor, indirip paylaşabilirsin.",
+      "privacy": "Fotoğraf cihazında oluşturulur, sunucuya yüklenmez."
+    },
+    "privateTitle": "Bu profil gizli",
+    "notFound": "Avcı bulunamadı",
+    "privateBody": "Profil herkese açık değilse vitrin görünmez. Arkadaşlık Aşama 9'da geliyor."
   }
 }

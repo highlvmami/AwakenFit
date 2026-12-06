@@ -60,7 +60,7 @@ export interface ActivityCalendar { from: string; to: string; days: CalendarDay[
 export interface Earned { kind: string; name: Localized; icon: string; detail: string | null; reward: Reward }
 
 // Admin
-export const CONTENT_TYPES = ['quest', 'achievement', 'chain', 'combo', 'message', 'lock'] as const
+export const CONTENT_TYPES = ['quest', 'achievement', 'chain', 'combo', 'message', 'lock', 'part'] as const
 export type ContentType = (typeof CONTENT_TYPES)[number]
 export interface ContentItem { id: string; type: ContentType; key: string; spec: Record<string, unknown>; isActive: boolean; sortOrder: number; updatedAt: string }
 export interface SaveContent { key: string; spec: Record<string, unknown>; isActive: boolean; sortOrder: number }

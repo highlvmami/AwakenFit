@@ -33,6 +33,10 @@ export const CONTENT_TEMPLATES: Record<ContentType, Record<string, unknown>> = {
   },
   message: { text: text('[SİSTEM] ...', '[SYSTEM] ...'), weight: 10, date: null },
   lock: { feature: 'new-feature', name: text('Yeni özellik', 'New feature'), minLevel: 5 },
+  part: {
+    name: text('Yeni parça', 'New part'), slot: 'hair', shape: 'short', params: {}, color: null, color2: null, isDefault: false,
+    unlock: { kind: 'None', level: 0, achievement: null, rank: null, prestige: 0, event: null },
+  },
 }
 
 function specTitle(type: ContentType, spec: Record<string, unknown>, lang: string) {
@@ -49,6 +53,11 @@ function specInfo(type: ContentType, spec: Record<string, unknown>) {
     case 'combo': return `${spec.minDistinctSports} sports · ${(spec.requiredCategories as string[] | undefined)?.join(', ') || '—'}`
     case 'message': return `w ${spec.weight}${spec.date ? ` · ${spec.date}` : ''}`
     case 'lock': return `${spec.feature} · Lv ${spec.minLevel}`
+    case 'part': {
+      const u = spec.unlock as { kind?: string; level?: number; achievement?: string; rank?: string } | null
+      const lock = !u || u.kind === 'None' ? '' : ` · 🔒 ${u.kind} ${u.level || u.achievement || u.rank || ''}`
+      return `${spec.slot} · ${spec.shape}${spec.isDefault ? ' · default' : ''}${lock}`
+    }
   }
 }
 
@@ -213,9 +222,12 @@ const ENUMS: Record<string, string[]> = {
   window: ['Day', 'Week', 'AllTime'],
   tier: ['Bronze', 'Silver', 'Gold'],
   requiredCategories: CATEGORIES,
+  slot: ['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'mark', 'head', 'torso', 'hands', 'legs', 'feet', 'accessory', 'pose', 'expression', 'background', 'frame'],
+  'unlock.kind': ['None', 'Level', 'Achievement', 'Rank', 'Prestige', 'Event'],
+  rank: ['E', 'D', 'C', 'B', 'A', 'S'],
 }
 /** Keys whose empty value means "none" (sent as null). */
-const NULLABLE = new Set(['hint', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date'])
+const NULLABLE = new Set(['hint', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date', 'color', 'color2', 'achievement', 'rank', 'event'])
 /** Read-only values the server derives (old rows may still carry them); hidden from the form. */
 const COMPUTED_KEYS = new Set(['isEmpty'])
 
@@ -281,7 +293,7 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
   }
   const options = key === 'sportId' ? pickers.sports : key === 'exerciseId' ? pickers.exercises
     : (key === 'category' && parentKey === 'filter') ? CATEGORIES.map((c) => ({ id: c, label: t(`quests.categories.${c}`) }))
-      : ENUMS[enumKey]?.map((o) => ({ id: o, label: t(`admin.motivationEnums.${o}`, { defaultValue: enumKey === 'metric' ? t(`quests.metrics.${o}`) : o }) }))
+      : (ENUMS[`${parentKey}.${enumKey}`] ?? ENUMS[enumKey])?.map((o) => ({ id: o, label: t(`admin.motivationEnums.${o}`, { defaultValue: enumKey === 'metric' ? t(`quests.metrics.${o}`) : o }) }))
   if (options && (typeof value === 'string' || value === null)) {
     return (
       <label className="text-xs text-slate-300">{label}

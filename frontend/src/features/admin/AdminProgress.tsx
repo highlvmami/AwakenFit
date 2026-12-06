@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { adminCharacterApi } from '../character/characterApi'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SystemWindow } from '../../system-ui/SystemWindow'
@@ -37,6 +38,7 @@ export function AdminUserProgressPanel({ userId, userName, onClose }: { userId: 
   })
   const reset = useMutation({ mutationFn: () => adminProgressApi.reset(userId), onSuccess: () => { setConfirmReset(false); onDone(t('admin.progress.resetDone')) } })
   const tempPw = useMutation({ mutationFn: () => adminProgressApi.temporaryPassword(userId), onSuccess: (r) => setTemp(r.password) })
+  const characterReset = useMutation({ mutationFn: () => adminCharacterApi.reset(userId), onSuccess: () => notify({ variant: 'success', title: t('admin.character.resetDone') }) })
   const onboarding = useMutation({ mutationFn: () => adminUiApi.resetOnboarding(userId), onSuccess: () => notify({ variant: 'success', title: t('admin.interface.onboardingReset') }) })
 
   return (
@@ -64,6 +66,7 @@ export function AdminUserProgressPanel({ userId, userName, onClose }: { userId: 
             <button type="submit" className="system-button" disabled={save.isPending}>{t('common.save')}</button>
             <button type="button" className="system-button-ghost" onClick={() => tempPw.mutate()} disabled={tempPw.isPending}>{t('admin.progress.tempPassword')}</button>
             <button type="button" className="system-button-ghost" onClick={() => onboarding.mutate()} disabled={onboarding.isPending}>{t('admin.interface.resetOnboarding')}</button>
+            <button type="button" className="system-button-ghost" onClick={() => characterReset.mutate()} disabled={characterReset.isPending}>{t('admin.character.reset')}</button>
             <button type="button" className="system-button-danger" onClick={() => setConfirmReset(true)}>{t('admin.progress.reset')}</button>
           </div>
         </form>

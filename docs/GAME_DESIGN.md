@@ -327,3 +327,57 @@ Altın ve elmas Aşama 4'ten itibaren görev ve başarım ödüllerinden birikir
 
 Ses efektleri: tıklama, pencere açılışı, bildirim, başarı, uyarı, tehlike, görev tamamlama, rekor ve seviye atlama.
 Müzik dört akorluk (Am, F, G, E) yavaş bir döngüdür, her akor 8 saniye sürer.
+
+## 9. Karakter (Aşama 6)
+
+### Statlara göre görünüm (H2)
+
+Görünüş hesabı sunucuda yapılır, istemci sadece çizer. Her değer 0 ile 1 arasındadır. Eşikler **Yönetim → Karakter**
+ekranından değişir.
+
+| Görsel | Kaynak | Tam değer |
+|---|---|---|
+| Kas belirginliği | STR | 60 STR'de tam |
+| Vücut parıltısı | END | 60 END'de tam |
+| Hız çizgileri | AGI | 10 AGI'de başlar, 60'ta tam |
+| Göz parlaması | INT + WIL | toplam 80'de tam |
+
+### Ruh hali ve animasyonlar (K1)
+
+| Durum | Ne zaman | Görünüş |
+|---|---|---|
+| Sevinç | Son 6 saatte rekor kırıldıysa | Kollar havada, zıplama |
+| Yorgun | En yorgun kas grubu %70 ve üstündeyse | Omuzlar düşük, öne eğik, yavaş nefes |
+| Ter | Antrenman bittikten sonra 2 saat | Alından damlayan ter |
+| Bekleme | Diğer durumlar | Hafif nefes ve sallanma |
+
+### Rütbe aurası (K2)
+
+Rütbe sınavları Aşama 8'de gelene kadar rütbe seviyeden hesaplanır.
+
+| Rütbe | Seviye | Aura |
+|---|---|---|
+| E | 1 | Gri `#9ca3af` |
+| D | 10 | Yeşil `#22c55e` |
+| C | 20 | Mavi `#3b82f6` |
+| B | 35 | Mor `#a855f7` |
+| A | 50 | Kırmızı `#ef4444` |
+| S | 70 | Mor-siyah `#4c1d95`, içinde koyu çekirdek |
+
+### Parçalar ve kilitler
+
+Saç, sakal, göz, kaş, burun, ağız, dövme ve yara izleri, baş, gövde, eller, bacaklar, ayaklar, aksesuarlar, pozlar,
+ifadeler, profil arka planları (K7) ve çerçeveler (K7) aynı içerik sistemiyle tanımlanır (**Görev içeriği → Karakter
+parçaları**). Bir parçanın kilidi şunlardan biri olabilir:
+
+| Kilit | Örnek |
+|---|---|
+| Yok | Varsayılan kıyafetler |
+| Seviye | Mohikan saç (5), Zırh (15) |
+| Başarım | Demir eldiven (Demir Yiyen), Zafer pozu (Rekor Kırıcı), Altın çerçeve (Çok Yönlü) |
+| Rütbe | Avcı miğferi (C), Gölge pelerini (A), Taht arka planı (S) |
+| Prestij | Aşama 12 |
+| Etkinlik | Aşama 12'ye kadar kapalı |
+
+Kilit sunucuda kontrol edilir. Kullanıcının zaten giydiği bir parça sonradan kilitlenirse üstünde kalır.
+Dövme/yara ve aksesuar için en fazla 3'er parça seçilir. Kayıtlı görünüm yuvası varsayılan 3'tür (yönetimden 3-10).

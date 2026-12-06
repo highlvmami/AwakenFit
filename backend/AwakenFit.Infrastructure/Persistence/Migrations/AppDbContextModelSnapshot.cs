@@ -220,6 +220,33 @@ namespace AwakenFit.Infrastructure.Persistence.Migrations
                     b.ToTable("Sports", (string)null);
                 });
 
+            modelBuilder.Entity("AwakenFit.Domain.Character.UserCharacter", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Appearance")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Looks")
+                        .IsRequired()
+                        .HasMaxLength(80000)
+                        .HasColumnType("character varying(80000)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserCharacters", (string)null);
+                });
+
             modelBuilder.Entity("AwakenFit.Domain.Diagnostics.ErrorLog", b =>
                 {
                     b.Property<long>("Id")

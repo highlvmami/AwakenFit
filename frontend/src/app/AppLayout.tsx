@@ -41,6 +41,7 @@ export function AppLayout() {
         <nav className="-mx-1 flex max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap md:flex-wrap" aria-label="main">
           <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
           <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
+          <NavLink to="/character" className={linkClass}>{t('nav.character')}</NavLink>
           <NavLink to="/quests" className={linkClass}>{t('nav.quests')}</NavLink>
           <NavLink to="/train" className={linkClass}>{t('nav.train')}</NavLink>
           <NavLink to="/history" className={linkClass}>{t('nav.history')}</NavLink>

@@ -272,7 +272,49 @@ Yeni bir kullanıcının ilk ekranı ilerleme ve görev isteklerini aynı anda a
 çalışırsa biri benzersizlik hatası alır. `RebuildAsync` bu durumda kendi kaydedilmemiş değişikliklerini bırakıp
 kayıtlı durumdan bir kez daha hesaplar. Çağıranlar kendi değişikliklerini önceden kaydettiği için bu güvenlidir.
 
-## 13. Yayın (Render)
+## 13. 3D karakter (Aşama 6)
+
+### Görünüm verisi
+
+* `UserCharacters` tablosu: kullanıcı başına bir satır. `Appearance` (vücut ölçüleri, renkler, slotlara göre parça
+  anahtarları, dövme/yara ve aksesuar listeleri) ve `Looks` (kayıtlı görünümler, K5) JSON kolonlarıdır.
+* Parçalar `ContentDefinitions` içinde `part` tipiyle durur. Spec alanları: slot, şekil (`shape`), sayısal parametreler,
+  iki renk, kilit kuralı, varsayılan mı. Yeni bir saç ya da kıyafet eklemek için kod gerekmez, mevcut bir şekli farklı
+  renk ve parametrelerle kullanmak yeter. Tamamen yeni bir geometri için `src/three/CharacterModel.tsx` içine o şeklin
+  çizimi eklenir.
+* Kaydederken sunucu her parçanın var olduğunu, slotunun doğru olduğunu ve kilidinin açık olduğunu kontrol eder.
+  Zorunlu slotlar (göz, gövde, bacak, ayak gibi) boş bırakılamaz.
+
+### Görünüş durumu
+
+`CharacterVisuals.Compute` statlardan, yorgunluk modelinden, son antrenman bitişinden ve son rekordan
+`CharacterVisualState` üretir (kas, parıltı, hız, göz, rütbe, aura rengi, ruh hali, ter). Eşikler `character-visuals`
+sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
+
+### Çizim
+
+* three.js + React Three Fiber. Model dosyası yok, karakter basit geometrilerden (kutu, küre, kapsül, koni) kurulan bir
+  iskelettir. Low-poly olduğu için indirme küçük ve her cihazda tutarlı.
+* `CharacterScene` `React.lazy` ile ayrı bir parçaya bölünür. three.js sadece karakterin göründüğü sayfalarda iner.
+* Kalite: `UiPreferences.Graphics` (`auto`, `low`, `high`). `auto` çekirdek sayısı, bellek ve dokunmatik küçük ekrana
+  bakar. Hafif modda gölge, kenar yumuşatma ve parçacıklar kapanır, piksel oranı 1'e iner.
+* Pozlar eklem açıları olarak tanımlıdır, ruh hali değişince model hedef poza yumuşakça geçer.
+* Fotoğraf modu (K6) sahneyi istenen boyutta bir kez çizip PNG üretir. Görsel cihazda kalır, sunucuya yüklenmez.
+  Web Share destekleniyorsa paylaşılır, değilse indirilir.
+* Pencereler ölçek animasyonuyla açıldığı için tuval boyutu `offsetSize` ile ölçülür (ekrandaki dönüşüm değil, yerleşim
+  boyutu).
+* WebGL yoksa ya da sahne hata verirse yerine açıklama metni çıkar, sayfanın geri kalanı çalışır.
+
+### API
+
+* `GET|PUT /api/me/character`, `PUT /api/me/character/looks/{slot}`, `POST .../looks/{slot}/apply`,
+  `DELETE .../looks/{slot}`
+* `GET /api/characters/{userName}` (vitrin, C6). Profil herkese açıksa, sahibiyse ya da yöneticiyse görülür.
+  Arkadaşlara açık profiller Aşama 9'da eklenecek.
+* Yönetim: `GET|PUT /api/admin/settings/character-visuals`, `GET .../character-visuals/defaults`,
+  `GET /api/admin/users/{id}/character`, `POST /api/admin/users/{id}/character/reset` (denetim kaydına yazılır)
+
+## 14. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -281,7 +323,7 @@ kayıtlı durumdan bir kez daha hesaplar. Çağıranlar kendi değişikliklerini
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 14. Bağımlılıklar ve nedenleri
+## 15. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|
@@ -304,3 +346,8 @@ kayıtlı durumdan bir kez daha hesaplar. Çağıranlar kendi değişikliklerini
 | @capacitor/core, /app, /android, /cli | APK kabuğu, native sürüm okuma, öne gelme olayı |
 | vitest, @testing-library/*, jsdom, fake-indexeddb | Frontend testleri |
 | Microsoft.AspNetCore.Mvc.Testing, EF InMemory (test) | API entegrasyon testleri |
+| three | 3D karakter çizimi (şartname) |
+| @react-three/fiber | three.js sahnesini React bileşenleriyle kurmak (şartname) |
+| @react-three/drei | Hazır kamera kontrolü, temas gölgesi, parçacıklar (şartname) |
+| three-stdlib | OrbitControls tipi. drei zaten kullanıyor, tip için açıkça eklendi |
+| @types/three | three.js TypeScript tipleri (geliştirme) |

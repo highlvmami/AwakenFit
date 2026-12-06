@@ -7,4 +7,5 @@ public interface IUserDirectory
 {
     Task<IReadOnlyDictionary<Guid, string>> GetUserNamesAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
     Task<UserSummary?> GetAsync(Guid id, CancellationToken ct = default);
+    Task<UserSummary?> FindByUserNameAsync(string userName, CancellationToken ct = default);
 }

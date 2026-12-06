@@ -21,6 +21,8 @@ public interface ISystemSettingsService
     Task<MotivationBalance> UpdateMotivationBalanceAsync(MotivationBalance balance, CancellationToken ct = default);
     Task<UiDefaults> GetUiDefaultsAsync(CancellationToken ct = default);
     Task<UiDefaults> UpdateUiDefaultsAsync(UiDefaults defaults, CancellationToken ct = default);
+    Task<AwakenFit.Domain.Character.CharacterVisualSettings> GetCharacterVisualsAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Character.CharacterVisualSettings> UpdateCharacterVisualsAsync(AwakenFit.Domain.Character.CharacterVisualSettings settings, CancellationToken ct = default);
 }
 
 /// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
@@ -64,6 +66,17 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
         defaults.Validate();
         await SetAsync(UiDefaults.SettingKey, defaults, ct);
         return defaults;
+    }
+
+    public Task<AwakenFit.Domain.Character.CharacterVisualSettings> GetCharacterVisualsAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Character.CharacterVisualSettings>(AwakenFit.Domain.Character.CharacterVisualSettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Character.CharacterVisualSettings> UpdateCharacterVisualsAsync(
+        AwakenFit.Domain.Character.CharacterVisualSettings visuals, CancellationToken ct = default)
+    {
+        visuals.Validate();
+        await SetAsync(AwakenFit.Domain.Character.CharacterVisualSettings.SettingKey, visuals, ct);
+        return visuals;
     }
 
     private async Task<T> GetAsync<T>(string key, CancellationToken ct) where T : class, new()

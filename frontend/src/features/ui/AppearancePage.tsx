@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { SystemWindow } from '../../system-ui/SystemWindow'
-import { MOTION_MODES, PALETTES, TEXT_SIZES, THEMES, useUiPrefs } from '../../system-ui/prefs'
+import { GRAPHICS_MODES, MOTION_MODES, PALETTES, TEXT_SIZES, THEMES, useUiPrefs } from '../../system-ui/prefs'
 import { playSound } from '../../system-ui/sound'
 import { ErrorText } from '../admin/shared'
 import { usePrefsStore } from '../progress/haptics'
@@ -73,6 +73,11 @@ export function AppearancePage() {
         <div>
           <p className="mb-1 text-sm text-slate-300">{t('appearance.motion')}</p>
           <Choice name="motion" value={prefs.motion} options={MOTION_MODES} label={(o) => t(`appearance.motions.${o}`)} onChange={(v) => save({ motion: v })} />
+        </div>
+        <div>
+          <p className="mb-1 text-sm text-slate-300">{t('appearance.graphics')}</p>
+          <Choice name="graphics" value={prefs.graphics} options={GRAPHICS_MODES} label={(o) => t(`appearance.graphicsModes.${o}`)} onChange={(v) => save({ graphics: v })} />
+          <p className="mt-1 text-xs text-slate-500">{t('appearance.graphicsHelp')}</p>
         </div>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={haptics} onChange={(e) => setHaptics(e.target.checked)} />{t('account.haptics')}

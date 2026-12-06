@@ -15,6 +15,7 @@ import { loc } from '../training/types'
 import { THEME_SWATCH } from './AppearancePage'
 import { UI_KEY, useSavePreferences, useUiState } from './hooks'
 import { onboardingStep, ONBOARDING_STEPS, type OnboardingStep } from './onboardingLogic'
+import { QuickCreate } from '../character/QuickCreate'
 import { uiApi } from './uiApi'
 
 /** Lets the settings page replay the onboarding. */
@@ -83,7 +84,7 @@ export function Onboarding({ startAt, onDone }: { startAt: OnboardingStep; onDon
       }
       if (unit !== settings.weightUnit) rememberSettings(await trainingApi.saveSettings({ ...settings, weightUnit: unit }))
     },
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['profile'] }); void qc.invalidateQueries({ queryKey: ['user-settings'] }); go('system') },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['profile'] }); void qc.invalidateQueries({ queryKey: ['user-settings'] }); go('character') },
   })
   useEffect(() => { if (step === 'done') onDone() }, [step, onDone])
 
@@ -96,7 +97,7 @@ export function Onboarding({ startAt, onDone }: { startAt: OnboardingStep; onDon
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/95 p-4" role="dialog" aria-modal="true" aria-label={t('onboarding.title')}>
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--glow)_35%,transparent),transparent_65%)] animate-awaken-pulse" aria-hidden />
-      <div className="relative w-full max-w-lg">
+      <div className={`relative w-full ${step === 'character' ? 'max-w-3xl' : 'max-w-lg'}`}>
         <ol className="mb-4 flex justify-center gap-2" aria-label={t('onboarding.progress', { n: index + 1, total: ONBOARDING_STEPS.length })}>
           {ONBOARDING_STEPS.map((s, i) => <li key={s} className={`h-1.5 w-8 rounded-full ${i <= index ? 'bg-sky-400 shadow-[0_0_8px_var(--glow)]' : 'bg-slate-700'}`} />)}
         </ol>
@@ -157,8 +158,14 @@ export function Onboarding({ startAt, onDone }: { startAt: OnboardingStep; onDon
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-xs text-slate-500">{t('onboarding.hunter.character')}</p>
             <ErrorText error={saveHunter.error} />
+          </SystemWindow>
+        )}
+
+        {step === 'character' && (
+          <SystemWindow title={t('onboarding.character.title')} className="max-w-none! animate-awaken-rise">
+            <QuickCreate onDone={() => go('system')}
+              action={(submit, pending) => <button type="button" className="system-button" disabled={pending} onClick={submit}>{t('common.next')}</button>} />
           </SystemWindow>
         )}
 

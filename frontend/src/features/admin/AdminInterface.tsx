@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notify } from '../../system-ui/notificationStore'
-import { MOTION_MODES, PALETTES, TEXT_SIZES, THEMES } from '../../system-ui/prefs'
+import { GRAPHICS_MODES, MOTION_MODES, PALETTES, TEXT_SIZES, THEMES } from '../../system-ui/prefs'
 import { adminUiApi, type UiDefaults } from '../ui/uiApi'
 import { ErrorText, PageTitle } from './shared'
 
@@ -41,6 +41,7 @@ export function AdminInterface() {
           {select(t('appearance.textSize'), p.textSize, TEXT_SIZES, 'appearance.textSizes', (v) => setP({ textSize: v }))}
           {select(t('appearance.palette'), p.palette, PALETTES, 'appearance.palettes', (v) => setP({ palette: v }))}
           {select(t('appearance.motion'), p.motion, MOTION_MODES, 'appearance.motions', (v) => setP({ motion: v }))}
+          {select(t('appearance.graphics'), p.graphics, GRAPHICS_MODES, 'appearance.graphicsModes', (v) => setP({ graphics: v }))}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.soundOn} onChange={(e) => setP({ soundOn: e.target.checked })} />{t('appearance.effects')}</label>
           <label className="text-sm">{t('appearance.effectsVolume')}
             <input className="system-input" type="number" min={0} max={1} step={0.05} value={p.effectsVolume} onChange={(e) => setP({ effectsVolume: Number(e.target.value) })} />

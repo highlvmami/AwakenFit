@@ -33,6 +33,40 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 
 ## Ekran görüntüleri
 
+### Karakter
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/character-editor.png" alt="Karakter düzenleyici" /></td>
+    <td width="50%"><img src="docs/screenshots/profile-showcase.png" alt="Profildeki karakter" /></td>
+  </tr>
+  <tr>
+    <td>Vücut tipi, boy, omuz, ten, yüz, saç, sakal, dövme ve yara izleri, kıyafet ve aksesuarlar. Karakter sürükleyerek döner, tekerlekle ya da iki parmakla yakınlaşır.</td>
+    <td>Profilde karakter seçtiğin arka plan ve çerçeveyle durur. Etrafındaki aura rütbenin rengindedir.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/character-outfit.png" alt="Kıyafetler" /></td>
+    <td><img src="docs/screenshots/photo-mode.png" alt="Fotoğraf modu" /></td>
+  </tr>
+  <tr>
+    <td>Bazı parçalar kilitli gelir. Seviye, rütbe ya da başarımla açılır, kilidin nasıl açılacağı düğmenin altında yazar.</td>
+    <td>Fotoğraf modunda poz, ifade, kamera açısı ve arka plan seçilip paylaşmaya hazır bir görsel alınır.</td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/screenshots/mobile-onboarding-character.png" alt="İlk girişte karakter" width="24%" />
+  <img src="docs/screenshots/mobile-character-editor.png" alt="Mobil düzenleyici" width="24%" />
+  <img src="docs/screenshots/mobile-profile-showcase.png" alt="Mobil profil" width="24%" />
+</p>
+
+Karakterin görünüşünü antrenman belirler. Güç arttıkça kaslar belirginleşir, dayanıklılık vücuda parıltı verir, çeviklik
+hareket ederken hız çizgileri bırakır, zeka ve irade gözleri parlatır. Antrenmandan sonra karakter bir süre terler, rekor
+kırınca sevinir, çok yorgunsan omuzları düşer. Bunlar elle ayarlanmaz.
+
+Üç görünüm kaydedilebilir, telefonda daha hafif bir çizim modu otomatik açılır. Parçaların hepsi yönetim panelinden
+eklenip değiştirilebilir.
+
 ### İlk giriş ve görünüm
 
 <p>
@@ -196,6 +230,7 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
 | <img src="docs/screenshots/warmup.png" alt="Isınma" /> | <img src="docs/screenshots/workout-detail.png" alt="Antrenman detayı" /> |
 | <img src="docs/screenshots/admin-reviews.png" alt="İnceleme kuyruğu" /> | <img src="docs/screenshots/admin-rules.png" alt="Antrenman kuralları" /> |
 | <img src="docs/screenshots/admin-dashboard.png" alt="Yönetim" /> | <img src="docs/screenshots/admin-audit.png" alt="Denetim kaydı" /> |
+| <img src="docs/screenshots/admin-character-visuals.png" alt="Karakter ayarları" /> | <img src="docs/screenshots/admin-content-edit.png" alt="İçerik düzenleme" /> |
 | <img src="docs/screenshots/admin-motivation-balance.png" alt="Motivasyon dengesi" /> | <img src="docs/screenshots/achievement-detail.png" alt="Başarım detayı" /> |
 | <img src="docs/screenshots/mobile-report.png" alt="Mobil rapor" /> | <img src="docs/screenshots/mobile-login.png" alt="Mobil giriş" /> |
 
@@ -218,7 +253,7 @@ flowchart LR
 
 - **Backend:** ASP.NET Core 8, katmanlı yapı (Domain, Application, Infrastructure, Api). Formüller saf C# ile yazıldı ve
   birim testleriyle korunuyor.
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Zustand, TanStack Query. Çevrimdışı kayıt için IndexedDB kuyruğu.
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Zustand, TanStack Query. 3D karakter three.js ve React Three Fiber ile çiziliyor, sadece karakter ekrandayken yükleniyor. Çevrimdışı kayıt için IndexedDB kuyruğu.
 - **Mobil:** Capacitor ile Android. APK web arayüzünü sunucudan yükler.
 - **Veritabanı:** PostgreSQL 16, Entity Framework Core migration'ları.
 - **Yayın:** Render üzerinde Docker web servisi ve PostgreSQL (`render.yaml`).
@@ -244,8 +279,8 @@ Proje 14 aşamada geliştiriliyor.
 | 3 | XP, statlar ve profil: seviye, puan dağıtma, İncele ve radar, rekorlar, yorgunluk, kas haritası, hile koruması | Tamamlandı |
 | 4 | Görevler ve motivasyon: günlük ve haftalık görevler, seri, ceza zindanı, gizli görevler, başarımlar, zincirler, hedefler, haftalık rapor | Tamamlandı |
 | 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | Tamamlandı |
-| 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura | Sırada |
-| 7 | Ekipman ve ekonomi: eşyalar, sandıklar, market | |
+| 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura, fotoğraf modu, profil vitrini | Tamamlandı |
+| 7 | Ekipman ve ekonomi: eşyalar, sandıklar, market | Sırada |
 | 8 | Savaş: kapılar, boss'lar, rütbe, uyanış ve sınıflar | |
 | 9 | Sosyal: arkadaşlar, sohbet, akış | |
 | 10 | Rekabet: lonca, liderlik tablosu, raid | |
@@ -294,8 +329,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 195 test
-cd frontend && npm test          # frontend: 81 test
+dotnet test                      # backend: 211 test
+cd frontend && npm test          # frontend: 92 test
 ```
 
 ### Android APK

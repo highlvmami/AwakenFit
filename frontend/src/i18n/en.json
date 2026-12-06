@@ -33,7 +33,8 @@
     "profile": "Profile",
     "account": "Account",
     "quests": "Quests",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "character": "Character"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -95,7 +96,7 @@
   "home": {
     "title": "System Status",
     "greeting": "Your awakening has begun, {{name}}.",
-    "stage": "Stage 5: themes, sound, accessibility and the Awakening introduction are live.",
+    "stage": "Stage 6: 3D character, saved looks, photo mode and profile themes are live.",
     "version": "Version",
     "webVersion": "Web version",
     "nativeVersion": "App version",
@@ -288,7 +289,8 @@
         "chain": "Chains",
         "combo": "Combos",
         "message": "System messages",
-        "lock": "Level locks"
+        "lock": "Level locks",
+        "part": "Character parts"
       },
       "key": "Key",
       "name": "Name",
@@ -304,7 +306,8 @@
         "chain": "steps unlock in order; each has metric, filter, target and reward",
         "combo": "Same day: at least minDistinctSports different sports and the requiredCategories (Strength, Cardio, Mobility, Team, Racket, Combat)",
         "message": "text: the [SYSTEM] line · weight: pick weight · date: shown only that day (YYYY-MM-DD) or null",
-        "lock": "feature: feature key (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: unlock level"
+        "lock": "feature: feature key (weekly-quests, hidden-quests, chains, goals, combos, market…) · minLevel: unlock level",
+        "part": "slot · shape: renderer (hair: short, buzz, spiky, slick, long, ponytail, bun, mohawk; torso: tshirt, tank, hoodie, jacket, armor, cloak; background: gradient, stars, gate, city, pillars; frame: simple, neon, double, rank, flame, gold) · color/color2 · unlock: unlock rule · isDefault: worn by new characters"
       },
       "mode": {
         "form": "Form",
@@ -401,7 +404,19 @@
       "feature": "Feature",
       "tr": "Turkish",
       "en": "English",
-      "alwaysOffered": "Offer to everyone (ignore recent training)"
+      "alwaysOffered": "Offer to everyone (ignore recent training)",
+      "slot": "Slot",
+      "shape": "Shape",
+      "params": "Params",
+      "color": "Colour",
+      "color2": "Second colour",
+      "isDefault": "Default",
+      "unlock": "Unlock",
+      "achievement": "Achievement key",
+      "rank": "Rank",
+      "prestige": "Prestige",
+      "event": "Event",
+      "level": "Level"
     },
     "motivationEnums": {
       "NoQuestCompleted": "No daily quest completed",
@@ -421,7 +436,13 @@
       "Mobility": "Mobility",
       "Team": "Team sports",
       "Racket": "Racket sports",
-      "Combat": "Combat sports"
+      "Combat": "Combat sports",
+      "None": "Always",
+      "Level": "Level",
+      "Achievement": "Achievement",
+      "Rank": "Rank",
+      "Prestige": "Prestige",
+      "Event": "Event"
     },
     "userMotivation": {
       "title": "{{name}} · quests",
@@ -447,6 +468,29 @@
       "healthEn": "Health notice (English)",
       "resetOnboarding": "Show introduction again",
       "onboardingReset": "The user will see the introduction on next launch."
+    },
+    "character": {
+      "title": "Character",
+      "help": "How training shows on the character and how many looks can be saved. Hair, outfits, poses, backgrounds and frames live in Content → Character parts.",
+      "partsLink": "Edit parts",
+      "visuals": "Visual thresholds",
+      "ranks": "Rank and aura",
+      "ranksHelp": "Until stage 8 adds promotion exams, rank follows level. The aura colour follows rank.",
+      "rankLevel": "Required level",
+      "rankColor": "Aura colour",
+      "fields": {
+        "muscleFullAt": "Full muscle (STR)",
+        "glowFullAt": "Full glow (END)",
+        "speedFrom": "Speed lines from (AGI)",
+        "speedFullAt": "Full speed (AGI)",
+        "eyeGlowFullAt": "Full eye glow (INT+WIL)",
+        "tiredFatigue": "Tired animation (fatigue %)",
+        "sweatHours": "Sweat time (hours)",
+        "celebrateHours": "Record celebration (hours)",
+        "lookSlots": "Look slots"
+      },
+      "reset": "Reset character",
+      "resetDone": "Character is back to the default look."
     }
   },
   "errors": {
@@ -1176,7 +1220,14 @@
     "music": "Background music",
     "musicVolume": "Music volume",
     "health": "Health notice",
-    "replayOnboarding": "Replay the introduction"
+    "replayOnboarding": "Replay the introduction",
+    "graphics": "3D quality",
+    "graphicsModes": {
+      "auto": "Per device",
+      "low": "Light mode",
+      "high": "High"
+    },
+    "graphicsHelp": "Light mode turns off shadows, particles and anti-aliasing so weak phones stay smooth."
   },
   "onboarding": {
     "title": "Awakening",
@@ -1200,8 +1251,7 @@
       "title": "HUNTER REGISTRATION",
       "sports": "Your favourite sports (up to 5):",
       "unit": "Weight unit:",
-      "theme": "System colour:",
-      "character": "You will design your 3D character in Stage 6. For now the System knows you by these choices."
+      "theme": "System colour:"
     },
     "system": {
       "title": "HOW THE SYSTEM WORKS",
@@ -1228,6 +1278,116 @@
       "body": "Reward: XP, stat progress and the System's trust.",
       "start": "Start training",
       "later": "Later"
+    },
+    "character": {
+      "title": "CREATE YOUR CHARACTER",
+      "more": "Face, outfit, accessories and more on the Character page."
     }
+  },
+  "character": {
+    "title": "Character",
+    "edit": "Edit character",
+    "publicView": "Showcase",
+    "showcase": "Character showcase",
+    "showcaseLabel": "3D character with a {{rank}}-rank aura",
+    "previewLabel": "3D character preview",
+    "rankAura": "{{rank}}-RANK AURA",
+    "noWebgl": "This device cannot show 3D. Try light mode under Appearance → 3D quality.",
+    "dragHint": "Drag to rotate, pinch or scroll to zoom.",
+    "revert": "Discard changes",
+    "saved": "[SYSTEM] Appearance saved.",
+    "toProfile": "Back to profile",
+    "none": "None",
+    "colorOf": "{{slot}} colour",
+    "bodyType": "Body type",
+    "bodyTypes": {
+      "slim": "Slim",
+      "athletic": "Athletic",
+      "heavy": "Heavy"
+    },
+    "body": {
+      "height": "Height",
+      "width": "Width",
+      "shoulders": "Shoulders",
+      "head": "Head",
+      "legs": "Leg length"
+    },
+    "skin": "Skin tone",
+    "eyeColor": "Eye colour",
+    "hairColor": "Hair colour",
+    "beardColor": "Beard colour",
+    "statHint": "Muscle definition comes from Strength (STR), body glow from Endurance (END), speed lines from Agility (AGI) and glowing eyes from Intelligence and Willpower. They are earned by training, not set here.",
+    "profileHint": "The background and frame appear on your profile showcase. Locked ones open with level, rank and achievements.",
+    "tabs": {
+      "body": "Body",
+      "face": "Face",
+      "hair": "Hair and beard",
+      "marks": "Marks",
+      "outfit": "Outfit",
+      "accessories": "Accessories",
+      "pose": "Pose",
+      "profile": "Profile theme",
+      "looks": "Looks"
+    },
+    "slots": {
+      "hair": "Hair",
+      "beard": "Beard",
+      "eyes": "Eyes",
+      "brows": "Brows",
+      "nose": "Nose",
+      "mouth": "Mouth",
+      "mark": "Tattoos and scars",
+      "head": "Head",
+      "torso": "Torso",
+      "hands": "Hands",
+      "legs": "Legs",
+      "feet": "Feet",
+      "accessory": "Accessories",
+      "pose": "Pose",
+      "expression": "Expression",
+      "background": "Profile background",
+      "frame": "Profile frame"
+    },
+    "unlock": {
+      "level": "Unlocks at level {{level}}",
+      "achievement": "Unlocks with the \"{{achievement}}\" achievement",
+      "rank": "Unlocks at rank {{rank}}",
+      "prestige": "Unlocks at prestige {{prestige}}",
+      "event": "Unlocks in an event"
+    },
+    "looksHelp": "Save an outfit into a slot and switch back with one tap.",
+    "lookSlot": "Slot {{n}}",
+    "lookName": "E.g. Gym",
+    "saveLook": "Save current look",
+    "applyLook": "Wear",
+    "saveFirst": "Save or discard your changes first.",
+    "cameras": {
+      "front": "Front",
+      "threeQuarter": "Three-quarter",
+      "side": "Side",
+      "low": "Low hero angle",
+      "portrait": "Portrait"
+    },
+    "photo": {
+      "open": "Photo mode",
+      "title": "PHOTO MODE",
+      "camera": "Camera angle",
+      "size": "Size",
+      "sizes": {
+        "post": "Post",
+        "story": "Story",
+        "square": "Square"
+      },
+      "take": "Take photo",
+      "result": "Captured photo",
+      "download": "Download (PNG)",
+      "share": "Share",
+      "again": "Take another",
+      "shareUnsupported": "This browser cannot share files. Download it and share from your gallery.",
+      "privacy": "The photo is made on your device and never uploaded."
+    },
+    "privateTitle": "This profile is private",
+    "notFound": "Hunter not found",
+    "privateBody": "The showcase is only visible when the profile is public. Friends arrive in stage 9."
   }
 }

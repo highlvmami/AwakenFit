@@ -1,5 +1,5 @@
 /** G6 — steps of the Awakening onboarding, in order. */
-export const ONBOARDING_STEPS = ['awaken', 'health', 'hunter', 'system', 'quest'] as const
+export const ONBOARDING_STEPS = ['awaken', 'health', 'hunter', 'character', 'system', 'quest'] as const
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number] | 'done'
 
 interface GateState { onboardingEnabled: boolean; onboardingCompletedAt: string | null; healthNoticeAcceptedAt: string | null }

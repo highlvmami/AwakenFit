@@ -413,6 +413,8 @@ public sealed class ProgressionService(
         db.UserQuests.RemoveRange(await db.UserQuests.Where(a => a.UserId == userId).ToListAsync(ct));
         db.UserGoals.RemoveRange(await db.UserGoals.Where(a => a.UserId == userId).ToListAsync(ct));
         (await db.UserMotivations.FirstOrDefaultAsync(m => m.UserId == userId, ct))?.Reset(now);
+        // Stage 6: the character is part of game progress (spec §2), so it goes back to the default look.
+        db.UserCharacters.RemoveRange(await db.UserCharacters.Where(c => c.UserId == userId).ToListAsync(ct));
         if (mode == ResetMode.Everything)
         {
             db.RestDays.RemoveRange(await db.RestDays.Where(a => a.UserId == userId).ToListAsync(ct));

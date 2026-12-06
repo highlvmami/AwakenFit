@@ -104,4 +104,11 @@ public sealed class UserDirectory(UserManager<ApplicationUser> users) : IUserDir
     public async Task<UserSummary?> GetAsync(Guid id, CancellationToken ct = default) =>
         await users.Users.AsNoTracking().Where(u => u.Id == id)
             .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt)).FirstOrDefaultAsync(ct);
+
+    public async Task<UserSummary?> FindByUserNameAsync(string userName, CancellationToken ct = default)
+    {
+        var normalized = users.NormalizeName(userName?.Trim() ?? "");
+        return await users.Users.AsNoTracking().Where(u => u.NormalizedUserName == normalized)
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt)).FirstOrDefaultAsync(ct);
+    }
 }

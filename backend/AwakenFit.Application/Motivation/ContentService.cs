@@ -117,6 +117,7 @@ public sealed class ContentService(IAppDbContext db, IAuditService audit, IClock
                 ContentTypes.Combo => Parse<ComboSpec>(spec, s => s.Validate()),
                 ContentTypes.Message => Parse<MessageSpec>(spec, s => s.Validate()),
                 ContentTypes.Lock => Parse<LockSpec>(spec, s => s.Validate()),
+                ContentTypes.Part => Parse<AwakenFit.Domain.Character.PartSpec>(spec, s => s.Validate()),
                 _ => throw new DomainException("Unknown content type", "CONTENT_TYPE_UNKNOWN"),
             };
             return JsonSerializer.Serialize(parsed, parsed.GetType(), Json);

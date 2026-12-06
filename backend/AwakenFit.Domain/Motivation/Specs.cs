@@ -15,8 +15,10 @@ public static class ContentTypes
     public const string Combo = "combo";
     public const string Message = "message";
     public const string Lock = "lock";
+    /// <summary>Stage 6 — 3D character parts, profile backgrounds and frames.</summary>
+    public const string Part = "part";
 
-    public static readonly IReadOnlyList<string> All = [Quest, Achievement, Chain, Combo, Message, Lock];
+    public static readonly IReadOnlyList<string> All = [Quest, Achievement, Chain, Combo, Message, Lock, Part];
 
     public static string Normalize(string type) =>
         All.FirstOrDefault(t => t == type?.Trim().ToLowerInvariant()) ?? throw new DomainException($"Unknown content type '{type}'", "CONTENT_TYPE_UNKNOWN");

@@ -49,6 +49,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<UserGoal> UserGoals => Set<UserGoal>();
     public DbSet<RestDay> RestDays => Set<RestDay>();
     public DbSet<SleepLog> SleepLogs => Set<SleepLog>();
+    public DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters => Set<AwakenFit.Domain.Character.UserCharacter>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

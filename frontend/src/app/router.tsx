@@ -29,6 +29,9 @@ import { BootGate } from './BootGate'
 import { useUiPrefsSync } from '../features/ui/hooks'
 import { AppearancePage } from '../features/ui/AppearancePage'
 import { AdminInterface } from '../features/admin/AdminInterface'
+import { CharacterEditorPage } from '../features/character/CharacterEditorPage'
+import { ShowcasePage } from '../features/character/ShowcasePage'
+import { AdminCharacter } from '../features/admin/AdminCharacter'
 import { NotFoundPage } from './NotFoundPage'
 
 function Root() {
@@ -60,6 +63,8 @@ export const routes = [
           { path: '/library', element: <LibraryPage /> },
           { path: '/library/:id', element: <ExerciseDetailPage /> },
           { path: '/profile', element: <ProfilePage /> },
+          { path: '/character', element: <CharacterEditorPage /> },
+          { path: '/u/:userName/character', element: <ShowcasePage /> },
           { path: '/profile/edit', element: <ProfileEditPage /> },
           { path: '/profile/stats/:code', element: <StatDetailPage /> },
           { path: '/profile/body', element: <BodyPage /> },
@@ -91,6 +96,7 @@ export const routes = [
               { path: 'content', element: <AdminContent /> },
               { path: 'motivation-balance', element: <AdminMotivationBalance /> },
               { path: 'interface', element: <AdminInterface /> },
+              { path: 'character', element: <AdminCharacter /> },
             ],
           },
         ],
