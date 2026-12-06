@@ -25,6 +25,8 @@ public interface ISystemSettingsService
     Task<AwakenFit.Domain.Character.CharacterVisualSettings> UpdateCharacterVisualsAsync(AwakenFit.Domain.Character.CharacterVisualSettings settings, CancellationToken ct = default);
     Task<AwakenFit.Domain.Economy.EconomyBalance> GetEconomyAsync(CancellationToken ct = default);
     Task<AwakenFit.Domain.Economy.EconomyBalance> UpdateEconomyAsync(AwakenFit.Domain.Economy.EconomyBalance balance, CancellationToken ct = default);
+    Task<AwakenFit.Domain.Combat.CombatBalance> GetCombatAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Combat.CombatBalance> UpdateCombatAsync(AwakenFit.Domain.Combat.CombatBalance balance, CancellationToken ct = default);
 }
 
 /// <summary>Typed access to admin-editable balance settings, cached briefly.</summary>
@@ -89,6 +91,17 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
     {
         balance.Validate();
         await SetAsync(AwakenFit.Domain.Economy.EconomyBalance.SettingKey, balance, ct);
+        return balance;
+    }
+
+    public Task<AwakenFit.Domain.Combat.CombatBalance> GetCombatAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Combat.CombatBalance>(AwakenFit.Domain.Combat.CombatBalance.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Combat.CombatBalance> UpdateCombatAsync(AwakenFit.Domain.Combat.CombatBalance balance,
+        CancellationToken ct = default)
+    {
+        balance.Validate();
+        await SetAsync(AwakenFit.Domain.Combat.CombatBalance.SettingKey, balance, ct);
         return balance;
     }
 

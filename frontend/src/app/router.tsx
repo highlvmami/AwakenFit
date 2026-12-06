@@ -35,6 +35,8 @@ import { AdminCharacter } from '../features/admin/AdminCharacter'
 import { NotFoundPage } from './NotFoundPage'
 import { InventoryPage } from '../features/economy/InventoryPage'
 import { MarketPage } from '../features/economy/MarketPage'
+import { CombatPage } from '../features/combat/CombatPage'
+import { AdminCombat } from '../features/admin/AdminCombat'
 import { AdminEconomy } from '../features/admin/AdminEconomy'
 
 function Root() {
@@ -81,6 +83,7 @@ export const routes = [
           { path: '/quests/report', element: <ReportPage /> },
           { path: '/inventory', element: <InventoryPage /> },
           { path: '/market', element: <MarketPage /> },
+          { path: '/combat', element: <CombatPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -103,6 +106,7 @@ export const routes = [
               { path: 'interface', element: <AdminInterface /> },
               { path: 'character', element: <AdminCharacter /> },
               { path: 'economy', element: <AdminEconomy /> },
+              { path: 'combat', element: <AdminCombat /> },
             ],
           },
         ],

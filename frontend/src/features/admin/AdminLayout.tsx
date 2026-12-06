@@ -21,6 +21,7 @@ export function AdminLayout() {
     { to: '/admin/interface', label: t('admin.interface.title') },
     { to: '/admin/character', label: t('admin.character.title') },
     { to: '/admin/economy', label: t('admin.economy.title') },
+    { to: '/admin/combat', label: t('admin.combat.title') },
     { to: '/admin/audit', label: t('admin.audit') },
     { to: '/admin/flags', label: t('admin.flags') },
     { to: '/admin/version', label: t('admin.version') },

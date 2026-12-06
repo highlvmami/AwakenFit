@@ -208,7 +208,7 @@ public sealed class CharacterService(
         var achievementKeys = (await content.ActiveAsync<AchievementSpec>(ContentTypes.Achievement, ct))
             .Where(a => achievementIds.Contains(a.Id)).Select(a => a.Key).ToHashSet();
         // Prestige (J5) and events (F1) arrive in stage 12.
-        return new UnlockContext(level, CharacterVisuals.RankFor(level, s), achievementKeys, 0, new HashSet<string>());
+        return new UnlockContext(level, await RankAsync(uid, ct), achievementKeys, 0, new HashSet<string>());
     }
 
     private async Task<CharacterDto> BuildAsync(Guid uid, CancellationToken ct)
@@ -239,7 +239,11 @@ public sealed class CharacterService(
             .OrderByDescending(w => w.StartedAt).Select(w => new { w.StartedAt, w.DurationSeconds }).FirstOrDefaultAsync(ct);
         var lastRecord = rewards.Where(r => r.Records.Count > 0).Select(r => (DateTimeOffset?)r.StartedAt).Max();
         var input = new VisualInput(p.Stats.ToDictionary(x => x.Code, x => x.Total), p.Level, fatigue.Count == 0 ? 0 : fatigue.Values.Max(),
-            lastWorkout is null ? null : lastWorkout.StartedAt.AddSeconds(lastWorkout.DurationSeconds), lastRecord, now);
+            lastWorkout is null ? null : lastWorkout.StartedAt.AddSeconds(lastWorkout.DurationSeconds), lastRecord, now, await RankAsync(uid, ct));
         return CharacterVisuals.Compute(input, s);
     }
+
+    /// <summary>A5 — the rank earned through promotion exams (E until the first exam).</summary>
+    private async Task<string> RankAsync(Guid uid, CancellationToken ct) =>
+        await db.UserCombats.AsNoTracking().Where(c => c.UserId == uid).Select(c => c.Rank).FirstOrDefaultAsync(ct) ?? "E";
 }

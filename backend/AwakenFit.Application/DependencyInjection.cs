@@ -42,6 +42,8 @@ public static class DependencyInjection
         services.AddScoped<Character.ICharacterService, Character.CharacterService>();
         services.AddScoped<Economy.IGearService, Economy.GearService>();
         services.AddScoped<Economy.IEconomyService, Economy.EconomyService>();
+        services.AddScoped<Combat.ICombatBonusService, Combat.CombatBonusService>();
+        services.AddScoped<Combat.ICombatService, Combat.CombatService>();
         return services;
     }
 }

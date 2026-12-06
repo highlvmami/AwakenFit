@@ -50,6 +50,7 @@ public static class DbInitializer
         await Seed.MotivationSeed.SeedAsync(db, ct);
         await Seed.CharacterSeed.SeedAsync(db, ct);
         await Seed.EconomySeed.SeedAsync(db, ct);
+        await Seed.CombatSeed.SeedAsync(db, ct);
 
         await SeedAdminAsync(sp, logger);
     }

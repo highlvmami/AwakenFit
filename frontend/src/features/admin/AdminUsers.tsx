@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminUserInventoryPanel } from './AdminEconomy'
+import { AdminUserCombatPanel } from './AdminCombat'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { notify } from '../../system-ui/notificationStore'
@@ -26,6 +27,7 @@ export function AdminUsers() {
   const [roles, setRoles] = useState<string[]>([])
   const [progressUser, setProgressUser] = useState<AdminUser | null>(null)
   const [inventoryUser, setInventoryUser] = useState<AdminUser | null>(null)
+  const [combatUser, setCombatUser] = useState<AdminUser | null>(null)
   const [motivationUser, setMotivationUser] = useState<AdminUser | null>(null)
 
   const users = useQuery({ queryKey: ['admin', 'users', term, page], queryFn: () => adminApi.users({ search: term, page }) })
@@ -70,6 +72,7 @@ export function AdminUsers() {
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setProgressUser(u)}>{t('admin.usersTable.progress')}</button>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setMotivationUser(u)}>{t('admin.usersTable.quests')}</button>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setInventoryUser(u)}>{t('admin.usersTable.inventory')}</button>
+                      <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setCombatUser(u)}>{t('admin.usersTable.combat')}</button>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => { setEditing(u); setRoles(u.roles) }}>{t('admin.usersTable.editRoles')}</button>
                       <button type="button" className="system-button-danger px-2 py-1 text-xs" onClick={() => signOut.mutate(u.id)}>{t('admin.usersTable.signOutAll')}</button>
                     </>
@@ -83,6 +86,7 @@ export function AdminUsers() {
         {users.data && <Pager page={page} pageSize={users.data.pageSize} total={users.data.totalCount} onPage={setPage} />}
       </div>
 
+      {combatUser && <AdminUserCombatPanel key={combatUser.id} userId={combatUser.id} userName={combatUser.userName} onClose={() => setCombatUser(null)} />}
       {inventoryUser && <AdminUserInventoryPanel key={inventoryUser.id} userId={inventoryUser.id} userName={inventoryUser.userName} onClose={() => setInventoryUser(null)} />}
       {progressUser && <AdminUserProgressPanel key={progressUser.id} userId={progressUser.id} userName={progressUser.userName} onClose={() => setProgressUser(null)} />}
       {motivationUser && <AdminUserMotivationPanel key={motivationUser.id} userId={motivationUser.id} userName={motivationUser.userName} onClose={() => setMotivationUser(null)} />}

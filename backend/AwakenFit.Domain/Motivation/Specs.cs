@@ -23,8 +23,16 @@ public static class ContentTypes
     public const string Set = "set";
     /// <summary>E2 — market listings.</summary>
     public const string Offer = "offer";
+    /// <summary>Stage 8 — monsters (J6), gates (A3), weekly bosses (A4), classes (A6), skills (A7), titles (A9), random events (J2).</summary>
+    public const string Monster = "monster";
+    public const string Gate = "gate";
+    public const string Boss = "boss";
+    public const string Class = "class";
+    public const string Skill = "skill";
+    public const string Title = "title";
+    public const string Event = "event";
 
-    public static readonly IReadOnlyList<string> All = [Quest, Achievement, Chain, Combo, Message, Lock, Part, Item, Set, Offer];
+    public static readonly IReadOnlyList<string> All = [Quest, Achievement, Chain, Combo, Message, Lock, Part, Item, Set, Offer, Monster, Gate, Boss, Class, Skill, Title, Event];
 
     public static string Normalize(string type) =>
         All.FirstOrDefault(t => t == type?.Trim().ToLowerInvariant()) ?? throw new DomainException($"Unknown content type '{type}'", "CONTENT_TYPE_UNKNOWN");

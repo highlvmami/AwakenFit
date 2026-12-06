@@ -265,3 +265,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .chest-shake, .chest-burst, .chest-rays, .chest-particle, .loot-in, .rarity-glow { animation: none; }
 }
+
+/* Stage 8 — battle replay: a short shake on hits, a red pulse on enraged enemies, the red gate of a random event. */
+@keyframes combat-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes combat-rage { 0%, 100% { box-shadow: 0 0 6px #f9731666; } 50% { box-shadow: 0 0 18px #f97316cc; } }
+@keyframes event-pulse { 0%, 100% { box-shadow: 0 0 8px #ef444466; } 50% { box-shadow: 0 0 24px #ef4444aa; } }
+.combat-hit { animation: combat-shake .25s ease-in-out; }
+.combat-enraged { animation: combat-rage 1s ease-in-out infinite; }
+.event-pulse { animation: event-pulse 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .combat-hit, .combat-enraged, .event-pulse { animation: none; } }

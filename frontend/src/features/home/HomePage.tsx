@@ -6,6 +6,7 @@ import { useUpdateStore } from '../../update/updateStore'
 import { useAuthStore } from '../auth/authStore'
 import { Link } from 'react-router-dom'
 import { MessageOfDay, useToday } from '../quests/QuestsPages'
+import { EventAlert } from '../combat/EventAlert'
 
 export function HomePage() {
   const { t } = useTranslation()
@@ -21,6 +22,7 @@ export function HomePage() {
       {d && (
         <div className="flex w-full max-w-xl flex-col gap-3">
           <MessageOfDay today={d} />
+          <EventAlert />
           <Link to="/quests" className="system-card flex items-center justify-between gap-3 hover:border-sky-300">
             <span>
               <span className="block text-xs tracking-widest text-sky-300 uppercase">{t('quests.homeTitle')}</span>

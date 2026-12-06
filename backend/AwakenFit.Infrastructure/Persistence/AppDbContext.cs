@@ -55,6 +55,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AwakenFit.Domain.Economy.ActiveEffect> ActiveEffects => Set<AwakenFit.Domain.Economy.ActiveEffect>();
     public DbSet<AwakenFit.Domain.Economy.WalletTransaction> WalletTransactions => Set<AwakenFit.Domain.Economy.WalletTransaction>();
     public DbSet<AwakenFit.Domain.Economy.ItemDelivery> ItemDeliveries => Set<AwakenFit.Domain.Economy.ItemDelivery>();
+    public DbSet<AwakenFit.Domain.Combat.UserCombat> UserCombats => Set<AwakenFit.Domain.Combat.UserCombat>();
+    public DbSet<AwakenFit.Domain.Combat.Battle> Battles => Set<AwakenFit.Domain.Combat.Battle>();
+    public DbSet<AwakenFit.Domain.Combat.CodexEntry> CodexEntries => Set<AwakenFit.Domain.Combat.CodexEntry>();
+    public DbSet<AwakenFit.Domain.Combat.UserEvent> UserEvents => Set<AwakenFit.Domain.Combat.UserEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

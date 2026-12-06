@@ -4,7 +4,7 @@ import { useUiPrefs } from './prefs'
  * G5 — sound effects and background music, synthesized with the Web Audio API.
  * No audio files: nothing to download, nothing to license, works offline. Volumes are separate (effects / music).
  */
-export type SoundEffect = 'click' | 'notify' | 'success' | 'warning' | 'danger' | 'quest' | 'levelUp' | 'record' | 'open' | 'chest' | 'loot' | 'jackpot' | 'coin'
+export type SoundEffect = 'click' | 'notify' | 'success' | 'warning' | 'danger' | 'quest' | 'levelUp' | 'record' | 'open' | 'chest' | 'loot' | 'jackpot' | 'coin' | 'hit' | 'victory' | 'defeat'
 
 type Note = [freq: number, start: number, length: number, wave?: OscillatorType]
 
@@ -22,6 +22,9 @@ export const EFFECTS: Record<SoundEffect, Note[]> = {
   chest: [[196, 0, 0.12, 'triangle'], [247, 0.12, 0.12, 'triangle'], [294, 0.24, 0.12, 'triangle'], [392, 0.36, 0.25, 'triangle']],
   loot: [[659, 0, 0.1], [880, 0.08, 0.1], [1047, 0.16, 0.3, 'triangle']],
   jackpot: [[523, 0, 0.12], [659, 0.1, 0.12], [784, 0.2, 0.12], [1047, 0.3, 0.12], [1319, 0.4, 0.15], [1568, 0.5, 0.7, 'triangle'], [2093, 0.5, 0.7]],
+  hit: [[180, 0, 0.06, 'square'], [120, 0.04, 0.08, 'sawtooth']],
+  victory: [[392, 0, 0.12], [523, 0.1, 0.12], [659, 0.2, 0.12], [784, 0.3, 0.4, 'triangle'], [1047, 0.3, 0.4]],
+  defeat: [[330, 0, 0.25, 'triangle'], [262, 0.22, 0.25, 'triangle'], [196, 0.44, 0.6, 'sawtooth']],
   levelUp: [[392, 0, 0.18], [523, 0.15, 0.18], [659, 0.3, 0.18], [784, 0.45, 0.2], [1047, 0.6, 0.6, 'triangle'], [1568, 0.6, 0.6]],
 }
 

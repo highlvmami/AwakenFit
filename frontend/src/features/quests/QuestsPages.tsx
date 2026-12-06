@@ -33,7 +33,7 @@ function useRewardText() {
 }
 
 /** A9 — "50 reps of Pull-ups", "3 workouts", "Run 5 km"… */
-function useMetricLabel() {
+export function useMetricLabel() {
   const { t, i18n } = useTranslation()
   const { map } = useExerciseMap()
   const sports = useSports()

@@ -108,6 +108,10 @@ public sealed class GearService(IAppDbContext db, IContentService content, ISyst
         var catalog = await CatalogAsync(ct);
         if (!catalog.TryGetValue(itemKey, out var spec)) throw new Domain.DomainException($"Unknown item '{itemKey}'", "ITEM_UNKNOWN");
         var now = clock.UtcNow;
+        // J6 — every item ever owned counts in the codex.
+        if (!db.CodexEntries.Local.Any(c => c.UserId == userId && c.Kind == Domain.Combat.CodexKinds.Item && c.Key == itemKey)
+            && !await db.CodexEntries.AnyAsync(c => c.UserId == userId && c.Kind == Domain.Combat.CodexKinds.Item && c.Key == itemKey, ct))
+            db.CodexEntries.Add(Domain.Combat.CodexEntry.Create(userId, Domain.Combat.CodexKinds.Item, itemKey, now));
         if (spec.Stackable)
         {
             var row = db.InventoryItems.Local.FirstOrDefault(i => i.UserId == userId && i.ItemKey == itemKey)

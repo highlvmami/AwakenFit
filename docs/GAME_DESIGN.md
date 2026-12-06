@@ -167,13 +167,14 @@ Aynı kası üst üste çalıştırmak daha az XP verir, dinlenen kas tam XP ver
 
 ## 4. Savaş (Aşama 8)
 
+Formüller için bkz. §11. Kısa özet:
+
 ```
-İsabet olasılığı = clamp(Saldıran.HitRate − Savunan.DodgeRate, %5, %95)
+İsabet olasılığı = clamp(Saldıran.HitRate − Savunan.DodgeRate, MinHit %5, MaxHit %95)
 Taban hasar      = Saldıran.FizikselHasar × rastgele(0.9, 1.1)
 Kritik ise       × Saldıran.KritikHasar
 Nihai hasar      = max(1, Taban × (1 − Savunan.HasarAzaltma) − Savunan.Savunma × 0.5)
 ```
-Savaş sunucuda, tohumlu (seed) rastgelelikle hesaplanır; tekrar oynatılabilir.
 
 ## 5. Örnek egzersiz → stat ağırlıkları (Aşama 2–3, admin panelinden düzenlenir)
 
@@ -454,7 +455,114 @@ giriş ödülünün 7. günü demir sandık verir.
 | XP iksiri | XP ×1,5 | 6 saat |
 | Seri kalkanı | Kullanıldığı günün bir öncesinden süre sonuna kadarki ilk kaçırılan günü kurtarır | 72 saat |
 | Toparlanma tonu | Biriken kas yorgunluğunu %40 azaltır | Anında |
-| HP / MP iksiri | Savaşta kullanılır | Aşama 8 |
+| HP / MP iksiri | Savaşta canı veya manası azalınca otomatik içilir | Anında |
 
 Aynı anda en fazla `MaxActiveEffects` (3) süreli etki olabilir, aynı türden ikinci bir etki üst üste binmez. XP iksiri
 yalnızca etki penceresi içinde başlayan antrenmanlara uygulanır.
+
+## 11. Savaş ve Solo Leveling sistemleri (Aşama 8)
+
+Bütün sayılar `CombatBalance` (Yönetim → Savaş) ve içerik tablolarında (Görev içeriği → Canavar / Kapı / Boss / Sınıf /
+Yetenek / Unvan / Olay) durur.
+
+### Savaş motoru
+
+* Savaş tamamen sunucuda ve otomatik oynanır. Her tikte herkesin hamle göstergesi saldırı hızı kadar dolar, dolan hamle
+  yapar.
+* Avcının hamle sırası: canı düşükse önce HP iksiri, sonra iyileştirme yeteneği; MP hiçbir yeteneğe yetmiyorsa MP
+  iksiri; sonra hazır (bekleme süresi bitmiş, MP'si yeten) en güçlü saldırı yeteneği; hiçbiri yoksa normal saldırı.
+* Yetenek gücü = `taban + seviye başı artış × (seviye − 1) + yetenek hasarı × SkillScale + fiziksel hasar × PhysicalScale`.
+  Can emen yetenekler verdiği hasarın yarısı kadar can doldurur.
+* Avcının her hamlesinden sonra HP ve MP yenilenir (FLX ve WIL'den gelir).
+* Canı `EnrageBelow` (varsayılan %30) altına düşen boss öfkelenir, hasarı `EnrageMultiplier` ile çarpılır.
+* "Canı düşük" = `PotionBelow` (%35) altı. En güçlü iksirler önce içilir, savaş başına en çok
+  `MaxPotionsPerBattle` (3). Sadece içilen iksirler envanterden düşer (J4).
+* Tohum (seed) savaş kaydında saklanır, aynı tohumla savaş aynen tekrar oynatılır. `MaxTurns` (300) aşılırsa yenilgi.
+
+### Kapılar (A3)
+
+| Kapı | Rütbe | Min. seviye | Açılma koşulu | Ödül |
+|---|---|---|---|---|
+| Goblin mağarası | E | 1 | Bugün 1 antrenman | 40 XP, 60 altın (günde 2 kez) |
+| Unutulmuş mahzen | E | 5 | Bugün 20 dk | 60 XP, 90 altın, HP iksiri |
+| Sisli bataklık | D | 10 | Bugün 1 antrenman | 100 XP, 150 altın, tahta sandık |
+| Buzul geçidi | C | 20 | Bugün 30 dk | 180 XP, 260 altın, 2 güçlendirme taşı |
+| Ork kalesi | C | 28 | Son 2 günde 2 antrenman | 240 XP, 320 altın, demir sandık |
+| Batık tapınak | B | 35 | Bugün 45 dk | 350 XP, 500 altın, demir sandık |
+| Karınca kovanı | A | 50 | Bugün 60 dk | 600 XP, 900 altın, altın sandık |
+| Uçurum kapısı | S | 70 | Bugün 75 dk | 1000 XP, 1500 altın, 5 elmas, altın sandık |
+
+* Kapıya girmek için rütbe ve seviye yetmeli, antrenman koşulu sağlanmış olmalı. Kapı dalgalardan oluşur.
+* Ödül günde `DailyClears` kez alınır. Kaybedince günde `GateExtraAttempts` (2) ek deneme hakkı vardır.
+* Kazanma olasılığı girmeden önce gösterilir (aynı avcıyla 40 savaşlık simülasyon).
+
+### Haftalık boss (A4)
+
+* Her hafta havuzdan (ork savaş lordu, buz devi, bataklık hidrası, gölge şövalye) hafta numarasına göre biri seçilir.
+* Her boss'un kendi rütbesi ve en düşük seviyesi var. Bu hafta en az bir antrenman gerekir (`BossNeedsWorkoutThisWeek`).
+* Günde `BossAttemptsPerDay` (3) deneme. Haftada bir kez yenilir, yenince ödül + `SkillPointsPerBossWin` (1) yetenek puanı.
+
+### Rütbe sınavı (A5)
+
+Herkes E rütbesinde başlar. Rütbe seviyeyle değil, sınavla yükselir.
+
+| Sınav | Min. seviye | Son 7 günde | Ödül |
+|---|---|---|---|
+| D | 10 | 3 antrenman | 200 XP, 300 altın, 5 elmas |
+| C | 20 | 4 antrenman | 400 XP, 600 altın, 10 elmas |
+| B | 35 | 240 dk | 600 XP, 1200 altın, 20 elmas |
+| A | 50 | 5 antrenman | 800 XP, 2500 altın, 40 elmas |
+| S | 70 | 420 dk | 1000 XP, 5000 altın, 80 elmas |
+
+Koşullar sağlanınca sınav muhafızıyla savaşılır, günde `ExamAttemptsPerDay` (1) deneme. Geçince rütbe bir yükselir ve
+`SkillPointsPerRank` (2) yetenek puanı gelir. Rütbe karakterin aura rengini de belirler.
+
+### Uyanış ve sınıflar (A6)
+
+`AwakeningLevel` (20) seviyesinde sınıf seçilir. Statlarına en uygun sınıf "Önerilen" diye işaretlenir (uyum =
+sınıfın ana statlarının ortalaması). Sınıf değiştirmek `ClassChangeDiamonds` (50) elmas tutar ve eski sınıfın
+yeteneklerini sıfırlar (puanlar geri gelir).
+
+| Sınıf | Stat | Bonus |
+|---|---|---|
+| Savaşçı | STR +5, END +3 | Fiziksel hasar +5, Maks. HP +30 |
+| Tank | END +6, STR +2 | Savunma +5, Hasar azaltma +5, Maks. HP +80 |
+| Suikastçı | AGI +5, PRE +3, LUK +2 | Kritik şansı +5, Kaçınma +3, Saldırı hızı +0,1 |
+| Büyücü | INT +6, WIL +2 | Yetenek hasarı +10, Maks. MP +40, MP yenilenme +2 |
+| Nişancı | PRE +5, AGI +3 | İsabet +5, Kritik hasar +20 |
+| Şifacı | WIL +4, FLX +4 | HP yenilenme +4, Maks. HP +40, MP yenilenme +1 |
+
+Sınıf statları ve bonusları her yerde geçerlidir (profil statlarında "Sınıf" kaynağı olarak görünür).
+
+### Yetenek ağacı (A7)
+
+* Yetenek puanı: her `LevelsPerSkillPoint` (2) seviyede 1 + her rütbe için 2 + her boss zaferi için 1.
+* 22 yetenek: genel ve sınıfa özel, aktif (hasar / iyileştirme) ve pasif (stat veya bonus). Her yeteneğin kademesi,
+  ön koşulu, en yüksek seviyesi ve seviye başına artışı vardır.
+* En çok `MaxEquippedSkills` (4) aktif yetenek takılır, sırası savaşta deneme sırasıdır.
+
+### Unvanlar (A9)
+
+14 unvan. Rütbe unvanları (D–S avcı), "Uyanmış", "Boss avcısı", "Koleksiyoncu" ve antrenmandan açılanlar (sabah kuşu,
+gece kuşu, şınav kralı, yol koşucusu, kırılmaz, raid gazisi). Aynı anda bir unvan takılır, unvanın stat ve bonusu
+her yerde geçerlidir.
+
+### Kodeks (J6)
+
+Savaşta görülen canavarlar ve elde edilen eşyalar kodekse yazılır. Toplamın %25, %50, %75 ve %100'üne ulaşınca
+`CodexReward` (200 altın, 5 elmas) verilir.
+
+### Rastgele olaylar (J2)
+
+* Her gün `EventChancePerDay` (%40) olasılıkla, `EventFromHour`–`EventUntilHour` (08–21) arasında bir olay başlar.
+  Olay başlamadan istemciye gösterilmez.
+* Olaylar: acil görev (3 saatte antrenman, XP ×2), kırmızı kapı, çift XP saati, gezgin tüccar. Hepsinin süresi, koşulu,
+  XP çarpanı ve ödülü içerik olarak düzenlenir.
+* Başlayınca ana sayfada "SİSTEM" uyarısı açılır. Koşul süresi içinde sağlanırsa ödül verilir.
+
+### Denge kontrolü
+
+Ortalama statı seviyesinin 0,8 katı olan bir avcıyla 200'er savaşlık simülasyon sonuçları (Yönetim → Savaş → Denge testi):
+kapılar en düşük seviyelerinde %88–100, sınavlar %48–97 kazanılıyor. Boss'lar bilerek zor: sınıf, yetenek ve iksir
+olmadan 20. seviyede kazanmak düşük olasılıklı.
+

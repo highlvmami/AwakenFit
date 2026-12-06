@@ -173,7 +173,7 @@ public static class Market
 
     public static long SellPrice(ItemSpec spec, int quantity, EconomyBalance b) => (long)Math.Floor(spec.Value * b.SellRatio) * quantity;
 
-    private static double Roll(string text)
+    public static double Roll(string text)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(text));
         return BitConverter.ToUInt64(bytes, 0) / (double)ulong.MaxValue;

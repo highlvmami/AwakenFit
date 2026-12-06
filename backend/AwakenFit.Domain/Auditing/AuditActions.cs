@@ -34,4 +34,6 @@ public static class AuditActions
     public const string ItemRemoved = "economy.item-removed";
     public const string WalletAdjusted = "economy.wallet-adjusted";
     public const string EconomyUpdated = "economy.balance-updated";
+    public const string CombatUpdated = "combat.balance-updated";
+    public const string CombatAdjusted = "combat.user-adjusted";
 }

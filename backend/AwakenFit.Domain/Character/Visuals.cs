@@ -51,7 +51,7 @@ public sealed record CharacterVisualState(
 
 /// <summary>Inputs for <see cref="CharacterVisuals.Compute"/>.</summary>
 public sealed record VisualInput(IReadOnlyDictionary<string, int> Stats, int Level, double MaxFatigue,
-    DateTimeOffset? LastWorkoutAt, DateTimeOffset? LastRecordAt, DateTimeOffset Now);
+    DateTimeOffset? LastWorkoutAt, DateTimeOffset? LastRecordAt, DateTimeOffset Now, string? Rank = null);
 
 public static class CharacterVisuals
 {
@@ -70,7 +70,8 @@ public static class CharacterVisuals
         int Stat(string code) => i.Stats.TryGetValue(code, out var v) ? v : 0;
         static double Ratio(double value, double full) => Math.Clamp(value / full, 0, 1);
 
-        var rank = RankFor(i.Level, s);
+        // Stage 8: the rank comes from promotion exams (A5); the level table stays as a fallback.
+        var rank = i.Rank is { } r0 && HunterRanks.All.Contains(r0) ? r0 : RankFor(i.Level, s);
         var mood = i.LastRecordAt is { } r && i.Now - r <= TimeSpan.FromHours(s.CelebrateHours) ? CharacterMood.Celebrate
             : i.MaxFatigue >= s.TiredFatigue ? CharacterMood.Tired
             : CharacterMood.Idle;

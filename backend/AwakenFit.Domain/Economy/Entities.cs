@@ -117,8 +117,9 @@ public static class WalletReasons
     public const string Enhance = "enhance";
     public const string Chest = "chest";
     public const string Admin = "admin";
+    public const string ClassChange = "class";
 
-    public static readonly IReadOnlyList<string> All = [Purchase, Sale, Enhance, Chest, Admin];
+    public static readonly IReadOnlyList<string> All = [Purchase, Sale, Enhance, Chest, Admin, ClassChange];
 }
 
 /// <summary>

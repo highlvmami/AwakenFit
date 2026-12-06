@@ -354,7 +354,39 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
   `GET|POST /api/admin/users/{id}/inventory`, `DELETE .../inventory/{itemId}`, `POST /api/admin/users/{id}/wallet`
   (hepsi denetim kaydına yazılır)
 
-## 15. Yayın (Render)
+## 15. Savaş ve Solo Leveling sistemleri (Aşama 8)
+
+### Veri modeli
+
+* Canavar, kapı, boss, sınıf, yetenek, unvan ve olay tanımları içerik tablosunda (`monster`, `gate`, `boss`, `class`,
+  `skill`, `title`, `event`). Kurallar ve sınavlar `CombatBalance` ayarında.
+* `UserCombats`: rütbe, sınıf, öğrenilen ve takılı yetenekler, takılı unvan, açılan unvanlar, boss/sınav denemeleri.
+* `Battles`: her savaş (kaynak, hedef, sonuç, tohum ve tekrar oynatma kaydı JSON olarak).
+* `CodexEntries`: görülen canavarlar ve elde edilen eşyalar (eşyalar envantere girerken yazılır).
+* `UserEvents`: kullanıcının günlük olayı (başlangıç, bitiş, durum, görüldü mü).
+
+### Akış
+
+* `CombatEngine.Run` saf bir fonksiyon: avcı, dalgalar, kurallar ve tohum alır, savaş kaydını döner. Sonuç sadece
+  sunucuda hesaplanır; istemci kaydı adım adım oynatır (`buildFrames`).
+* Ödüller (kapı, boss, sınav, kodeks, olay) yapışkan `RewardGrant` olarak yazılır, sonra ilerleme yeniden hesaplanır.
+  Yeniden hesaplama bu ödülleri silmez.
+* `CombatBonusService` rütbe, sınıf, pasif yetenek ve unvandan gelen stat ve bonusları toplar. İlerleme servisi bunları
+  stat kırılımında "Sınıf" ve "Unvan" kaynağı olarak gösterir; olayların XP çarpanı da yeniden hesaplamaya girer.
+* Savaşlar kullanıcı başına kilitle sıraya girer (aynı anda iki istek iki kez ödül veremez).
+* Karakterin aura rengi `UserCombats` içindeki rütbeden gelir.
+* Olaylar istek anında, tarih tohumuyla tembel olarak üretilir ve başlama saatinden önce istemciye gönderilmez.
+
+### API
+
+* `GET /api/combat/overview`, `POST /api/combat/gates/{key}/enter`, `POST .../boss/fight`, `POST .../exam`,
+  `GET .../battles`, `GET .../battles/{id}`
+* `GET .../classes`, `POST .../awaken`, `GET .../skills`, `POST .../skills/{key}/learn`, `PUT .../skills/equipped`,
+  `GET .../titles`, `PUT .../title`, `GET .../codex`, `GET .../event`, `POST .../event/seen`
+* Yönetim: `GET /api/admin/combat/dashboard`, `GET|PUT .../balance`, `GET .../balance/defaults`, `POST .../simulate`,
+  `GET|PUT /api/admin/users/{id}/combat` (rütbe, sınıf, yetenek puanı düzeltme; denetim kaydına yazılır)
+
+## 16. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
@@ -363,7 +395,7 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
   yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
 
-## 16. Bağımlılıklar ve nedenleri
+## 17. Bağımlılıklar ve nedenleri
 
 | Paket | Neden |
 |---|---|

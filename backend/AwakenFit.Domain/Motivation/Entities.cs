@@ -149,9 +149,15 @@ public static class GrantKinds
     public const string DailyBonus = "daily-bonus";
     public const string Goal = "goal";
     public const string Admin = "admin";
+    public const string Gate = "gate";
+    public const string Boss = "boss";
+    public const string Exam = "exam";
+    public const string Codex = "codex";
+    public const string Event = "event";
 
     /// <summary>Once earned these are never taken back (badges, milestones, claimed bonuses).</summary>
-    public static bool IsSticky(string kind) => kind is Achievement or Chain or StreakMilestone or DailyBonus or Goal or Admin or Hidden;
+    public static bool IsSticky(string kind) => kind is Achievement or Chain or StreakMilestone or DailyBonus or Goal or Admin or Hidden
+        or Gate or Boss or Exam or Codex or Event;
 }
 
 /// <summary>A reward that entered the progression ledger from a motivation source.</summary>

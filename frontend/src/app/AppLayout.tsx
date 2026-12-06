@@ -44,6 +44,7 @@ export function AppLayout() {
           <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
           <NavLink to="/character" className={linkClass}>{t('nav.character')}</NavLink>
           <NavLink to="/quests" className={linkClass}>{t('nav.quests')}</NavLink>
+          <NavLink to="/combat" className={linkClass}>{t('nav.combat')}</NavLink>
           <NavLink to="/inventory" className={linkClass}>{t('nav.inventory')}</NavLink>
           <NavLink to="/market" className={linkClass}>{t('nav.market')}</NavLink>
           <NavLink to="/train" className={linkClass}>{t('nav.train')}</NavLink>

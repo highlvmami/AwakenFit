@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { playSound } from '../../system-ui/sound'
+import { SystemWindow } from '../../system-ui/SystemWindow'
+import { haptic } from '../progress/haptics'
+import { rewardParts, progressText } from '../quests/logic'
+import { useMetricLabel } from '../quests/QuestsPages'
+import type { Reward } from '../quests/types'
+import { loc } from '../training/types'
+import { buildFrames, CHANCE_COLORS, chanceTone, describe, percent, rankColor, stepDelay } from './logic'
+import type { Battle, Requirement, Unit } from './types'
+
+export function RankBadge({ rank, size = 'md' }: { rank: string; size?: 'sm' | 'md' | 'lg' }) {
+  const cls = size === 'lg' ? 'h-14 w-14 text-3xl' : size === 'sm' ? 'h-6 w-6 text-xs' : 'h-9 w-9 text-lg'
+  return (
+    <span className={`inline-flex items-center justify-center rounded border-2 font-black ${cls}`}
+      style={{ borderColor: rankColor(rank), color: rankColor(rank), boxShadow: `0 0 12px ${rankColor(rank)}66` }} aria-label={`${rank}`}>
+      {rank}
+    </span>
+  )
+}
+
+export function Bar({ value, max, color, label, thin }: { value: number; max: number; color: string; label?: string; thin?: boolean }) {
+  return (
+    <div className="w-full">
+      {label && <div className="flex justify-between text-[10px] text-slate-300 tabular-nums"><span>{label}</span><span>{Math.round(value)}/{Math.round(max)}</span></div>}
+      <div className={`overflow-hidden rounded bg-slate-800 ${thin ? 'h-1.5' : 'h-2.5'}`} role="meter" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={Math.round(max)} aria-label={label}>
+        <div className={`h-full transition-[width] duration-300 ${color}`} style={{ width: `${percent(value, max)}%` }} />
+      </div>
+    </div>
+  )
+}
+
+export function Chance({ value }: { value: number }) {
+  const { t } = useTranslation()
+  return <span className={`text-xs font-semibold ${CHANCE_COLORS[chanceTone(value)]}`}>{t('combat.chance', { value: Math.round(value) })}</span>
+}
+
+export function RewardLine({ reward }: { reward: Reward | null | undefined }) {
+  const { t } = useTranslation()
+  const parts = rewardParts(reward, t('progress.xp'), t('progress.pointsShort'))
+  const items = Object.entries(reward?.items ?? {})
+  if (parts.length === 0 && items.length === 0) return null
+  return (
+    <p className="text-xs text-amber-200">🎁 {[...parts, ...items.map(([k, n]) => `${t(`combat.items.${k}`, { defaultValue: k })} ×${n}`)].join(' · ')}</p>
+  )
+}
+
+export function RequirementLine({ req }: { req: Requirement }) {
+  const { t } = useTranslation()
+  const label = useMetricLabel()
+  return (
+    <p className={`text-xs ${req.met ? 'text-emerald-300' : 'text-slate-300'}`}>
+      {req.met ? '✓' : '🏋️'} {label(req.metric, req.filter)}: {progressText(req.progress, req.target)}
+      {req.days > 1 && <span className="text-slate-400"> · {t('combat.lastDays', { n: req.days })}</span>}
+    </p>
+  )
+}
+
+export function UnitChip({ unit, hp, defeated, enraged, active }: { unit: Unit; hp?: number; defeated?: boolean; enraged?: boolean; active?: boolean }) {
+  const { i18n } = useTranslation()
+  return (
+    <div className={`flex min-w-24 flex-1 flex-col items-center gap-1 rounded border p-2 transition ${defeated ? 'opacity-30 grayscale' : ''} ${active ? 'combat-hit border-red-400' : unit.boss ? 'border-amber-400/70' : 'border-slate-700'} ${enraged ? 'combat-enraged' : ''}`}>
+      <span className={unit.boss ? 'text-4xl' : 'text-3xl'} aria-hidden>{unit.icon}</span>
+      <span className="text-center text-[11px] leading-tight text-slate-100">{loc(unit.name, i18n.language)}</span>
+      <Bar value={hp ?? unit.maxHp} max={unit.maxHp} color={enraged ? 'bg-orange-500' : 'bg-red-500'} thin />
+    </div>
+  )
+}
+
+/** Spec §7 — the replay of a server-computed battle, line by line, with skip and speed controls. */
+export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () => void }) {
+  const { t, i18n } = useTranslation()
+  const frames = useMemo(() => buildFrames(battle), [battle])
+  const [at, setAt] = useState(0)
+  const [speed, setSpeed] = useState(1)
+  const done = at >= frames.length - 1
+  const frame = frames[at]
+  const logRef = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    if (done) {
+      playSound(battle.won ? 'victory' : 'defeat')
+      void haptic(battle.won ? 'quest' : 'tap')
+      return
+    }
+    const next = frames[at + 1]?.event ?? null
+    const id = window.setTimeout(() => {
+      setAt((x) => x + 1)
+      if (next && (next.action === 'Attack' || next.action === 'Skill') && next.crit) playSound('hit')
+    }, stepDelay(next, speed))
+    return () => window.clearTimeout(id)
+  }, [at, done, frames, speed, battle.won])
+
+  useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }) }, [at])
+
+  const wave = battle.waves[Math.max(0, frame.wave - 1)] ?? []
+  const lines = battle.log.slice(0, at).filter((e) => e.action !== 'Regen')
+  const last = frame.event
+  const struck = last && last.actor === 'hero' ? last.target : null
+  const heroHit = last && last.target === 'hero' && last.action === 'Attack'
+
+  return (
+    <SystemWindow modal title={`${battle.icon} ${loc(battle.name, i18n.language)}`} onClose={onClose} className="max-w-2xl!"
+      actions={
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-1" role="group" aria-label={t('combat.speed')}>
+            {[1, 2, 4].map((s) => (
+              <button key={s} type="button" className={`px-2 py-1 text-xs ${speed === s ? 'system-button' : 'system-button-ghost'}`} onClick={() => setSpeed(s)}>×{s}</button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            {!done && <button type="button" className="system-button-ghost" onClick={() => setAt(frames.length - 1)}>{t('combat.skip')}</button>}
+            <button type="button" className="system-button" onClick={onClose}>{t('common.close')}</button>
+          </div>
+        </div>
+      }>
+      <div className="space-y-3">
+        <p className="text-center text-xs tracking-widest text-sky-300 uppercase">{t('combat.waveOf', { wave: frame.wave, total: battle.waves.length })}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {wave.map((u) => <UnitChip key={u.id} unit={u} hp={frame.hp[u.id]} defeated={frame.defeated.includes(u.id)} enraged={frame.enraged.includes(u.id)} active={struck === u.id} />)}
+        </div>
+        <div className={`system-card space-y-1 ${heroHit ? 'combat-hit' : ''}`}>
+          <div className="flex items-center gap-2">
+            <span className="text-2xl" aria-hidden>🗡️</span>
+            <span className="font-semibold text-sky-100">{t('combat.you')}</span>
+            {battle.hero.rank && <RankBadge rank={battle.hero.rank} size="sm" />}
+          </div>
+          <Bar value={frame.heroHp} max={battle.hero.maxHp} color="bg-emerald-500" label={t('combat.hp')} />
+          {battle.hero.maxMp > 0 && <Bar value={frame.heroMp} max={battle.hero.maxMp} color="bg-sky-500" label={t('combat.mp')} thin />}
+        </div>
+        <ol ref={logRef} className="h-36 space-y-0.5 overflow-y-auto rounded border border-slate-800 bg-slate-950/60 p-2 font-mono text-[11px]" aria-live="polite">
+          {lines.map((e, i) => (
+            <li key={i} className={e.action === 'Wave' ? 'text-sky-300' : e.action === 'Defeat' ? 'text-emerald-300' : e.crit ? 'text-amber-300' : e.action === 'Enrage' ? 'text-orange-400' : e.target === 'hero' ? 'text-red-300' : 'text-slate-300'}>
+              {describe(e, battle, i18n.language, (k, o) => t(k, o ?? {}))}
+            </li>
+          ))}
+        </ol>
+        {done && (
+          <div className={`rounded border-2 p-3 text-center ${battle.won ? 'border-emerald-400 bg-emerald-500/10' : 'border-red-500 bg-red-500/10'}`} role="status">
+            <p className={`text-2xl font-black tracking-widest ${battle.won ? 'text-emerald-300' : 'text-red-300'}`}>{battle.won ? t('combat.victory') : t('combat.defeat')}</p>
+            <p className="text-xs text-slate-300">{t('combat.turns', { n: battle.turns })}{battle.hpPotionsUsed + battle.mpPotionsUsed > 0 && ` · 🧪 ${battle.hpPotionsUsed + battle.mpPotionsUsed}`}</p>
+            {battle.rankUp && <p className="mt-2 text-lg font-bold text-amber-200">{t('combat.rankUp', { rank: battle.rankUp })}</p>}
+            {battle.won && battle.reward && <div className="mt-1"><RewardLine reward={battle.reward} /></div>}
+            {battle.won && !battle.reward && <p className="mt-1 text-xs text-slate-400">{t('combat.noReward')}</p>}
+            {!battle.won && <p className="mt-1 text-xs text-slate-300">{t('combat.defeatHint')}</p>}
+          </div>
+        )}
+      </div>
+    </SystemWindow>
+  )
+}

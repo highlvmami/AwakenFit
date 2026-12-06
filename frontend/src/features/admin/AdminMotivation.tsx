@@ -14,6 +14,8 @@ import { BONUS_KEYS, EFFECT_TYPES, EQUIP_SLOTS, ITEM_KINDS, OFFER_CATEGORIES, RA
 const reward = { xp: 50, gold: 20, diamonds: 0, stats: { STR: 1 }, bonusPoints: 0, items: {} }
 const text = (tr: string, en: string) => ({ tr, en })
 const filter = { sportId: null, exerciseId: null, muscle: null, category: null }
+const monsterStats = { hp: 100, damage: 10, defense: 0, hitRate: 85, dodgeRate: 5, critChance: 5, critDamage: 150, attackSpeed: 1, damageReduction: 0 }
+const requirement = { metric: 'Workouts', filter, target: 1, days: 1 }
 
 /** Starting point for a new item of each type; the server validates the full spec. */
 export const CONTENT_TEMPLATES: Record<ContentType, Record<string, unknown>> = {
@@ -45,6 +47,25 @@ export const CONTENT_TEMPLATES: Record<ContentType, Record<string, unknown>> = {
   },
   set: { name: text('Yeni set', 'New set'), pieces: [], tiers: [{ pieces: 2, stats: { STR: 1 }, bonuses: {} }, { pieces: 4, stats: { STR: 3 }, bonuses: {} }] },
   offer: { item: 'mat-stone', quantity: 1, priceGold: 100, priceDiamonds: 0, kind: 'Permanent', weight: 10, dailyLimit: 0, minLevel: 1, category: 'gear' },
+  monster: { name: text('Yeni canavar', 'New monster'), description: text('', ''), icon: '👹', rank: 'E', stats: monsterStats, enrageBelow: 0, enrageMultiplier: 1.3 },
+  gate: {
+    name: text('Yeni kapı', 'New gate'), description: text('', ''), icon: '🌀', rank: 'E', minLevel: 1, requirement, waves: [['goblin', 'goblin']],
+    reward: { ...reward, items: {} }, dailyClears: 1,
+  },
+  boss: {
+    name: text('Yeni boss', 'New boss'), description: text('', ''), icon: '🐉', rank: 'C', stats: { ...monsterStats, hp: 1200, damage: 25 },
+    enrageBelow: 0.3, enrageMultiplier: 1.3, minions: [], reward: { ...reward, items: {} }, minLevel: 5, weight: 10,
+  },
+  class: { name: text('Yeni sınıf', 'New class'), description: text('', ''), icon: '⚔️', color: '#38bdf8', primary: ['STR'], stats: { STR: 3 }, bonuses: {} },
+  skill: {
+    name: text('Yeni yetenek', 'New skill'), description: text('', ''), icon: '✨', class: null, kind: 'Active', tier: 1, requires: null, maxLevel: 5,
+    minLevel: 1, effect: 'Damage', mpCost: 10, power: 20, powerPerLevel: 8, skillScale: 1, physicalScale: 0, cooldown: 2, stats: {}, bonuses: {},
+  },
+  title: { name: text('Yeni unvan', 'New title'), description: text('', ''), icon: '👑', unlock: 'Level', value: '10', tier: null, stats: { STR: 1 }, bonuses: {} },
+  event: {
+    name: text('Yeni olay', 'New event'), description: text('', ''), icon: '🔴', weight: 10, hours: 2, requirement, xpMultiplier: 2,
+    reward: { ...reward, items: {} }, minLevel: 1,
+  },
 }
 
 /** Sub-objects of an item that are optional: the form shows a button that adds them with these defaults. */
@@ -96,6 +117,9 @@ export function AdminContent() {
   const itemContent = useQuery({ queryKey: ['admin', 'content', 'item'], queryFn: () => adminQuestsApi.content('item') })
   const partContent = useQuery({ queryKey: ['admin', 'content', 'part'], queryFn: () => adminQuestsApi.content('part'), enabled: type === 'item' })
   const setContent = useQuery({ queryKey: ['admin', 'content', 'set'], queryFn: () => adminQuestsApi.content('set'), enabled: type === 'item' })
+  const monsterContent = useQuery({ queryKey: ['admin', 'content', 'monster'], queryFn: () => adminQuestsApi.content('monster'), enabled: type === 'gate' || type === 'boss' })
+  const classContent = useQuery({ queryKey: ['admin', 'content', 'class'], queryFn: () => adminQuestsApi.content('class'), enabled: type === 'skill' })
+  const skillContent = useQuery({ queryKey: ['admin', 'content', 'skill'], queryFn: () => adminQuestsApi.content('skill'), enabled: type === 'skill' })
   const pickers = {
     sports: (sports.data ?? []).map((x) => ({ id: x.id, label: `${x.icon} ${loc(x.name, i18n.language)}` })),
     exercises: [...exerciseMap.values()].map((x) => ({ id: x.id, label: loc(x.name, i18n.language) })).sort((a, b) => a.label.localeCompare(b.label)),
@@ -103,6 +127,9 @@ export function AdminContent() {
     parts: (partContent.data ?? []).filter((x) => x.spec.itemOnly || ['head', 'torso', 'hands', 'legs', 'feet'].includes(String(x.spec.slot)))
       .map((x) => ({ id: x.key, label: `${String(x.spec.slot)} · ${loc(x.spec.name as Localized, i18n.language)}` })),
     sets: (setContent.data ?? []).map((x) => ({ id: x.key, label: loc(x.spec.name as Localized, i18n.language) })),
+    monsters: (monsterContent.data ?? []).map((x) => ({ id: x.key, label: `${String(x.spec.icon ?? '')} ${loc(x.spec.name as Localized, i18n.language)}` })),
+    classes: (classContent.data ?? []).map((x) => ({ id: x.key, label: `${String(x.spec.icon ?? '')} ${loc(x.spec.name as Localized, i18n.language)}` })),
+    skills: (skillContent.data ?? []).map((x) => ({ id: x.key, label: `${String(x.spec.icon ?? '')} ${loc(x.spec.name as Localized, i18n.language)}` })),
   }
   let parsed: Record<string, Json> | null = null
   try { parsed = editing ? JSON.parse(editing.json) as Record<string, Json> : null } catch { parsed = null }
@@ -262,15 +289,19 @@ const ENUMS: Record<string, string[]> = {
   'companion.shape': ['wolf', 'owl', 'slime', 'cat', 'drake'],
   'companion.stat': ['STR', 'END', 'AGI', 'PRE', 'FLX', 'INT', 'WIL', 'CHA', 'LUK'],
   rank: ['E', 'D', 'C', 'B', 'A', 'S'],
+  'skill.kind': ['Active', 'Passive'],
+  'skill.effect': ['Damage', 'Heal', 'Drain'],
+  'title.unlock': ['Achievement', 'Rank', 'Level', 'Boss', 'Codex'],
+  primary: ['STR', 'END', 'AGI', 'PRE', 'FLX', 'INT', 'WIL', 'CHA', 'LUK'],
 }
 /** Keys whose empty value means "none" (sent as null). */
-const NULLABLE = new Set(['slot', 'set', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date', 'color', 'color2', 'achievement', 'rank', 'event'])
+const NULLABLE = new Set(['slot', 'set', 'en', 'sportId', 'exerciseId', 'muscle', 'category', 'date', 'color', 'color2', 'achievement', 'rank', 'event', 'class', 'requires', 'tier'])
 /** Read-only values the server derives (old rows may still carry them); hidden from the form. */
 const COMPUTED_KEYS = new Set(['isEmpty'])
 
 /** Catalog options for id fields (sports, exercises) inside the form editor. */
 type Option = { id: string; label: string }
-export const PickerContext = createContext<{ sports: Option[]; exercises: Option[]; items?: Option[]; parts?: Option[]; sets?: Option[] }>({ sports: [], exercises: [] })
+export const PickerContext = createContext<{ sports: Option[]; exercises: Option[]; items?: Option[]; parts?: Option[]; sets?: Option[]; monsters?: Option[]; classes?: Option[]; skills?: Option[] }>({ sports: [], exercises: [] })
 
 /** Edits any nested settings object: numbers, text, enums, lists (add/remove rows) and sub-sections. */
 export function JsonFields({ value, onChange, path }: { value: Json; onChange: (v: Json) => void; path: string }) {
@@ -346,6 +377,9 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
     : (key === 'item' || (isIndex && parentKey === 'pieces')) && pickers.items ? pickers.items
     : key === 'part' && parentKey === 'look' && pickers.parts ? pickers.parts
     : key === 'set' && pickers.sets ? pickers.sets
+    : ((isIndex && (parentKey === 'minions' || parts[parts.length - 3] === 'waves')) || key === 'boss') && pickers.monsters ? pickers.monsters
+    : key === 'class' && pickers.classes ? pickers.classes
+    : key === 'requires' && pickers.skills ? pickers.skills
     : (key === 'category' && parentKey === 'filter') ? CATEGORIES.map((c) => ({ id: c, label: t(`quests.categories.${c}`) }))
       : (ENUMS[`${parentKey}.${enumKey}`] ?? ENUMS[enumKey])?.map((o) => ({ id: o, label: t(`admin.motivationEnums.${o}`, { defaultValue: enumKey === 'metric' ? t(`quests.metrics.${o}`) : o }) }))
   if (options && (typeof value === 'string' || value === null)) {

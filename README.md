@@ -100,6 +100,46 @@ eklenip değiştirilebilir.
 Ekipman +10'a kadar güçlendirilir. Her seviyenin başarı şansı ve maliyeti yazar; başarısız deneme eşyayı bozmaz, sadece
 altın ve taş harcar. XP iksiri, seri kalkanı ve toparlanma tonu gibi iksirlerden aynı anda en fazla üçü etkin olabilir.
 
+### Savaş
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/combat.png" alt="Kapılar" /></td>
+    <td width="50%"><img src="docs/screenshots/battle-replay.png" alt="Savaş" /></td>
+  </tr>
+  <tr>
+    <td>Kapılar, haftalık boss ve rütbe sınavı</td>
+    <td>Savaş sunucuda hesaplanır, burada adım adım oynatılır</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/classes.png" alt="Sınıflar" /></td>
+    <td><img src="docs/screenshots/skills.png" alt="Yetenekler" /></td>
+  </tr>
+  <tr>
+    <td>20. seviyede uyanış ve sınıf seçimi</td>
+    <td>Yetenek ağacı</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/titles.png" alt="Unvanlar" /></td>
+    <td><img src="docs/screenshots/codex.png" alt="Kodeks" /></td>
+  </tr>
+  <tr>
+    <td>Unvanlar</td>
+    <td>Kodeks: görülen canavarlar ve toplanan eşyalar</td>
+  </tr>
+</table>
+
+<p>
+  <img src="docs/screenshots/mobile-combat.png" alt="Mobil savaş" width="24%" />
+  <img src="docs/screenshots/event-alert.png" alt="Sistem uyarısı" width="48%" />
+</p>
+
+Kapılar gerçek antrenmanla açılır: bugün 20 dakika çalışmadan mahzene giremezsin. İçeride savaş otomatik geçer, sonucu
+avcının statları, sınıfı, yetenekleri ve yanına aldığı iksirler belirler. Girmeden önce kazanma şansı gösterilir.
+
+Herkes E rütbesinde başlar ve rütbe sadece sınavla yükselir. Sınava girmek için seviye yetmez, son bir haftada düzenli
+antrenman da gerekir. Gün içinde ara sıra bir "SİSTEM" uyarısı çıkar: birkaç saat içinde antrenman yaparsan ödül alırsın.
+
 ### İlk giriş ve görünüm
 
 <p>
@@ -259,6 +299,14 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
     <td>Ekonomi: dolaşımdaki altın ve elmas, günlük akış, fiyat çarpanı, güçlendirme olasılıkları</td>
     <td>Eşya, set ve market teklifi ekleme. Kullanıcıya eşya verme ve cüzdan düzeltme Kullanıcılar sayfasında</td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-combat.png" alt="Savaş yönetimi" /></td>
+    <td><img src="docs/screenshots/admin-gate-form.png" alt="Kapı formu" /></td>
+  </tr>
+  <tr>
+    <td>Savaş: son 14 günün özeti ve denge testi (bir savaşı sunucuda yüzlerce kez oynatır)</td>
+    <td>Canavar, kapı, boss, sınıf, yetenek, unvan ve olay ekleme</td>
+  </tr>
 </table>
 
 <details>
@@ -274,6 +322,7 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
 | <img src="docs/screenshots/admin-character-visuals.png" alt="Karakter ayarları" /> | <img src="docs/screenshots/admin-content-edit.png" alt="İçerik düzenleme" /> |
 | <img src="docs/screenshots/admin-motivation-balance.png" alt="Motivasyon dengesi" /> | <img src="docs/screenshots/achievement-detail.png" alt="Başarım detayı" /> |
 | <img src="docs/screenshots/mobile-report.png" alt="Mobil rapor" /> | <img src="docs/screenshots/mobile-login.png" alt="Mobil giriş" /> |
+| <img src="docs/screenshots/battle-result.png" alt="Savaş sonucu" /> | <img src="docs/screenshots/home-event.png" alt="Ana sayfada olay" /> |
 
 </details>
 
@@ -322,8 +371,8 @@ Proje 14 aşamada geliştiriliyor.
 | 5 | Arayüz cilası: ilk giriş rehberi, boş durumlar, erişilebilirlik, temalar, ses | Tamamlandı |
 | 6 | 3D karakter: özelleştirme, statlara göre görünüm, aura, fotoğraf modu, profil vitrini | Tamamlandı |
 | 7 | Ekipman ve ekonomi: eşyalar, setler, sandıklar, güçlendirme, yoldaşlar, iksirler, market | Tamamlandı |
-| 8 | Savaş: kapılar, boss'lar, rütbe, uyanış ve sınıflar | Sırada |
-| 9 | Sosyal: arkadaşlar, sohbet, akış | |
+| 8 | Savaş: kapılar, haftalık boss, rütbe sınavı, uyanış ve sınıflar, yetenekler, unvanlar, kodeks, rastgele olaylar | Tamamlandı |
+| 9 | Sosyal: arkadaşlar, sohbet, akış | Sırada |
 | 10 | Rekabet: lonca, liderlik tablosu, raid | |
 | 11 | Gelişmiş antrenman: GPS, kamerayla tekrar sayma, vücut ölçüleri | |
 | 12 | Sezonlar ve etkinlikler | |
@@ -370,8 +419,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 230 test
-cd frontend && npm test          # frontend: 105 test
+dotnet test                      # backend: 249 test
+cd frontend && npm test          # frontend: 110 test
 ```
 
 ### Android APK
