@@ -33,6 +33,11 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 
 ## Ekran görüntüleri
 
+<img src="docs/screenshots/home.png" alt="Ana sayfa" />
+
+Bilgisayarda solda avcı paneli durur: karakterin, seviyen, rütben ve menü. Ana sayfada günün görevleri, seri, haftanın
+boss'u, arkadaşların ve son bildirimler bir arada.
+
 ### Karakter
 
 <table>
