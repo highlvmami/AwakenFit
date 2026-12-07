@@ -70,8 +70,8 @@ public static class SeasonMath
         return (await db.SeasonEvents.AsNoTracking().Where(e => ids.Contains(e.Id)).Select(e => e.Key).ToListAsync(ct)).ToHashSet();
     }
 
-    public static EventStatus Status(SeasonEvent e, DateTimeOffset now) =>
-        now < e.StartsAt ? EventStatus.Upcoming : now < e.EndsAt ? EventStatus.Running : EventStatus.Ended;
+    public static SeasonEventStatus Status(SeasonEvent e, DateTimeOffset now) =>
+        now < e.StartsAt ? SeasonEventStatus.Upcoming : now < e.EndsAt ? SeasonEventStatus.Running : SeasonEventStatus.Ended;
 }
 
 /// <summary>Pays completed event quests (F1) and announces seasons and events when they start.</summary>

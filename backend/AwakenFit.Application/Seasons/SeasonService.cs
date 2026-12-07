@@ -21,7 +21,7 @@ public interface ISeasonService
     Task<SeasonsOverviewDto> OverviewAsync(CancellationToken ct = default);
     /// <summary>E4 — takes every reward reached on the season's pass (free; nothing is sold).</summary>
     Task<ClaimResultDto> ClaimAsync(Guid seasonId, CancellationToken ct = default);
-    Task<EventDto> EventAsync(string key, CancellationToken ct = default);
+    Task<SeasonEventDto> EventAsync(string key, CancellationToken ct = default);
     /// <summary>F1 — workout XP inside the event's window.</summary>
     Task<EventLeaderboardDto> EventLeaderboardAsync(string key, CancellationToken ct = default);
     Task<PrestigeDto> PrestigeInfoAsync(CancellationToken ct = default);
@@ -62,8 +62,8 @@ public sealed class SeasonService(
         var until = now.AddDays(UpcomingEventDays);
         var events = await db.SeasonEvents.AsNoTracking().Where(e => e.EndsAt > from && e.StartsAt < until).OrderBy(e => e.StartsAt).ToListAsync(ct);
         var participated = await ParticipatedAsync(me, ct);
-        var eventDtos = new List<EventDto>();
-        foreach (var e in events) eventDtos.Add(await EventDtoAsync(me, e, participated, now, ct));
+        var eventDtos = new List<SeasonEventDto>();
+        foreach (var e in events) eventDtos.Add(await SeasonEventDtoAsync(me, e, participated, now, ct));
 
         return new SeasonsOverviewDto(current is null ? null : await ProgressAsync(me, current, s, ct), unclaimed, eventDtos, await PrestigeInfoAsync(ct));
     }
@@ -119,20 +119,20 @@ public sealed class SeasonService(
         Items = a.Items.Concat(b.Items).GroupBy(kv => kv.Key).ToDictionary(g => g.Key, g => g.Sum(kv => kv.Value)),
     };
 
-    public async Task<EventDto> EventAsync(string key, CancellationToken ct = default)
+    public async Task<SeasonEventDto> EventAsync(string key, CancellationToken ct = default)
     {
         var me = user.RequireUserId();
         var e = await db.SeasonEvents.AsNoTracking().FirstOrDefaultAsync(x => x.Key == key, ct) ?? throw new NotFoundException("Event not found");
-        return await EventDtoAsync(me, e, await ParticipatedAsync(me, ct), clock.UtcNow, ct);
+        return await SeasonEventDtoAsync(me, e, await ParticipatedAsync(me, ct), clock.UtcNow, ct);
     }
 
-    private async Task<EventDto> EventDtoAsync(Guid me, SeasonEvent e, IReadOnlySet<string> participated, DateTimeOffset now, CancellationToken ct)
+    private async Task<SeasonEventDto> SeasonEventDtoAsync(Guid me, SeasonEvent e, IReadOnlySet<string> participated, DateTimeOffset now, CancellationToken ct)
     {
         var status = SeasonMath.Status(e, now);
-        var quests = status == EventStatus.Upcoming
+        var quests = status == SeasonEventStatus.Upcoming
             ? e.Quests.Select(q => new EventQuestProgressDto(q.Key, q.Name, q.Icon, q.Metric, q.Target, 0, false, q.Reward)).ToList()
             : await SeasonMath.QuestsAsync(db, me, e, ct);
-        return new EventDto(e.Id, e.Key, e.SeasonId, e.Name, e.Description, e.Icon, e.Color, e.StartsAt, e.EndsAt, e.XpMultiplier, status, quests,
+        return new SeasonEventDto(e.Id, e.Key, e.SeasonId, e.Name, e.Description, e.Icon, e.Color, e.StartsAt, e.EndsAt, e.XpMultiplier, status, quests,
             participated.Contains(e.Key));
     }
 

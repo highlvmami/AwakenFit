@@ -18,16 +18,16 @@ public sealed record SeasonProgressDto(SeasonDto Season, long SeasonXp, int Tier
 public sealed record EventQuestProgressDto(string Key, LocalizedText Name, string Icon, EventQuestMetric Metric, double Target, double Progress,
     bool Completed, Reward Reward);
 
-public enum EventStatus { Upcoming, Running, Ended }
+public enum SeasonEventStatus { Upcoming, Running, Ended }
 
-public sealed record EventDto(Guid Id, string Key, Guid? SeasonId, LocalizedText Name, LocalizedText Description, string Icon, string Color,
-    DateTimeOffset StartsAt, DateTimeOffset EndsAt, double XpMultiplier, EventStatus Status, IReadOnlyList<EventQuestProgressDto> Quests, bool Participated);
+public sealed record SeasonEventDto(Guid Id, string Key, Guid? SeasonId, LocalizedText Name, LocalizedText Description, string Icon, string Color,
+    DateTimeOffset StartsAt, DateTimeOffset EndsAt, double XpMultiplier, SeasonEventStatus Status, IReadOnlyList<EventQuestProgressDto> Quests, bool Participated);
 
 /// <summary>J5 — the prestige screen.</summary>
 public sealed record PrestigeDto(int Prestige, int Level, int RequiredLevel, int MaxPrestige, bool CanPrestige, double XpBonus, double NextXpBonus,
     Reward Reward, long LifetimeXp, IReadOnlyList<PrestigeRecord> History);
 
-public sealed record SeasonsOverviewDto(SeasonProgressDto? Current, IReadOnlyList<SeasonProgressDto> Unclaimed, IReadOnlyList<EventDto> Events,
+public sealed record SeasonsOverviewDto(SeasonProgressDto? Current, IReadOnlyList<SeasonProgressDto> Unclaimed, IReadOnlyList<SeasonEventDto> Events,
     PrestigeDto Prestige);
 
 public sealed record ClaimResultDto(IReadOnlyList<string> Claimed, Reward Total, SeasonProgressDto Season);

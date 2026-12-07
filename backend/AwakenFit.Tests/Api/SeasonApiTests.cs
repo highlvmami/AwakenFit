@@ -150,12 +150,14 @@ public sealed class SeasonApiTests : IClassFixture<AwakenFactory>
 
         var done = await Read(await user.PostAsync("/api/seasons/prestige", null));
         Assert.Equal(1, done["prestige"]!.GetValue<int>());
-        Assert.Equal(1, done["level"]!.GetValue<int>());
+        // Back to the bottom (quest rewards granted right after can add a level or two).
+        Assert.InRange(done["level"]!.GetValue<int>(), 1, 3);
         Assert.Equal(levelBefore, done["history"]![0]!["level"]!.GetValue<int>());
         Assert.Equal(0.02, done["xpBonus"]!.GetValue<double>(), 4);
 
         var progress = await Read(await user.GetAsync("/api/me/progress"));
-        Assert.Equal((1, 1), (progress["level"]!.GetValue<int>(), progress["prestige"]!.GetValue<int>()));
+        Assert.Equal(1, progress["prestige"]!.GetValue<int>());
+        Assert.True(progress["level"]!.GetValue<int>() < levelBefore);
         Assert.True(progress["lifetimeXp"]!.GetValue<long>() >= 60_000);
         Assert.True(progress["diamonds"]!.GetValue<long>() >= 50);
         Assert.Equal("PRESTIGE_LEVEL_LOW", await Code(await user.PostAsync("/api/seasons/prestige", null)));

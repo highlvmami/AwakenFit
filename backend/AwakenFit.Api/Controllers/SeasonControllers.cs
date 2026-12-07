@@ -21,7 +21,7 @@ public sealed class SeasonsController(ISeasonService seasons) : UserControllerBa
     public Task<ClaimResultDto> Claim(Guid id, CancellationToken ct) => seasons.ClaimAsync(id, ct);
 
     [HttpGet("events/{key}")]
-    public Task<EventDto> Event(string key, CancellationToken ct) => seasons.EventAsync(key, ct);
+    public Task<SeasonEventDto> Event(string key, CancellationToken ct) => seasons.EventAsync(key, ct);
 
     /// <summary>Workout XP earned inside the event.</summary>
     [HttpGet("events/{key}/leaderboard")]

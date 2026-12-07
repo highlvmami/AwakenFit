@@ -517,6 +517,22 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
   (`PUT/DELETE {yyyy-MM-dd}`), `/api/body/photos` (çok parçalı yükleme, `GET/DELETE {id}`); yönetim:
   `/api/admin/settings/advanced-training`, `GET /api/admin/reviews/{workoutId}/route`.
 
+## 16d. Sezonlar, etkinlikler ve prestij (Aşama 12)
+
+* Tablolar: `Seasons` (kademeler ve tekrar ödülü JSON), `SeasonEvents` (görevler JSON). `UserProgress` yeni alanlar:
+  `PrestigeLevel`, `Prestiges` (JSON geçmiş).
+* Prestij defteri bozmaz: `UserProgress.TotalXp` = defter toplamı − prestijlerde ayrılan XP. Seviye kullanan her yer bu
+  sayede değişmeden mevcut döngünün seviyesini görür. Kalıcı XP bonusu ve etkinlik çarpanı ödül hesabında
+  `EffectMultiplier`'a girer ve antrenmanın başladığı ana göre hesaplanır, yani yeniden hesaplamada da aynı çıkar.
+* Sezon kartı alımları, etkinlik görevleri ve prestij ödülleri `RewardGrants` defterine yapışkan kayıt olarak yazılır
+  (`season-pass`, `event-quest`, `prestige`); tekil indeks çift ödemeyi önler.
+* `SeasonTracker.RefreshAsync` (antrenman değişince, `CompetitionTracker` üzerinden) tamamlanan etkinlik görevlerini öder;
+  `RunDueAsync` (bildirim işçisi) başlayan sezon ve etkinlikleri herkese bir kez duyurur.
+* Kilitler: parçalardaki `Prestige` ve `Event` kuralları ile `Prestige` unvanları artık gerçek verilerle çalışır.
+* İlk açılış içeriği `SeasonSeed` ile kurulur (`Seed:Seasons=false` kapatır; testlerde kapalı).
+* API: `GET /api/seasons`, `POST /api/seasons/{id}/claim`, `GET /api/seasons/events/{key}`, `.../leaderboard`,
+  `GET/POST /api/seasons/prestige`; yönetim `/api/admin/seasons` (sezonlar, `events`, `settings`).
+
 ## 17. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).

@@ -437,7 +437,7 @@ Proje 14 aşamada geliştiriliyor.
 | 9 | Sosyal: arkadaşlar, davet kodu, QR, karşılaştırma, sohbet, akış, paylaşım kartı, bildirimler | Tamamlandı |
 | 10 | Rekabet: lonca ve lonca sohbeti, liderlik tabloları, okul/şehir ligleri, PvP, raid, dünya bossu, meydan okuma, antrenman ortağı, halı saha etiketleme | Sunucu tarafı yazıldı, arayüz sırada |
 | 11 | Gelişmiş antrenman: GPS rotası, hava bonusu, kamerayla doğrulama, sesli komut, vücut ölçüleri ve ilerleme fotoğrafları | Sunucu tarafı yazıldı, arayüz sırada |
-| 12 | Sezonlar ve etkinlikler | |
+| 12 | Sezonlar, ücretsiz sezon kartı, etkinlikler ve prestij | Sunucu tarafı yazıldı, arayüz sırada |
 | 13 | Yönetim ve operasyon: duyurular, destek, yedekleme | |
 | 14 | Son cila: widget, veri dışa aktarma, demo modu | |
 

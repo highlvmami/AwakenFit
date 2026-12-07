@@ -758,3 +758,46 @@ onaysız kaydedilmez: uygulama anlaşılanı gösterir, kullanıcı onaylar.
 * İlerleme fotoğrafları: günde en fazla 6, ön/yan/arka pozu, EXIF silinir, en uzun kenar 1600 px, AES-256-GCM ile şifreli
   saklanır. Sadece sahibi görür; arkadaşlar, akış, yönetici ve "kullanıcı gözünden" modu açamaz.
 
+## 15. Sezonlar, etkinlikler ve prestij (Aşama 12)
+
+Sezonlar ve etkinlikler Yönetim → Sezonlar'dan planlanır; prestij ve sezon kartı sınırları `seasons` ayarındadır.
+
+### Sezon ve ücretsiz sezon kartı (E4)
+
+* Sezon: tarihli bir dönem (en fazla bir yıl, sezonlar çakışmaz). **Sezon XP'si** = sezon içinde başlayan sayılan
+  antrenmanların XP'si + sezon içinde kazanılan görev, etkinlik ve rekabet ödüllerinin XP'si (sezon kartı ve prestij
+  ödülleri hariç).
+* Her `XpPerTier` sezon XP'si bir kademe açar. Kademe ödülleri "Al" ile alınır; son kademeden sonra her ek adım tekrar
+  ödülü verir (sezon başına en fazla 20). Biten sezonun ödülleri 14 gün daha alınabilir.
+* **Gerçek parayla satın alma yoktur**: tek, ücretsiz bir kart vardır.
+* İlk açılışta "Uyanış Sezonu" kurulur: 90 gün, kademe başına 1.000 sezon XP'si, 30 kademe. Her kademe 100 + 10 × kademe
+  altın, her 5. kademe 10 elmas, 10/20/30. kademeler +1 serbest puan, 15. kademe "Beyaz kapüşon", 30. kademe "Altın kılıç
+  görünümü". Sonrası her 1.000 sezon XP'si 150 altın.
+
+### Etkinlikler (F1)
+
+* Süreli (en fazla 92 gün), isteğe bağlı bir sezona bağlı. Penceresinde başlayan antrenmanların XP'si etkinlik çarpanıyla
+  (1-3) artar.
+* Etkinlik görevleri: antrenman sayısı, dakika, XP, km, aktif gün, bir hareketin tekrarı ya da bir sporun antrenman sayısı.
+  Tamamlanınca ödül kendiliğinden yazılır (bildirimle). Sadece etkinlik başladıktan sonra yapılıp kaydedilen antrenmanlar
+  sayılır.
+* En az bir etkinlik görevini bitiren "katıldı" sayılır ve o etkinliğe bağlı kozmetikleri açar (parçalarda `Event` kilidi).
+* Her etkinliğin kendi liderlik tablosu vardır (pencere içindeki antrenman XP'si).
+* Açılış etkinliği "İlk Kapı Açıldı": 14 gün, XP ×1,1; 5 antrenman (150 XP, 200 altın), 7 aktif gün (300 XP, 15 elmas,
+  +3 WIL), 100 şınav (120 XP, +2 STR). Katılanlar "İlk Kapı" çerçevesini ve arka planını açar.
+
+### Prestij (J5)
+
+| Ayar | Değer |
+|---|---|
+| Gereken seviye | en yüksek seviye (100; ayardan değişebilir) |
+| En fazla prestij | 10 |
+| Kalıcı XP bonusu | her prestij için +%2 (prestijden sonra başlayan antrenmanlara) |
+| Her prestijde ödül | 1.000 altın, 50 elmas |
+
+* Prestij seviyeyi 1'e döndürür. Seviyeden gelen serbest puanlar geri alınır (dağıtım sıfırlanır); antrenmandan gelen
+  statlar, geçmiş, başarımlar, kozmetikler, envanter ve para korunur. Ömür boyu XP ayrıca gösterilir.
+* Açılanlar: "Prestij" çerçevesi ve "Prestij salonu" arka planı (1), "Yükselmiş" çerçevesi (3); "Yeniden Doğan" (1) ve
+  "Sınırsız" (5) unvanları.
+* Oyun ilerlemesi sıfırlanırsa prestij de sıfırlanır.
+
