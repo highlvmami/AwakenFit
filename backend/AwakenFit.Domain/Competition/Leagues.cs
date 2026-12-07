@@ -30,7 +30,7 @@ public class League
         var n = (name ?? "").Trim();
         if (n.Length is < 2 or > NameMax) throw new DomainException($"Name must be 2-{NameMax} characters", "LEAGUE_INVALID");
         Name = n;
-        NormalizedName = n.ToUpperInvariant();
+        NormalizedName = Guild.Normalize(n);
         CityId = Kind == LeagueKind.School ? cityId : null;
         IsActive = active;
     }

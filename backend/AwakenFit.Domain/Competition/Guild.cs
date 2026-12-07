@@ -69,7 +69,8 @@ public class Guild
         UpdatedAt = now;
     }
 
-    public static string Normalize(string name) => name.Trim().ToUpperInvariant();
+    /// <summary>Case-insensitive in Turkish and English alike: ı/İ are folded first ("Avcıları" = "AVCILARI").</summary>
+    public static string Normalize(string name) => name.Trim().Replace('ı', 'i').Replace('İ', 'I').ToUpperInvariant();
 
     public void SetLeader(Guid userId, DateTimeOffset now)
     {

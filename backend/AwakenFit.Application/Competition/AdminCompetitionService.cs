@@ -108,7 +108,7 @@ public sealed class AdminCompetitionService(
     {
         if (r.CityId is { } city && !await db.Leagues.AnyAsync(l => l.Id == city && l.Kind == LeagueKind.City, ct))
             throw new DomainException("Unknown city", "LEAGUE_INVALID");
-        var norm = (r.Name ?? "").Trim().ToUpperInvariant();
+        var norm = Guild.Normalize(r.Name ?? "");
         if (await db.Leagues.AnyAsync(l => l.Kind == r.Kind && l.NormalizedName == norm && l.Id != id, ct))
             throw new DomainException("This name is already in the list", "LEAGUE_EXISTS");
         League league;

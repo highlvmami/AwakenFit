@@ -360,7 +360,7 @@ public sealed class CompetitionApiTests : IClassFixture<AwakenFactory>
         {
             var db = sp.GetRequiredService<AppDbContext>();
             var c = await db.Challenges.SingleAsync(x => x.Id == id);
-            db.Entry(c).Property(nameof(AwakenFit.Domain.Competition.Challenge.EndsAt)).CurrentValue = DateTimeOffset.UtcNow.AddMinutes(-1);
+            db.Entry(c).Property(nameof(AwakenFit.Domain.Competition.Challenge.EndsAt)).CurrentValue = DateTimeOffset.UtcNow; // B trained before this moment
             await db.SaveChangesAsync();
             return await sp.GetRequiredService<ICompetitionTracker>().RunDueAsync();
         });

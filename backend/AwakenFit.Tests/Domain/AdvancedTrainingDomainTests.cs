@@ -123,7 +123,8 @@ public sealed class AdvancedTrainingDomainTests
     public void Camera_verifies_when_it_saw_the_claimed_reps()
     {
         var gym = WorkoutTests.Gym();
-        var pushUp = Exercise.Create(gym.Id, "push-up", new("Şınav"), ExerciseTracking.BodyweightReps, ["chest"], null, new Dictionary<string, double>());
+        var pushUp = Exercise.Create(gym.Id, "push-up", new("Şınav"), ExerciseTracking.BodyweightReps, ["chest"], null,
+            new Dictionary<string, double> { ["STR"] = 1 });
         WorkoutInput Input(int? camera) => new(gym.Id, WorkoutTests.Now.AddHours(-1), 900, null, null, null, null, false, false, null, null, null,
             [new ExerciseInput(pushUp.Id, null, GroupType.None, null, [new SetInput(20, null, null, null, null, false), new SetInput(5, null, null, null, null, true)],
                 camera)]);

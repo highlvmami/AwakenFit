@@ -52,10 +52,10 @@ public sealed class AdvancedTrainingApiTests : IClassFixture<AwakenFactory>
 
     private static byte[] Jpeg()
     {
-        using var img = new Image<Rgb24>(64, 48);
-        for (var y = 0; y < 48; y++)
-        for (var x = 0; x < 64; x++)
-            img[x, y] = new Rgb24((byte)(x * 4), (byte)(y * 5), 120);
+        using var img = new Image<Rgb24>(160, 120);
+        for (var y = 0; y < 120; y++)
+        for (var x = 0; x < 160; x++)
+            img[x, y] = new Rgb24((byte)x, (byte)(y * 2), 120);
         using var ms = new MemoryStream();
         img.SaveAsJpeg(ms);
         return ms.ToArray();
@@ -189,7 +189,7 @@ public sealed class AdvancedTrainingApiTests : IClassFixture<AwakenFactory>
         Assert.Equal(run, session["sportId"]!.GetValue<Guid>());
         Assert.Equal(30, session["durationMinutes"]!.GetValue<int>());
 
-        Assert.Equal(0, (await Read(await c.GetAsync("/api/workouts")))["total"]!.GetValue<int>());
+        Assert.Equal(0, (await Read(await c.GetAsync("/api/workouts")))["totalCount"]!.GetValue<int>());
         Assert.Equal("VOICE_INVALID", await Code(await c.PostAsJsonAsync("/api/training/voice", new { text = " " })));
     }
 
