@@ -59,6 +59,11 @@ public static class DependencyInjection
         services.AddScoped<Notifications.INotificationService>(sp => sp.GetRequiredService<Notifications.NotificationService>());
         services.AddScoped<Notifications.INotificationJobs, Notifications.NotificationJobs>();
 
+        // Stage 12 — seasons, free season pass, events and prestige
+        services.AddScoped<Seasons.ISeasonTracker, Seasons.SeasonTracker>();
+        services.AddScoped<Seasons.ISeasonService, Seasons.SeasonService>();
+        services.AddScoped<Seasons.IAdminSeasonService, Seasons.AdminSeasonService>();
+
         // Stage 11 — GPS, weather, camera (WorkoutExtras), voice commands, body measurements and progress photos
         services.AddScoped<Workouts.IWorkoutExtras, Workouts.WorkoutExtras>();
         services.AddScoped<Workouts.IVoiceService, Workouts.VoiceService>();

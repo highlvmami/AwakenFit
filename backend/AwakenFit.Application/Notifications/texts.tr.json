@@ -139,6 +139,18 @@
     "title": "[ANTRENMAN ORTAĞI]",
     "body": "{user} ile aynı anda antrenman yaptın. Ortak bonusu kazandınız."
   },
+  "season-started": {
+    "title": "[YENİ SEZON] {season}",
+    "body": "Yeni sezon başladı. Antrenmanların sezon kartında kademe açar; ödüller tamamen ücretsiz."
+  },
+  "season-event": {
+    "title": "[ETKİNLİK BAŞLADI] {event}",
+    "body": "{event} başladı. Etkinlik görevleri ve özel ödüller seni bekliyor. Bitiş: {until}."
+  },
+  "event-quest": {
+    "title": "[ETKİNLİK GÖREVİ TAMAMLANDI]",
+    "body": "{event}: {quest} tamamlandı. Ödülün hesabına eklendi."
+  },
   "system": {
     "title": "[SİSTEM] {title}",
     "body": "{body}"

@@ -40,6 +40,8 @@ public interface ISystemSettingsService
     Task<AwakenFit.Domain.Workouts.AdvancedTrainingSettings> GetAdvancedTrainingAsync(CancellationToken ct = default);
     Task<AwakenFit.Domain.Workouts.AdvancedTrainingSettings> UpdateAdvancedTrainingAsync(AwakenFit.Domain.Workouts.AdvancedTrainingSettings value,
         CancellationToken ct = default);
+    Task<AwakenFit.Domain.Seasons.SeasonSettings> GetSeasonsAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Seasons.SeasonSettings> UpdateSeasonsAsync(AwakenFit.Domain.Seasons.SeasonSettings value, CancellationToken ct = default);
     /// <summary>Raw access for values the server generates itself (Web Push VAPID keys).</summary>
     Task<T?> GetInternalAsync<T>(string key, CancellationToken ct = default) where T : class;
     Task SetInternalAsync<T>(string key, T value, CancellationToken ct = default) where T : class;
@@ -172,6 +174,16 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
     {
         value.Validate();
         await SetAsync(AwakenFit.Domain.Workouts.AdvancedTrainingSettings.SettingKey, value, ct);
+        return value;
+    }
+
+    public Task<AwakenFit.Domain.Seasons.SeasonSettings> GetSeasonsAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Seasons.SeasonSettings>(AwakenFit.Domain.Seasons.SeasonSettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Seasons.SeasonSettings> UpdateSeasonsAsync(AwakenFit.Domain.Seasons.SeasonSettings value, CancellationToken ct = default)
+    {
+        value.Validate();
+        await SetAsync(AwakenFit.Domain.Seasons.SeasonSettings.SettingKey, value, ct);
         return value;
     }
 

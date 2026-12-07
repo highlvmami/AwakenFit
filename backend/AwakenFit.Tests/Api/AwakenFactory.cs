@@ -28,6 +28,7 @@ public sealed class AwakenFactory : WebApplicationFactory<Program>
         builder.UseSetting("Storage:Root", Path.Combine(Path.GetTempPath(), _dbName));
         builder.UseSetting("Serilog:WriteTo:1:Name", "Console");
         builder.UseSetting("Notifications:WorkerEnabled", "false");
+        builder.UseSetting("Seed:Seasons", "false");
 
         builder.ConfigureTestServices(services =>
         {

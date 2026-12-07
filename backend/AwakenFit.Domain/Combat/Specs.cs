@@ -209,7 +209,7 @@ public sealed record SkillSpec
     }
 }
 
-public enum TitleUnlockKind { Achievement, Rank, Level, Boss, Codex }
+public enum TitleUnlockKind { Achievement, Rank, Level, Boss, Codex, Prestige }
 
 /// <summary>A9 — a title. Unlocked by an achievement tier, a rank, a level, boss wins or codex completion; one is active.</summary>
 public sealed record TitleSpec
@@ -230,7 +230,7 @@ public sealed record TitleSpec
         if (string.IsNullOrWhiteSpace(Name.Tr)) throw new DomainException("Title name is required", "CONTENT_INVALID");
         if (string.IsNullOrWhiteSpace(Value)) throw new DomainException("Title unlock value is required", "CONTENT_INVALID");
         if (Unlock == TitleUnlockKind.Rank) HunterRanks.Require(Value, "value");
-        if (Unlock is TitleUnlockKind.Level or TitleUnlockKind.Boss or TitleUnlockKind.Codex && !int.TryParse(Value, out _))
+        if (Unlock is TitleUnlockKind.Level or TitleUnlockKind.Boss or TitleUnlockKind.Codex or TitleUnlockKind.Prestige && !int.TryParse(Value, out _))
             throw new DomainException("Title unlock value must be a number", "CONTENT_INVALID");
         BonusRules.Validate(Stats, Bonuses, "title");
     }

@@ -39,7 +39,8 @@ public sealed class CompetitionTracker(
     IFriendGraph graph,
     IUserDirectory users,
     INotifier notifier,
-    IRealtime realtime) : ICompetitionTracker
+    IRealtime realtime,
+    Seasons.ISeasonTracker seasons) : ICompetitionTracker
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -53,6 +54,8 @@ public sealed class CompetitionTracker(
         await ChallengesAsync(userId, s, now, rebuild, ct);
         await PartnerAsync(userId, s, now, rebuild, ct);
         await RebuildAsync(rebuild, now, ct);
+        // Stage 12 — event quests (F1) follow the same ledger.
+        await seasons.RefreshAsync(userId, ct);
     }
 
     public async Task TrackRaidAsync(Guid raidId, CancellationToken ct = default)
@@ -138,6 +141,7 @@ public sealed class CompetitionTracker(
         await db.SaveChangesAsync(ct);
 
         await RebuildAsync(rebuild, now, ct);
+        done += await seasons.RunDueAsync(ct);
         return done;
     }
 

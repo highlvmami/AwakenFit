@@ -16,6 +16,8 @@ public static class CharacterSeed
     private static UnlockRule Level(int level) => new() { Kind = UnlockKind.Level, Level = level };
     private static UnlockRule Rank(string rank) => new() { Kind = UnlockKind.Rank, Rank = rank };
     private static UnlockRule Achievement(string key) => new() { Kind = UnlockKind.Achievement, Achievement = key };
+    private static UnlockRule Prestige(int level) => new() { Kind = UnlockKind.Prestige, Prestige = level };
+    private static UnlockRule Event(string key) => new() { Kind = UnlockKind.Event, Event = key };
 
     private sealed record P(string Key, string Slot, string Tr, string En, string Shape, string? Color = null, string? Color2 = null,
         UnlockRule? Unlock = null, bool Default = false, Dictionary<string, double>? Params = null);
@@ -106,6 +108,12 @@ public static class CharacterSeed
         new("frame-rank", PartSlots.Frame, "Rütbe", "Rank", "rank", Unlock: Rank("D")),
         new("frame-flame", PartSlots.Frame, "Alev", "Flame", "flame", "#f97316", "#facc15", Unlock: Achievement("unbreakable")),
         new("frame-gold", PartSlots.Frame, "Altın", "Gold", "gold", "#facc15", "#a16207", Unlock: Achievement("all-rounder")),
+        // Stage 12 — prestige (J5) and event (F1) cosmetics
+        new("frame-prestige", PartSlots.Frame, "Prestij", "Prestige", "gold", "#c084fc", "#581c87", Unlock: Prestige(1)),
+        new("frame-prestige-3", PartSlots.Frame, "Yükselmiş", "Ascended", "flame", "#e879f9", "#7c3aed", Unlock: Prestige(3)),
+        new("bg-prestige", PartSlots.Background, "Prestij salonu", "Prestige hall", "pillars", "#0b0716", "#c084fc", Unlock: Prestige(1)),
+        new("frame-first-gate", PartSlots.Frame, "İlk Kapı", "First Gate", "neon", "#22d3ee", "#a855f7", Unlock: Event("first-gate")),
+        new("bg-first-gate", PartSlots.Background, "Açılış kapısı", "Opening gate", "gate", "#020617", "#a855f7", Unlock: Event("first-gate")),
     ];
 
     public static async Task SeedAsync(AppDbContext db, CancellationToken ct = default)

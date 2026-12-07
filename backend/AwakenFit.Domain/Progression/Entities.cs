@@ -21,6 +21,15 @@ public class UserProgress
     public DateTimeOffset? ResetAt { get; private set; }
     /// <summary>Highest level whose level-up cinematic (H3) the client has shown.</summary>
     public int AcknowledgedLevel { get; private set; } = 1;
+    /// <summary>J5 — prestige level and the history behind it. <see cref="TotalXp"/> counts XP since the last prestige.</summary>
+    public int PrestigeLevel { get; private set; }
+    public List<Seasons.PrestigeRecord> Prestiges { get; private set; } = new();
+
+    /// <summary>XP set aside by prestiges; the ledger total minus this is the current cycle's XP.</summary>
+    public long PrestigeXp => Prestiges.Sum(p => p.Xp);
+
+    /// <summary>All XP ever earned (the ledger total).</summary>
+    public long LifetimeXp => TotalXp + PrestigeXp;
     public DateTimeOffset UpdatedAt { get; private set; }
 
     private UserProgress() { }
@@ -70,9 +79,29 @@ public class UserProgress
         AcknowledgedLevel = Math.Clamp(level, 1, current);
     }
 
+    /// <summary>
+    /// J5 — prestige: the level starts again from 1 (free points are refunded because they come from levels); training
+    /// stats, history, achievements and cosmetics stay. Returns the new prestige level.
+    /// </summary>
+    public int Prestige(int requiredLevel, int maxPrestige, LevelingBalance b, DateTimeOffset now)
+    {
+        var level = Leveling.FromTotalXp(TotalXp, b).Level;
+        if (level < requiredLevel) throw new DomainException($"Prestige opens at level {requiredLevel}", "PRESTIGE_LEVEL_LOW");
+        if (PrestigeLevel >= maxPrestige) throw new DomainException("Highest prestige reached", "PRESTIGE_MAX");
+        PrestigeLevel++;
+        Prestiges = [.. Prestiges, new Seasons.PrestigeRecord(PrestigeLevel, level, TotalXp, now)];
+        TotalXp = 0;
+        Allocated = new();
+        AcknowledgedLevel = 1;
+        UpdatedAt = now;
+        return PrestigeLevel;
+    }
+
     /// <summary>Game progress reset: totals and allocations go, earlier workouts stop counting.</summary>
     public void Reset(DateTimeOffset now)
     {
+        PrestigeLevel = 0;
+        Prestiges = new();
         TotalXp = 0;
         TrainingProgress = new();
         Allocated = new();

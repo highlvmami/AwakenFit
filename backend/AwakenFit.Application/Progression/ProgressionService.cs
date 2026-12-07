@@ -223,6 +223,12 @@ public sealed class ProgressionService(
         var mb = mctx.Balance;
         // Stage 11 — weather (I11) and camera (B2) bonuses.
         var adv = await settings.GetAdvancedTrainingAsync(ct);
+        // Stage 12 — permanent prestige XP bonus (J5) and season event multipliers (F1).
+        var seasonSettings = await settings.GetSeasonsAsync(ct);
+        var seasonEvents = await db.SeasonEvents.AsNoTracking().Where(e => e.XpMultiplier > 1)
+            .Select(e => new { e.StartsAt, e.EndsAt, e.XpMultiplier }).ToListAsync(ct);
+        double SeasonXp(DateTimeOffset at) => seasonEvents.Where(e => at >= e.StartsAt && at < e.EndsAt).Aggregate(1.0, (m, e) => m * e.XpMultiplier)
+            * AwakenFit.Domain.Seasons.PrestigeRules.XpMultiplier(progress.Prestiges, at, seasonSettings.Prestige.XpBonusPerPrestige);
         string? Held(Workout w) => w.ReviewStatus switch
         {
             ReviewStatus.PendingReview => HeldPending,
@@ -277,7 +283,7 @@ public sealed class ProgressionService(
                 {
                     StreakMultiplier = StreakCalculator.XpMultiplier(streakLength, mb.Streak),
                     // J3 sleep effect × J4 XP potions active when the workout started.
-                    EffectMultiplier = (sleep?.XpMultiplier ?? 1) * effects.XpAt(w.StartedAt) * EventXp(w.StartedAt),
+                    EffectMultiplier = (sleep?.XpMultiplier ?? 1) * effects.XpAt(w.StartedAt) * EventXp(w.StartedAt) * SeasonXp(w.StartedAt),
                     TimeOfDayXp = timeOfDay ? mb.TimeOfDay.BonusXp : 0,
                     TimeOfDayWil = timeOfDay ? mb.TimeOfDay.WilProgress : 0,
                     StreakWil = counted && firstToday && streakLength >= 2 ? mb.Streak.WilPerDay : 0,
@@ -538,7 +544,8 @@ public sealed class ProgressionService(
         foreach (var r in counted) stats = StatMap.Add(stats, r.StatProgress);
         foreach (var a in adjustments) stats = StatMap.Add(stats, a.StatProgress);
         foreach (var g in grants) stats = StatMap.Add(stats, g.StatProgress);
-        progress.SetTotals(counted.Sum(r => r.Xp) + adjustments.Sum(a => a.Xp) + grants.Sum(g => g.Xp), stats,
+        // J5 — XP set aside by prestiges does not count towards the current level.
+        progress.SetTotals(counted.Sum(r => r.Xp) + adjustments.Sum(a => a.Xp) + grants.Sum(g => g.Xp) - progress.PrestigeXp, stats,
             adjustments.Sum(a => a.BonusPoints) + grants.Sum(g => g.BonusPoints), now);
         // E1 — wallet = reward grants + workout gold + market, chest, enhancement and admin transactions.
         var wallet = await db.WalletTransactions.AsNoTracking().Where(t => t.UserId == progress.UserId)
@@ -635,7 +642,7 @@ public sealed class ProgressionService(
             DerivedStats.Compute(totals, level.Level, b.Derived, bonuses).Select(DerivedValueDto.From).ToList(),
             StatMap.Codes.ToDictionary(c => c, c => (IReadOnlyList<StatEffectDto>)DerivedStats.EffectOfOnePoint(c, totals, level.Level, b.Derived, bonuses)
                 .Select(e => new StatEffectDto(e.Key, e.Delta)).ToList()),
-            p.ResetAt, p.Gold, p.Diamonds, statMultiplier);
+            p.ResetAt, p.Gold, p.Diamonds, statMultiplier, p.PrestigeLevel, p.LifetimeXp);
     }
 
     private static List<StatHistoryPoint> History(string code, IReadOnlyList<WorkoutReward> rewards,

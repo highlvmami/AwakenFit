@@ -139,6 +139,18 @@
     "title": "[TRAINING PARTNER]",
     "body": "You trained at the same time as {user}. You both earned the partner bonus."
   },
+  "season-started": {
+    "title": "[NEW SEASON] {season}",
+    "body": "A new season has begun. Your workouts unlock tiers on the season pass; every reward is free."
+  },
+  "season-event": {
+    "title": "[EVENT STARTED] {event}",
+    "body": "{event} has begun. Event quests and special rewards are waiting. Ends: {until}."
+  },
+  "event-quest": {
+    "title": "[EVENT QUEST COMPLETE]",
+    "body": "{event}: {quest} completed. Your reward has been added."
+  },
   "system": {
     "title": "[SYSTEM] {title}",
     "body": "{body}"

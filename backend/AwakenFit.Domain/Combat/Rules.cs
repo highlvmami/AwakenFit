@@ -113,7 +113,7 @@ public static class RandomEvents
 }
 
 /// <summary>What a title check needs to know about the hunter.</summary>
-public sealed record TitleContext(IReadOnlyCollection<string> AchievementTiers, string Rank, int Level, int BossWins, double CodexPercent);
+public sealed record TitleContext(IReadOnlyCollection<string> AchievementTiers, string Rank, int Level, int BossWins, double CodexPercent, int Prestige = 0);
 
 public static class Titles
 {
@@ -125,6 +125,7 @@ public static class Titles
         TitleUnlockKind.Level => c.Level >= int.Parse(t.Value, CultureInfo.InvariantCulture),
         TitleUnlockKind.Boss => c.BossWins >= int.Parse(t.Value, CultureInfo.InvariantCulture),
         TitleUnlockKind.Codex => c.CodexPercent >= int.Parse(t.Value, CultureInfo.InvariantCulture),
+        TitleUnlockKind.Prestige => c.Prestige >= int.Parse(t.Value, CultureInfo.InvariantCulture),
         _ => false,
     };
 }

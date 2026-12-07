@@ -213,6 +213,8 @@ internal sealed class UserProgressConfiguration : IEntityTypeConfiguration<UserP
         b.Property(p => p.UserId).ValueGeneratedNever();
         b.Property(p => p.TrainingProgress).AsJson().HasMaxLength(1000);
         b.Property(p => p.Allocated).AsJson().HasMaxLength(1000);
+        // J5 — prestige history.
+        b.Property(p => p.Prestiges).AsJson().HasMaxLength(4000);
     }
 }
 
@@ -317,5 +319,45 @@ internal sealed class ProgressPhotoConfiguration : IEntityTypeConfiguration<Awak
         b.Property(x => x.Note).HasMaxLength(AwakenFit.Domain.Body.ProgressPhoto.NoteMax);
         b.Property(x => x.Path).HasMaxLength(200);
         b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+// Stage 12 — seasons and events (F1, E4).
+
+internal sealed class SeasonConfiguration : IEntityTypeConfiguration<AwakenFit.Domain.Seasons.Season>
+{
+    public void Configure(EntityTypeBuilder<AwakenFit.Domain.Seasons.Season> b)
+    {
+        b.ToTable("Seasons");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.Property(x => x.Key).HasMaxLength(40);
+        b.HasIndex(x => x.Key).IsUnique();
+        b.HasIndex(x => new { x.StartsAt, x.EndsAt });
+        b.Property(x => x.Name).AsJson().HasMaxLength(400);
+        b.Property(x => x.Description).AsJson().HasMaxLength(2000);
+        b.Property(x => x.Icon).HasMaxLength(16);
+        b.Property(x => x.Color).HasMaxLength(7);
+        b.Property(x => x.Tiers).AsJson();
+        b.Property(x => x.RepeatReward).AsJson().HasMaxLength(1000);
+    }
+}
+
+internal sealed class SeasonEventConfiguration : IEntityTypeConfiguration<AwakenFit.Domain.Seasons.SeasonEvent>
+{
+    public void Configure(EntityTypeBuilder<AwakenFit.Domain.Seasons.SeasonEvent> b)
+    {
+        b.ToTable("SeasonEvents");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.Property(x => x.Key).HasMaxLength(40);
+        b.HasIndex(x => x.Key).IsUnique();
+        b.HasIndex(x => new { x.StartsAt, x.EndsAt });
+        b.Property(x => x.Name).AsJson().HasMaxLength(400);
+        b.Property(x => x.Description).AsJson().HasMaxLength(2000);
+        b.Property(x => x.Icon).HasMaxLength(16);
+        b.Property(x => x.Color).HasMaxLength(7);
+        b.Property(x => x.Quests).AsJson();
+        b.HasOne<AwakenFit.Domain.Seasons.Season>().WithMany().HasForeignKey(x => x.SeasonId).OnDelete(DeleteBehavior.SetNull);
     }
 }

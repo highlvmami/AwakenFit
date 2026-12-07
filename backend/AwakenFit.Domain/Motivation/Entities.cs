@@ -165,10 +165,14 @@ public static class GrantKinds
     public const string Challenge = "challenge";
     public const string Partner = "partner";
     public const string Team = "team";
+    /// <summary>Stage 12 — season pass claims (E4), event quests (F1) and prestige rewards (J5).</summary>
+    public const string SeasonPass = "season-pass";
+    public const string EventQuest = "event-quest";
+    public const string Prestige = "prestige";
 
     /// <summary>Once earned these are never taken back (badges, milestones, claimed bonuses).</summary>
     public static bool IsSticky(string kind) => kind is Achievement or Chain or StreakMilestone or DailyBonus or Goal or Admin or Hidden
-        or Gate or Boss or Exam or Codex or Event or Invite or GuildQuest or Raid or WorldBoss or Pvp or Challenge or Partner or Team;
+        or Gate or Boss or Exam or Codex or Event or Invite or GuildQuest or Raid or WorldBoss or Pvp or Challenge or Partner or Team or SeasonPass or EventQuest or Prestige;
 }
 
 /// <summary>A reward that entered the progression ledger from a motivation source.</summary>

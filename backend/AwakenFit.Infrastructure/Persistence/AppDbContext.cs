@@ -69,6 +69,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AwakenFit.Domain.Social.FeedReaction> FeedReactions => Set<AwakenFit.Domain.Social.FeedReaction>();
     public DbSet<AwakenFit.Domain.Notifications.Notification> Notifications => Set<AwakenFit.Domain.Notifications.Notification>();
     public DbSet<AwakenFit.Domain.Notifications.PushSubscription> PushSubscriptions => Set<AwakenFit.Domain.Notifications.PushSubscription>();
+    public DbSet<AwakenFit.Domain.Seasons.Season> Seasons => Set<AwakenFit.Domain.Seasons.Season>();
+    public DbSet<AwakenFit.Domain.Seasons.SeasonEvent> SeasonEvents => Set<AwakenFit.Domain.Seasons.SeasonEvent>();
     public DbSet<AwakenFit.Domain.Workouts.WorkoutRoute> WorkoutRoutes => Set<AwakenFit.Domain.Workouts.WorkoutRoute>();
     public DbSet<AwakenFit.Domain.Body.BodyMeasurement> BodyMeasurements => Set<AwakenFit.Domain.Body.BodyMeasurement>();
     public DbSet<AwakenFit.Domain.Body.ProgressPhoto> ProgressPhotos => Set<AwakenFit.Domain.Body.ProgressPhoto>();

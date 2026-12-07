@@ -51,6 +51,7 @@ public static class DbInitializer
         await Seed.CharacterSeed.SeedAsync(db, ct);
         await Seed.EconomySeed.SeedAsync(db, ct);
         await Seed.CombatSeed.SeedAsync(db, ct);
+        if (sp.GetRequiredService<IOptions<SeedOptions>>().Value.Seasons) await Seed.SeasonSeed.SeedAsync(db, ct);
 
         await SeedAdminAsync(sp, logger);
     }

@@ -66,6 +66,9 @@ public interface IAppDbContext
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }
     DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters { get; }
+    // Stage 12 — seasons, season pass and events
+    DbSet<AwakenFit.Domain.Seasons.Season> Seasons { get; }
+    DbSet<AwakenFit.Domain.Seasons.SeasonEvent> SeasonEvents { get; }
     // Stage 11 — GPS routes (B1), body measurements and progress photos (F2)
     DbSet<AwakenFit.Domain.Workouts.WorkoutRoute> WorkoutRoutes { get; }
     DbSet<AwakenFit.Domain.Body.BodyMeasurement> BodyMeasurements { get; }

@@ -51,4 +51,10 @@ public static class AuditActions
     public const string WorldBossCancelled = "competition.world-boss-cancelled";
     public const string LeagueSaved = "competition.league-saved";
     public const string PvpAdjusted = "competition.pvp-adjusted";
+    public const string SeasonCreated = "seasons.season-created";
+    public const string SeasonUpdated = "seasons.season-updated";
+    public const string SeasonDeleted = "seasons.season-deleted";
+    public const string EventCreated = "seasons.event-created";
+    public const string EventUpdated = "seasons.event-updated";
+    public const string EventDeleted = "seasons.event-deleted";
 }

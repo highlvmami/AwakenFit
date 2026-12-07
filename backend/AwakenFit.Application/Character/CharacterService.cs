@@ -205,8 +205,9 @@ public sealed class CharacterService(
             .Select(g => g.SourceId!.Value).Distinct().ToListAsync(ct);
         var achievementKeys = (await content.ActiveAsync<AchievementSpec>(ContentTypes.Achievement, ct))
             .Where(a => achievementIds.Contains(a.Id)).Select(a => a.Key).ToHashSet();
-        // Prestige (J5) and events (F1) arrive in stage 12.
-        return new UnlockContext(level, await RankAsync(uid, ct), achievementKeys, 0, new HashSet<string>());
+        // Stage 12 — prestige (J5) and the events the user took part in (F1).
+        var prestige = await db.UserProgress.AsNoTracking().Where(p => p.UserId == uid).Select(p => p.PrestigeLevel).FirstOrDefaultAsync(ct);
+        return new UnlockContext(level, await RankAsync(uid, ct), achievementKeys, prestige, await Seasons.SeasonMath.ParticipatedAsync(db, uid, ct));
     }
 
     private async Task<CharacterDto> BuildAsync(Guid uid, CancellationToken ct)

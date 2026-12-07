@@ -25,4 +25,6 @@ public sealed class SeedOptions
     public string? AdminEmail { get; set; }
     public string? AdminUserName { get; set; }
     public string? AdminPassword { get; set; }
+    /// <summary>Stage 12 — create the starter season and opening event on first start-up (off in tests).</summary>
+    public bool Seasons { get; set; } = true;
 }

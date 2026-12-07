@@ -637,7 +637,9 @@ public sealed partial class CombatService(
         var codex = await CodexAsync(uid, ct);
         var percent = codex.Categories.Sum(x => x.Total) == 0 ? 0
             : Codex.Percent(codex.Categories.Sum(x => x.Found), codex.Categories.Sum(x => x.Total));
-        return new TitleContext(tiers, state.Rank, level, bossWins, percent);
+        // J5 — prestige titles.
+        var prestige = await db.UserProgress.AsNoTracking().Where(p => p.UserId == uid).Select(p => p.PrestigeLevel).FirstOrDefaultAsync(ct);
+        return new TitleContext(tiers, state.Rank, level, bossWins, percent, prestige);
     }
 
     public async Task<TitlesDto> GetTitlesAsync(CancellationToken ct = default)

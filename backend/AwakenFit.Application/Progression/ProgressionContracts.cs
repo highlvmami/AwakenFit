@@ -35,7 +35,9 @@ public sealed record ProgressDto(
     DateTimeOffset? ResetAt,
     long Gold = 0,
     long Diamonds = 0,
-    double StatMultiplier = 1);
+    double StatMultiplier = 1,
+    int Prestige = 0,
+    long LifetimeXp = 0);
 
 public sealed record RecordHitDto(string Kind, Guid SourceId, string Type, double Value, double Previous);
 

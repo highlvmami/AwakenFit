@@ -206,6 +206,11 @@ public static class CombatSeed
 
     public static readonly (string Key, TitleSpec Spec)[] Titles =
     [
+        // Stage 12 — J5 prestige titles
+        ("title-prestige", Title("Yeniden Doğan", "Reborn", "İlk kez prestij yap.", "Prestige for the first time.", "🔱", TitleUnlockKind.Prestige, "1",
+            S(("WIL", 2)), B())),
+        ("title-prestige-5", Title("Sınırsız", "Limitless", "5. prestije ulaş.", "Reach prestige 5.", "♾️", TitleUnlockKind.Prestige, "5",
+            S(("WIL", 2), ("STR", 1), ("END", 1)), B())),
         ("title-awakened", Title("Uyanmış", "The Awakened", "20. seviyeye ulaş.", "Reach level 20.", "🌅", TitleUnlockKind.Level, "20",
             S(("WIL", 1)), B(("maxMp", 10)))),
         ("title-d-hunter", Title("D rütbe avcı", "D-rank hunter", "D rütbesine yüksel.", "Rise to D rank.", "🟢", TitleUnlockKind.Rank, "D",
