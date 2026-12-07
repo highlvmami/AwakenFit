@@ -16,6 +16,8 @@ jobs:
       - run: dotnet restore AwakenFit.sln
       - run: dotnet build AwakenFit.sln --no-restore -c Release
       - run: dotnet test AwakenFit.sln --no-build -c Release --logger "console;verbosity=normal"
+      # Every model change needs a migration (commit with "[gen-migration:Name]" to have CI write it).
+      - run: dotnet tool restore && dotnet ef migrations has-pending-model-changes -p backend/AwakenFit.Infrastructure -s backend/AwakenFit.Api
 
   frontend:
     runs-on: ubuntu-latest

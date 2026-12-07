@@ -1,0 +1,38 @@
+# Generates an EF Core migration when a commit message contains "[gen-migration:Name]" and pushes it back to the branch.
+# Used because the migration must match the exact model the CI compiler sees (no local .NET SDK needed).
+name: Generate EF migration
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    if: contains(github.event.head_commit.message, '[gen-migration:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet tool restore
+      - name: Add migration
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          NAME=$(printf '%s' "$MSG" | sed -n 's/.*\[gen-migration:\([A-Za-z0-9]*\)\].*/\1/p' | head -1)
+          test -n "$NAME"
+          dotnet ef migrations add "$NAME" -p backend/AwakenFit.Infrastructure -s backend/AwakenFit.Api -o Persistence/Migrations
+          dotnet ef migrations has-pending-model-changes -p backend/AwakenFit.Infrastructure -s backend/AwakenFit.Api
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/AwakenFit.Infrastructure/Persistence/Migrations
+          git commit -m "EF migration from CI [skip gen]"
+          git push
