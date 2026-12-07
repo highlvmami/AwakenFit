@@ -275,6 +275,10 @@ public sealed class AdminOpsSettings
     public int MaxSuspendDays { get; set; } = 365;
     /// <summary>P2 — lifetime of a read-only view-as-user token.</summary>
     public int ViewAsMinutes { get; set; } = 15;
+    /// <summary>G8 — days between "delete my account" and the actual deletion (the user can cancel meanwhile).</summary>
+    public int DeletionGraceDays { get; set; } = 7;
+    /// <summary>G8 — one data export per this many minutes per user.</summary>
+    public int ExportCooldownMinutes { get; set; } = 10;
     /// <summary>Default banner life when an announcement does not say.</summary>
     public int AnnouncementDefaultDays { get; set; } = 7;
     public SupportSettings Support { get; set; } = new();
@@ -286,6 +290,8 @@ public sealed class AdminOpsSettings
         if (ModeratorMaxSuspendDays is < 0 or > 365 || MaxSuspendDays is < 1 or > 3650 || ModeratorMaxSuspendDays > MaxSuspendDays)
             throw new DomainException("Suspension limits are out of range", "SETTINGS_INVALID");
         if (ViewAsMinutes is < 1 or > 120) throw new DomainException("View-as minutes must be 1-120", "SETTINGS_INVALID");
+        if (DeletionGraceDays is < 1 or > 60) throw new DomainException("Deletion grace must be 1-60 days", "SETTINGS_INVALID");
+        if (ExportCooldownMinutes is < 0 or > 1440) throw new DomainException("Export cooldown must be 0-1440 minutes", "SETTINGS_INVALID");
         if (AnnouncementDefaultDays is < 1 or > 90) throw new DomainException("Banner days must be 1-90", "SETTINGS_INVALID");
         Support.Validate();
     }

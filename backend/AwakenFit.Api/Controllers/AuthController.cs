@@ -11,8 +11,26 @@ namespace AwakenFit.Api.Controllers;
 [ApiController]
 [Route("api/auth")]
 [Produces("application/json")]
-public sealed class AuthController(IAuthService auth, ICurrentUser currentUser) : ControllerBase
+public sealed class AuthController(IAuthService auth, ICurrentUser currentUser, Demo.DemoService demo) : ControllerBase
 {
+    /// <summary>R1 — is the "Try the demo" button on?</summary>
+    [HttpGet("demo")]
+    [AllowAnonymous]
+    public async Task<object> DemoAvailable(CancellationToken ct) => new { enabled = await demo.EnabledAsync(HttpContext.RequestServices, ct) };
+
+    /// <summary>R1 — one tap into the shared demo account (built on first use, a few seconds). 404 FEATURE_DISABLED when off.</summary>
+    [HttpPost("demo")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType<AuthResponse>(200)]
+    [ProducesResponseType<ApiError>(404)]
+    public async Task<ActionResult<AuthResponse>> Demo(CancellationToken ct)
+    {
+        if (!await demo.EnabledAsync(HttpContext.RequestServices, ct)) throw new FeatureDisabledException(AwakenFit.Domain.FeatureFlags.FeatureKeys.Demo);
+        var id = await demo.EnsureAsync(ct);
+        return Issue(await auth.LoginDemoAsync(id, ClientInfo(), ct));
+    }
+
     /// <summary>Create an account (e-mail + username + password) and sign in.</summary>
     /// <remarks>
     /// Example body: <c>{ "email": "jinwoo@example.com", "userName": "jinwoo", "password": "Hunter123", "acceptPrivacy": true, "language": "tr" }</c>

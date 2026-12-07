@@ -33,6 +33,8 @@ services:
       Seed__AdminUserName: ${ADMIN_USERNAME:-admin}
       Seed__AdminPassword: ${ADMIN_PASSWORD:-}
       Authentication__Google__ClientIds__0: ${GOOGLE_CLIENT_ID:-}
+      # R1 — "Try the demo" button without touching the admin panel (works offline on a local server).
+      Demo__Enabled: ${DEMO_ENABLED:-false}
       # O3 — the admin panel lists the nightly backups from this read-only folder.
       Backups__Directory: /backups
       Backups__RetentionDays: ${BACKUP_KEEP_DAYS:-14}

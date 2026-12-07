@@ -20,4 +20,10 @@ public class ApplicationUser : IdentityUser<Guid>
 
     /// <summary>When the user accepted the privacy notice (KVKK aydınlatma metni).</summary>
     public DateTimeOffset? PrivacyAcceptedAt { get; set; }
+
+    /// <summary>G7 — the account was created by Google sign-in with a generated username; the app asks for a real one once.</summary>
+    public bool NeedsUserName { get; set; }
+
+    /// <summary>R1 — the shared demo account (password, Google, export and deletion are locked; reset with one command).</summary>
+    public bool IsDemo { get; set; }
 }

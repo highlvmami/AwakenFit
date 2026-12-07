@@ -97,3 +97,18 @@ internal sealed class SupportMessageConfiguration : IEntityTypeConfiguration<Sup
         b.HasIndex(x => new { x.TicketId, x.CreatedAt });
     }
 }
+
+// Stage 14 — G8 account deletion requests.
+internal sealed class AccountDeletionConfiguration : IEntityTypeConfiguration<AwakenFit.Domain.Users.AccountDeletion>
+{
+    public void Configure(EntityTypeBuilder<AwakenFit.Domain.Users.AccountDeletion> b)
+    {
+        b.ToTable("AccountDeletions");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.Property(x => x.Reason).HasMaxLength(500);
+        b.HasIndex(x => new { x.UserId, x.RequestedAt });
+        b.HasIndex(x => x.ScheduledFor);
+        b.Ignore(x => x.IsPending);
+    }
+}

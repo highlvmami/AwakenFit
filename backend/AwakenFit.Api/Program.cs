@@ -31,6 +31,20 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
+// Stage 14 — performance: compressed JSON and static files (Brotli, then gzip), also over HTTPS behind the proxy.
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
+    o.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+    o.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Concat(["image/svg+xml", "application/manifest+json"]);
+});
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(o =>
+    o.Level = System.IO.Compression.CompressionLevel.Fastest);
+builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(o =>
+    o.Level = System.IO.Compression.CompressionLevel.Fastest);
+// R1 — the demo account (built on first use, reset with --reset-demo or the admin panel).
+builder.Services.AddSingleton<AwakenFit.Api.Demo.DemoService>();
 builder.Services.AddAwakenRateLimits(builder.Configuration);
 
 // ---------- Realtime (spec §1): SignalR for chat, notifications and presence ----------
@@ -133,8 +147,24 @@ if (!app.Configuration.GetValue("Database:SkipInitialization", false))
     await app.Services.GetRequiredService<AwakenFit.Infrastructure.Social.WebPushSender>().InitializeAsync(app.Services);
 }
 
+// R1 — "dotnet AwakenFit.Api.dll --reset-demo" rebuilds the demo account and exits (docker: docker compose run --rm api --reset-demo).
+if (args.Contains("--reset-demo"))
+{
+    await app.Services.GetRequiredService<AwakenFit.Api.Demo.DemoService>().ResetAsync();
+    Console.WriteLine("Demo account reset.");
+    return;
+}
+
 // ---------- Pipeline ----------
 app.UseForwardedHeaders();
+app.UseResponseCompression();
+// Token responses are never compressed (BREACH-style attacks need compression plus a secret in the body).
+app.Use((ctx, next) =>
+{
+    if (ctx.Request.Path.StartsWithSegments("/api/auth") && ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpsCompressionFeature>() is { } f)
+        f.Mode = Microsoft.AspNetCore.Http.Features.HttpsCompressionMode.DoNotCompress;
+    return next(ctx);
+});
 app.UseSerilogRequestLogging(o =>
     // Path only, never the query string (it can carry tokens).
     o.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0} ms");

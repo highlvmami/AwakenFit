@@ -68,4 +68,14 @@ public static class AuditActions
     public const string UserViewedAs = "user.viewed-as";
     public const string TicketReplied = "support.replied";
     public const string TicketStatusChanged = "support.status-changed";
+    // Stage 14 — accounts and privacy
+    public const string GoogleLinked = "account.google-linked";
+    public const string GoogleUnlinked = "account.google-unlinked";
+    public const string PasswordSet = "account.password-set";
+    public const string UserNameChosen = "account.username-chosen";
+    public const string DataExported = "account.data-exported";
+    public const string DeletionRequested = "account.deletion-requested";
+    public const string DeletionCancelled = "account.deletion-cancelled";
+    public const string AccountDeleted = "account.deleted";
+    public const string DemoReset = "demo.reset";
 }

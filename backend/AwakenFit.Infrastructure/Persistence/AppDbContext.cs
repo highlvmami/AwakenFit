@@ -69,6 +69,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AwakenFit.Domain.Social.FeedReaction> FeedReactions => Set<AwakenFit.Domain.Social.FeedReaction>();
     public DbSet<AwakenFit.Domain.Notifications.Notification> Notifications => Set<AwakenFit.Domain.Notifications.Notification>();
     public DbSet<AwakenFit.Domain.Notifications.PushSubscription> PushSubscriptions => Set<AwakenFit.Domain.Notifications.PushSubscription>();
+    public DbSet<AwakenFit.Domain.Users.AccountDeletion> AccountDeletions => Set<AwakenFit.Domain.Users.AccountDeletion>();
     public DbSet<AwakenFit.Domain.Operations.Announcement> Announcements => Set<AwakenFit.Domain.Operations.Announcement>();
     public DbSet<AwakenFit.Domain.Operations.BulkGrant> BulkGrants => Set<AwakenFit.Domain.Operations.BulkGrant>();
     public DbSet<AwakenFit.Domain.Operations.AdminJobReceipt> AdminJobReceipts => Set<AwakenFit.Domain.Operations.AdminJobReceipt>();

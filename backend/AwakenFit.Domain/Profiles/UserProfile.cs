@@ -58,6 +58,9 @@ public class UserProfile
         InvitedById ??= inviter;
     }
 
+    /// <summary>G8 — the inviter deleted their account.</summary>
+    public void ForgetInviter() => InvitedById = null;
+
     public void MarkInviteRewarded(DateTimeOffset now) => InviteRewardedAt ??= now;
 
     public void Seen(DateTimeOffset now)

@@ -568,6 +568,27 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
   `/api/admin/backups`, `/api/admin/settings/admin-ops`. Feature flag yönetimi (O6) Aşama 1'den beri
   `/api/admin/feature-flags`'te.
 
+## 16f. Hesap, gizlilik, demo ve performans (Aşama 14)
+
+* **G7**: `ApplicationUser` yeni alanlar `NeedsUserName`, `IsDemo`. `UserDto` artık `HasPassword`, `GoogleLinked`,
+  `NeedsUserName`, `DeletionScheduledFor`, `IsDemo` taşır. `AccountLinkService` bağlama/kaldırma, ilk şifre ve tek seferlik
+  kullanıcı adı seçimini yapar. Testlerde `FakeGoogleValidator` `google|sub|email|1` biçimindeki anahtarları kabul eder.
+* **G8**: `AccountDeletions` tablosu. Dışa aktarma ve silme EF modelini dolaşır (`UserRows`): `UserId`, `OwnerId`,
+  `SenderId`, `RequesterId`… adlı Guid kolonu olan her tablo kişinin kabul edilir. Böylece sonraki aşamalarda eklenen
+  tablolar kod değişmeden kapsanır. Dışa aktarmada `byte[]`, `*Hash`, `*Path` ve push anahtarları bir
+  `JsonTypeInfo` düzenleyicisiyle çıkarılır. Silme `AccountPurger` ile yapılır (lonca devri, dosyalar, satırlar, Identity
+  kullanıcısı, oturum önbelleği). `AccountDeletionJobs.RunDueAsync` bildirim işçisinin 5 dakikalık döngüsünde çalışır.
+* **R1**: `DemoService` (Api katmanı) hesabı ve üç arkadaşı oluşturur, antrenmanları doğrudan `Workout.Create` ile yazar
+  (7 günlük geriye tarihleme sınırı demo için genişletilir) ve `RebuildAsync` ile ödüllere çevirir. Stat, ekipman, sınıf,
+  savaş ve lonca adımları gerçek servislerle, demo kullanıcısı adına çalışır: ayrı bir kapsamda, akışı bastırılmış
+  `ExecutionContext` içinde sahte bir `HttpContext` kurulur, böylece çağıran isteğe dokunulmaz. Başarısız bir adım
+  loglanıp atlanır. Giriş `POST /api/auth/demo` (`auth.demo` bayrağı ya da `Demo:Enabled`), sıfırlama
+  `--reset-demo` komut satırı argümanı ya da `POST /api/admin/demo/reset`.
+* **Performans**: JSON ve statik dosyalar için Brotli/gzip yanıt sıkıştırma (`/api/auth` yanıtları BREACH'e karşı
+  sıkıştırılmaz). `/assets` dosyaları zaten bir yıl `immutable` önbelleklenir.
+* API: `POST/DELETE /api/me/google`, `POST /api/me/password/set`, `PUT /api/me/username`, `GET /api/me/export`,
+  `GET/POST/DELETE /api/me/deletion`, `GET/POST /api/auth/demo`; yönetim `/api/admin/deletions`, `/api/admin/demo`.
+
 ## 17. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).

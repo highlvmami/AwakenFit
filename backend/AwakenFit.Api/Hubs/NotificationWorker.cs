@@ -30,6 +30,9 @@ public sealed class NotificationWorker(IServiceScopeFactory scopes, IConfigurati
                     var competition = scope.ServiceProvider.GetRequiredService<AwakenFit.Application.Competition.ICompetitionTracker>();
                     var closed = await competition.RunDueAsync(stoppingToken);
                     if (closed > 0) log.LogInformation("Competition jobs done: {Count}", closed);
+                    // Stage 14 — G8 accounts whose deletion grace period is over.
+                    var deleted = await scope.ServiceProvider.GetRequiredService<AwakenFit.Application.Auth.IAccountDeletionJobs>().RunDueAsync(stoppingToken);
+                    if (deleted > 0) log.LogInformation("Accounts deleted: {Count}", deleted);
                 }
                 // Stage 13 — announcements (P1) and bulk grants walk their users in batches, every loop so big audiences finish quickly.
                 var adminJobs = scope.ServiceProvider.GetRequiredService<AwakenFit.Application.Admin.IAdminJobs>();

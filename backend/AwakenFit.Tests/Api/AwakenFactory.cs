@@ -39,6 +39,10 @@ public sealed class AwakenFactory : WebApplicationFactory<Program>
             var weather = services.Where(d => d.ServiceType == typeof(AwakenFit.Application.Workouts.IWeatherService)).ToList();
             foreach (var d in weather) services.Remove(d);
             services.AddSingleton<AwakenFit.Application.Workouts.IWeatherService, FakeWeatherService>();
+            // G7 — Google tokens in tests look like "google|subject|email|verified".
+            var google = services.Where(d => d.ServiceType == typeof(AwakenFit.Application.Auth.IGoogleTokenValidator)).ToList();
+            foreach (var d in google) services.Remove(d);
+            services.AddSingleton<AwakenFit.Application.Auth.IGoogleTokenValidator, FakeGoogleValidator>();
         });
     }
 
@@ -74,4 +78,17 @@ public sealed class FakeWeatherService : AwakenFit.Application.Workouts.IWeather
         Task.FromResult(Math.Round(lat) == 41
             ? new AwakenFit.Domain.Workouts.WeatherSnapshot(95, 18, 6, 30, at)
             : (AwakenFit.Domain.Workouts.WeatherSnapshot?)null);
+}
+
+public sealed class FakeGoogleValidator : AwakenFit.Application.Auth.IGoogleTokenValidator
+{
+    public bool IsConfigured => true;
+
+    public Task<AwakenFit.Application.Auth.GoogleIdentity?> ValidateAsync(string idToken, CancellationToken ct = default)
+    {
+        var parts = idToken.Split('|');
+        return Task.FromResult(parts is ["google", var sub, var email, var verified]
+            ? new AwakenFit.Application.Auth.GoogleIdentity(sub, email, verified == "1", "Test")
+            : null);
+    }
 }

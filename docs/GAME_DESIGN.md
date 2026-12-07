@@ -864,3 +864,35 @@ seçilen dönem (7-90 gün) için günlük yeni kullanıcı, antrenman yapan ki�
 ### Yedekleme (O3)
 
 Her gün bir yedek, 14 gün saklanır. Ayrıntılar ve geri yükleme adımları README'de ("Yedekler").
+
+## 17. Hesap, gizlilik ve demo (Aşama 14)
+
+Süreler `admin-ops` ayarındadır.
+
+### Google ile giriş (G7)
+
+* Google hesabı daha önce bağlandıysa doğrudan girilir. Google'ın doğruladığı e-posta mevcut bir hesaba aitse o hesaba
+  bağlanır. Doğrulanmamış e-posta mevcut hesabı asla devralmaz: kullanıcı şifresiyle girip ayarlardan Google'ı bağlar.
+* İlk girişte yeni hesap açılır: gizlilik metni onayı istenir (onaysız istek e-postayı geri döner, uygulama metni gösterip
+  tekrar dener), davet kodu ve dil isteğe bağlıdır. E-postadan üretilen geçici kullanıcı adı bir kez değiştirilebilir.
+* Ayarlar: Google bağla / kaldır (kaldırmak için şifre gerekir), Google ile açılan hesaba ilk şifreyi koyma.
+
+### Veri dışa aktarma ve hesap silme (G8, KVKK)
+
+* "Verilerimi indir": hesabın bütün kayıtları tek JSON dosyasında (antrenmanlar hareket ve setleriyle, yazdığı mesajlar
+  düz metin olarak). Şifre ve oturum özetleri, şifreli baytlar ve dosya yolları dahil edilmez; fotoğraflar listelenir.
+  10 dakikada bir alınabilir.
+* "Hesabımı sil": şifreyle (Google hesabında kullanıcı adını yazarak) onaylanır. Silme 7 gün sonra yapılır. Bu sürede
+  diğer cihazlardan çıkılır, uygulama üstte geri sayım ve "Vazgeç" düğmesi gösterir.
+* Silmede kişinin bütün satırları ve dosyaları (ilerleme ve antrenman fotoğrafları, avatar, destek ekran görüntüleri)
+  kaldırılır. Lideri olduğu lonca sıradaki üyeye geçer, kimse kalmadıysa dağıtılır. Davet ettiği kişiler kalır.
+  Denetim kaydı (yasal kayıt) ve tarihlerden ibaret silme kaydı saklanır. Son admin hesabını silemez.
+
+### Demo modu (R1)
+
+* Tek dokunuşla `demo` hesabı: 6 haftalık karışık antrenman (fitness, koşu, bisiklet, halı saha, yoga), dağıtılmış
+  statlar, seviyesine uygun ekipman (kuşanılmış), sınıf, üç kapı savaşı, 6.000 altın ve 150 elmas, üç arkadaş
+  (`demo_ayse`, `demo_mert`, `demo_zeynep`) ve "Uyanmış Avcılar" loncası.
+* Veri gerçek kurallarla üretilir (antrenmanlar XP'ye yeniden hesaplanır, savaşlar savaş servisinden geçer), yani
+  demo bir gerçek kullanıcının göreceğini gösterir. İnternete ihtiyaç yoktur.
+* Şifre, Google, dışa aktarma ve silme demo hesabında kapalıdır. Sıfırlama tek komutla ya da yönetim panelinden yapılır.

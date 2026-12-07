@@ -66,6 +66,8 @@ public interface IAppDbContext
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }
     DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters { get; }
+    // Stage 14 — account deletion (G8)
+    DbSet<AwakenFit.Domain.Users.AccountDeletion> AccountDeletions { get; }
     // Stage 13 — admin and operations
     DbSet<AwakenFit.Domain.Operations.Announcement> Announcements { get; }
     DbSet<AwakenFit.Domain.Operations.BulkGrant> BulkGrants { get; }

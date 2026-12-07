@@ -12,7 +12,8 @@ public sealed class ViewAsMiddleware(RequestDelegate next, ILogger<ViewAsMiddlew
 {
     private static readonly string[] Closed =
     {
-        "/hubs", "/api/admin", "/api/body/photos", "/api/chat", "/api/sessions", "/api/me/password",
+        "/hubs", "/api/admin", "/api/body/photos", "/api/chat", "/api/sessions", "/api/me/password", "/api/me/export", "/api/me/deletion",
+        "/api/me/google",
     };
 
     public async Task InvokeAsync(HttpContext context)

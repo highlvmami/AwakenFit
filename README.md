@@ -439,7 +439,7 @@ Proje 14 aşamada geliştiriliyor.
 | 11 | Gelişmiş antrenman: GPS rotası, hava bonusu, kamerayla doğrulama, sesli komut, vücut ölçüleri ve ilerleme fotoğrafları | Sunucu tarafı yazıldı, arayüz sırada |
 | 12 | Sezonlar, ücretsiz sezon kartı, etkinlikler ve prestij | Sunucu tarafı yazıldı, arayüz sırada |
 | 13 | Yönetim ve operasyon: hedefli ve zamanlanmış duyurular, toplu altın/elmas/eşya gönderimi, askıya alma ve yasaklama, istatistikler, kullanıcı gözünden salt okunur bakış, destek talepleri, günlük yedekleme | Sunucu tarafı yazıldı, arayüz sırada |
-| 14 | Son cila: widget, veri dışa aktarma, demo modu | |
+| 14 | Son cila: Android ana ekran widget'ı, Google girişinin tamamlanması, veri dışa aktarma ve hesap silme, demo modu, çoklu dil, performans | Sunucu tarafı yazıldı, arayüz sırada |
 
 ---
 
@@ -484,6 +484,22 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 dotnet test                      # backend: 285 test
 cd frontend && npm test          # frontend: 121 test
 ```
+
+### Demo modu
+
+Giriş ekranındaki "Demoyu dene" düğmesi, hazır verili bir demo hesabına tek dokunuşla girer: altı haftalık antrenman
+geçmişi, dağıtılmış statlar, kuşanılmış ekipman, sınıf, kapı savaşları, başarımlar, üç arkadaş ve bir lonca. Hesap ilk
+kullanımda (birkaç saniyede) oyunun kendi kurallarıyla üretilir; internete ihtiyaç duymaz, yerel sunucuda da çalışır.
+
+* Açmak için: Yönetim → Özellik bayrakları → `auth.demo`, ya da sunucuda `Demo__Enabled=true` (`.env` içinde `DEMO_ENABLED=true`).
+* Sıfırlamak için: Yönetim → Demo → "Sıfırla", ya da tek komut:
+
+```bash
+docker compose run --rm api --reset-demo        # Docker
+dotnet run --project backend/AwakenFit.Api -- --reset-demo   # geliştirme ortamı
+```
+
+Demo hesabında şifre değiştirme, Google bağlama, veri dışa aktarma ve hesap silme kapalıdır.
 
 ### Yedekler
 

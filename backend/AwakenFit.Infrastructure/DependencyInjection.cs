@@ -58,6 +58,11 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
+        // Stage 14 — G7 account linking, G8 export and deletion
+        services.AddScoped<IAccountLinkService, AccountLinkService>();
+        services.AddScoped<IPrivacyService, Privacy.PrivacyService>();
+        services.AddScoped<IAccountPurger, Privacy.AccountPurger>();
+        services.AddScoped<IAccountDeletionJobs, Privacy.AccountDeletionJobs>();
         // Stage 13 — sanctions, view-as-user (P2), statistics, backup status (O3)
         services.AddScoped<ISanctionService, SanctionService>();
         services.AddScoped<IViewAsService, ViewAsService>();

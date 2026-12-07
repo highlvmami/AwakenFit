@@ -107,7 +107,8 @@ public sealed partial class AuthService(
 
     public async Task<AuthResult> LoginWithGoogleAsync(GoogleLoginRequest request, ClientInfo client, CancellationToken ct = default)
     {
-        // G7 skeleton: the full flow (account linking UI, username picking) is completed in stage 14.
+        // G7 — existing Google link → sign in; verified e-mail of an existing account → link and sign in; otherwise a new account
+        // (privacy notice required) with a generated username the app asks to replace once.
         if (!await features.IsEnabledAsync(FeatureKeys.GoogleLogin, FeatureContext.Anonymous, ct) || !google.IsConfigured)
             throw new FeatureDisabledException(FeatureKeys.GoogleLogin);
 
@@ -118,6 +119,7 @@ public sealed partial class AuthService(
         if (user is null && identity.EmailVerified)
         {
             user = await users.FindByEmailAsync(identity.Email);
+            if (user is { IsDemo: true }) throw new ForbiddenAppException("DEMO_LOCKED", "The demo account cannot be linked");
             if (user is not null)
             {
                 user.GoogleSubject = identity.Subject;
@@ -127,6 +129,24 @@ public sealed partial class AuthService(
 
         if (user is null)
         {
+            if (!await features.IsEnabledAsync(FeatureKeys.Registration, FeatureContext.Anonymous, ct))
+                throw new FeatureDisabledException(FeatureKeys.Registration);
+            if (!request.AcceptPrivacy)
+                throw new ValidationAppException("PRIVACY_NOT_ACCEPTED", "The privacy notice must be accepted")
+                {
+                    Details = new { email = identity.Email, name = identity.Name, newAccount = true },
+                };
+            if (await users.FindByEmailAsync(identity.Email) is not null)
+                // Same e-mail, but Google has not verified it: never merge silently. The owner signs in and links Google.
+                throw new ConflictException("EMAIL_TAKEN_LINK_GOOGLE", "Sign in with your password, then link Google in settings");
+            Guid? inviter = null;
+            if (!string.IsNullOrWhiteSpace(request.InviteCode))
+            {
+                var code = AwakenFit.Domain.Social.InviteCodes.Normalize(request.InviteCode)
+                    ?? throw new ValidationAppException("INVITE_INVALID", "This invite code does not exist");
+                inviter = await db.UserProfiles.AsNoTracking().Where(p => p.InviteCode == code).Select(p => (Guid?)p.UserId).FirstOrDefaultAsync(ct)
+                    ?? throw new ValidationAppException("INVITE_INVALID", "This invite code does not exist");
+            }
             user = new ApplicationUser
             {
                 Email = identity.Email,
@@ -134,15 +154,33 @@ public sealed partial class AuthService(
                 EmailConfirmed = identity.EmailVerified,
                 GoogleSubject = identity.Subject,
                 CreatedAt = clock.UtcNow,
+                PrivacyAcceptedAt = clock.UtcNow,
+                PreferredLanguage = request.Language is "en" ? "en" : "tr",
+                NeedsUserName = true,
             };
             var created = await users.CreateAsync(user);
             if (!created.Succeeded) throw ToValidation(created);
             await users.AddToRoleAsync(user, Roles.User);
+            if (inviter is { } by)
+            {
+                var profile = AwakenFit.Domain.Profiles.UserProfile.Create(user.Id, clock.UtcNow);
+                profile.SetInvitedBy(by);
+                db.UserProfiles.Add(profile);
+                await db.SaveChangesAsync(ct);
+            }
+            logger.LogInformation("User registered with Google {UserId}", user.Id);
         }
 
         if (await users.IsLockedOutAsync(user))
             throw await LockedAsync(user, "Account is locked", ct);
 
+        return await StartSessionAsync(user, client, ct);
+    }
+
+    public async Task<AuthResult> LoginDemoAsync(Guid demoUserId, ClientInfo client, CancellationToken ct = default)
+    {
+        var user = await users.FindByIdAsync(demoUserId.ToString());
+        if (user is not { IsDemo: true }) throw new UnauthorizedAppException("DEMO_UNAVAILABLE", "The demo account is not ready");
         return await StartSessionAsync(user, client, ct);
     }
 
@@ -209,7 +247,7 @@ public sealed partial class AuthService(
     public async Task<UserDto> GetCurrentUserAsync(Guid userId, CancellationToken ct = default)
     {
         var user = await users.FindByIdAsync(userId.ToString()) ?? throw new NotFoundException("User not found");
-        return ToDto(user, await users.GetRolesAsync(user));
+        return await ToDtoAsync(user, await users.GetRolesAsync(user), ct);
     }
 
     private async Task<AuthResult> StartSessionAsync(ApplicationUser user, ClientInfo client, CancellationToken ct)
@@ -229,7 +267,7 @@ public sealed partial class AuthService(
     {
         var roles = await users.GetRolesAsync(user);
         var (access, accessExpires) = tokens.CreateAccessToken(user, roles, session.Id, now);
-        return new AuthResult(access, accessExpires, refresh, session.ExpiresAt, session.Id, ToDto(user, roles));
+        return new AuthResult(access, accessExpires, refresh, session.ExpiresAt, session.Id, await ToDtoAsync(user, roles, default));
     }
 
     private async Task<string> GenerateUniqueUserNameAsync(string email)
@@ -243,9 +281,16 @@ public sealed partial class AuthService(
         return candidate;
     }
 
-    internal static UserDto ToDto(ApplicationUser u, IEnumerable<string> roles) =>
-        new(u.Id, u.UserName ?? string.Empty, u.Email ?? string.Empty, roles.OrderBy(r => r).ToList(),
-            u.EmailConfirmed, u.MustChangePassword, u.PreferredLanguage, u.CreatedAt);
+    private async Task<UserDto> ToDtoAsync(ApplicationUser u, IEnumerable<string> roles, CancellationToken ct)
+    {
+        // G8 — a pending deletion is shown on every screen so the user can still take it back.
+        var deletion = await db.AccountDeletions.AsNoTracking()
+            .Where(d => d.UserId == u.Id && d.CancelledAt == null && d.CompletedAt == null)
+            .Select(d => (DateTimeOffset?)d.ScheduledFor).FirstOrDefaultAsync(ct);
+        return new UserDto(u.Id, u.UserName ?? string.Empty, u.Email ?? string.Empty, roles.OrderBy(r => r).ToList(),
+            u.EmailConfirmed, u.MustChangePassword, u.PreferredLanguage, u.CreatedAt, u.PasswordHash is not null, u.GoogleSubject is not null,
+            u.NeedsUserName, deletion, u.IsDemo);
+    }
 
     private static ValidationAppException ToValidation(IdentityResult result)
     {

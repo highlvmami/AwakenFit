@@ -16,6 +16,7 @@ public sealed class AccountService(UserManager<ApplicationUser> users, ICurrentU
     {
         var uid = currentUser.RequireUserId();
         var user = await users.FindByIdAsync(uid.ToString()) ?? throw new NotFoundException("User not found");
+        if (user.IsDemo) throw new ForbiddenAppException("DEMO_LOCKED", "This is not available on the demo account");
         if (string.IsNullOrEmpty(r.NewPassword) || r.NewPassword == r.CurrentPassword)
             throw new ValidationAppException("PASSWORD_SAME", "The new password must be different");
         if (!await users.CheckPasswordAsync(user, r.CurrentPassword ?? string.Empty))

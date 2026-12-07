@@ -39,7 +39,8 @@ public static class DbInitializer
         {
             FeatureFlag.Create(FeatureKeys.Registration, "Self registration (kayıt)", enabled: true),
             FeatureFlag.Create(FeatureKeys.NativeSelfUpdate, "In-app APK update flow", enabled: true),
-            FeatureFlag.Create(FeatureKeys.GoogleLogin, "Sign in with Google (G7, skeleton)", enabled: false),
+            FeatureFlag.Create(FeatureKeys.GoogleLogin, "Sign in with Google (G7)", enabled: false),
+            FeatureFlag.Create(FeatureKeys.Demo, "One-tap demo account (R1)", enabled: false),
         };
         foreach (var flag in defaults)
         {
