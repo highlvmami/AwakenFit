@@ -9,6 +9,10 @@ export function AdminLayout() {
   const items = [
     { to: '/admin', label: t('admin.dashboard'), end: true, staff: true },
     { to: '/admin/users', label: t('admin.users'), staff: true },
+    { to: '/admin/stats', label: t('admin.ops.stats.title'), staff: true },
+    { to: '/admin/support', label: t('admin.ops.support.title'), staff: true },
+    { to: '/admin/announcements', label: t('admin.ops.announcements.title') },
+    { to: '/admin/bulk-grants', label: t('admin.ops.grants.title') },
     { to: '/admin/errors', label: t('admin.errors'), staff: true },
     { to: '/admin/reviews', label: t('admin.reviews'), staff: true },
     { to: '/admin/moderation', label: t('admin.moderation.title'), staff: true },
@@ -28,6 +32,7 @@ export function AdminLayout() {
     { to: '/admin/flags', label: t('admin.flags') },
     { to: '/admin/version', label: t('admin.version') },
     { to: '/admin/maintenance', label: t('admin.maintenance') },
+    { to: '/admin/operations', label: t('admin.ops.operations') },
   ].filter((i) => i.staff || isAdmin)
 
   return (

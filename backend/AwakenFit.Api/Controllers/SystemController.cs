@@ -40,6 +40,11 @@ public sealed class SystemController(
         return new { maintenance = m, serverTime = DateTimeOffset.UtcNow };
     }
 
+    /// <summary>G7 — the public Google OAuth web client id the sign-in button needs (null when Google sign-in is not configured).</summary>
+    [HttpGet("api/auth/google/config")]
+    public object GoogleConfig([FromServices] Microsoft.Extensions.Options.IOptions<AwakenFit.Infrastructure.Auth.GoogleAuthOptions> google) =>
+        new { clientId = google.Value.ClientIds.FirstOrDefault(id => !string.IsNullOrWhiteSpace(id)) };
+
     /// <summary>O6 — feature flags evaluated for the caller (anonymous callers get the public answer).</summary>
     [HttpGet("api/features")]
     [ResponseCache(NoStore = true)]

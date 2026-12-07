@@ -46,6 +46,8 @@ import { MarketPage } from '../features/economy/MarketPage'
 import { CombatPage } from '../features/combat/CombatPage'
 import { AdminCombat } from '../features/admin/AdminCombat'
 import { AdminEconomy } from '../features/admin/AdminEconomy'
+import { AdminAnnouncements, AdminBulkGrants, AdminOperations, AdminStats, AdminSupport } from '../features/admin/AdminOps'
+import { SupportPage, SupportTicketPage } from '../features/ops/SupportPages'
 
 function Root() {
   useUiPrefsSync()
@@ -103,6 +105,8 @@ export const routes = [
           { path: '/notifications', element: <NotificationsPage /> },
           { path: '/settings/notifications', element: <NotificationSettingsPage /> },
           { path: '/settings/privacy', element: <PrivacyPage /> },
+          { path: '/support', element: <SupportPage /> },
+          { path: '/support/:id', element: <SupportTicketPage /> },
           {
             path: '/admin',
             element: <RequireStaff><AdminLayout /></RequireStaff>,
@@ -128,6 +132,11 @@ export const routes = [
               { path: 'combat', element: <AdminCombat /> },
               { path: 'moderation', element: <AdminModeration /> },
               { path: 'social', element: <AdminSocial /> },
+              { path: 'stats', element: <AdminStats /> },
+              { path: 'announcements', element: <AdminAnnouncements /> },
+              { path: 'bulk-grants', element: <AdminBulkGrants /> },
+              { path: 'support', element: <AdminSupport /> },
+              { path: 'operations', element: <AdminOperations /> },
             ],
           },
         ],

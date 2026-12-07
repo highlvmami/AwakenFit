@@ -16,6 +16,7 @@ import { formatDerived } from './logic'
 import { progressApi } from './progressApi'
 import type { PersonalRecord, ProfileVisibility } from './types'
 import { EmptyState, SkeletonList } from '../../system-ui/states'
+import { AccountPrivacySections } from '../ops/AccountPrivacy'
 
 const Back = ({ to = '/profile' }: { to?: string }) => {
   const { t } = useTranslation()
@@ -287,13 +288,15 @@ export function AccountSettingsPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <SystemWindow title={t('account.password.title')}><ChangePasswordForm /></SystemWindow>
+      {user?.hasPassword !== false && !user?.isDemo && <SystemWindow title={t('account.password.title')}><ChangePasswordForm /></SystemWindow>}
 
       <section className="system-card">
         <h2 className="mb-2 text-sm font-semibold tracking-widest text-sky-300 uppercase">{t('account.prefs')}</h2>
         <p className="text-sm text-slate-300">{t('account.prefsMoved')}</p>
         <Link to="/settings/appearance" className="system-button-ghost mt-2 px-3 py-1 text-sm">{t('nav.appearance')}</Link>
       </section>
+
+      <AccountPrivacySections />
 
       <section className="system-card border-red-500/40">
         <h2 className="mb-2 text-sm font-semibold tracking-widest text-red-300 uppercase">{t('progress.reset.title')}</h2>

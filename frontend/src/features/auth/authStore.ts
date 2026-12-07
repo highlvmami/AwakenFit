@@ -9,6 +9,12 @@ export interface User {
   mustChangePassword: boolean
   preferredLanguage: string
   createdAt: string
+  /** Stage 14 — G7/G8/R1 account state. */
+  hasPassword?: boolean
+  googleLinked?: boolean
+  needsUserName?: boolean
+  deletionScheduledFor?: string | null
+  isDemo?: boolean
 }
 
 export interface AuthResponse {

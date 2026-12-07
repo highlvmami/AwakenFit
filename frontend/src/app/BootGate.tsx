@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { refreshSession } from '../lib/api'
+import { endViewAs, refreshSession, startViewAs, viewAsToken } from '../lib/api'
+import { authApi } from '../features/auth/authApi'
 import { hasRole, useAuthStore } from '../features/auth/authStore'
 import { MaintenanceScreen } from '../maintenance/MaintenanceScreen'
 import { fetchMaintenanceStatus, useMaintenanceStore } from '../maintenance/maintenanceStore'
@@ -52,7 +53,23 @@ export function BootGate({ children }: { children: ReactNode }) {
       await checkForUpdates()
       cleanup = await installUpdateTriggers(VERSION_RECHECK_MS)
       await loadMaintenance()
-      await refreshSession()
+      // P2 — a tab opened by "view as user" carries its read-only token in the URL fragment (never sent to the server).
+      const hash = window.location.hash.match(/^#view-as=(.+)$/)
+      if (hash) {
+        startViewAs(decodeURIComponent(hash[1]))
+        window.history.replaceState(null, '', window.location.pathname)
+      }
+      const viewAs = viewAsToken()
+      if (viewAs) {
+        startViewAs(viewAs)
+        try {
+          useAuthStore.getState().setUser(await authApi.me())
+        } catch {
+          endViewAs()
+        }
+      } else {
+        await refreshSession()
+      }
       setSessionReady(true)
     })()
     return () => cleanup?.()

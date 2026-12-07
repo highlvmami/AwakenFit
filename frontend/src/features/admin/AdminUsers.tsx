@@ -10,6 +10,8 @@ import { adminApi, type AdminUser } from './adminApi'
 import { AdminUserProgressPanel } from './AdminProgress'
 import { AdminUserMotivationPanel } from './AdminMotivation'
 import { Empty, ErrorText, PageTitle, Pager, tableClass } from './shared'
+import { UserModerationPanel } from './AdminOps'
+import { SystemWindow } from '../../system-ui/SystemWindow'
 
 const ROLES = ['User', 'Moderator', 'Admin']
 
@@ -31,6 +33,7 @@ export function AdminUsers() {
   const [combatUser, setCombatUser] = useState<AdminUser | null>(null)
   const [chatsUser, setChatsUser] = useState<AdminUser | null>(null)
   const [motivationUser, setMotivationUser] = useState<AdminUser | null>(null)
+  const [moderationUser, setModerationUser] = useState<AdminUser | null>(null)
 
   const users = useQuery({ queryKey: ['admin', 'users', term, page], queryFn: () => adminApi.users({ search: term, page }) })
   const saveRoles = useMutation({
@@ -63,12 +66,16 @@ export function AdminUsers() {
           <tbody>
             {users.data?.items.map((u) => (
               <tr key={u.id}>
-                <td className="font-semibold">{u.userName}{u.lockoutEnd && new Date(u.lockoutEnd) > new Date() && <span className="ml-2 text-xs text-red-300">{t('admin.usersTable.locked')}</span>}</td>
+                <td className="font-semibold">{u.userName}
+                  {u.sanction
+                    ? <span className="ml-2 text-xs text-red-300">{t(`admin.ops.sanctions.${u.sanction}`)}</span>
+                    : u.lockoutEnd && new Date(u.lockoutEnd) > new Date() && <span className="ml-2 text-xs text-red-300">{t('admin.usersTable.locked')}</span>}</td>
                 <td className="text-slate-300">{u.email}</td>
                 <td>{u.roles.join(', ')}</td>
                 <td className="text-slate-400">{new Date(u.createdAt).toLocaleDateString(i18n.language)}</td>
                 <td>{u.activeSessions}</td>
                 <td className="whitespace-nowrap">
+                  <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setModerationUser(u)}>{t('admin.ops.sanctions.button')}</button>
                   {isAdmin && (
                     <>
                       <button type="button" className="system-button-ghost mr-2 px-2 py-1 text-xs" onClick={() => setProgressUser(u)}>{t('admin.usersTable.progress')}</button>
@@ -89,6 +96,12 @@ export function AdminUsers() {
         {users.data && <Pager page={page} pageSize={users.data.pageSize} total={users.data.totalCount} onPage={setPage} />}
       </div>
 
+      {moderationUser && (
+        <SystemWindow key={moderationUser.id} title={`${t('admin.ops.sanctions.button')} — ${moderationUser.userName}`} className="mt-4"
+          onClose={() => setModerationUser(null)}>
+          <UserModerationPanel userId={moderationUser.id} userName={moderationUser.userName} />
+        </SystemWindow>
+      )}
       {chatsUser && <AdminUserChatsPanel key={chatsUser.id} userId={chatsUser.id} userName={chatsUser.userName} onClose={() => setChatsUser(null)} />}
       {combatUser && <AdminUserCombatPanel key={combatUser.id} userId={combatUser.id} userName={combatUser.userName} onClose={() => setCombatUser(null)} />}
       {inventoryUser && <AdminUserInventoryPanel key={inventoryUser.id} userId={inventoryUser.id} userName={inventoryUser.userName} onClose={() => setInventoryUser(null)} />}

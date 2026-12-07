@@ -17,6 +17,7 @@ import { Sidebar } from './Sidebar'
 import { WalletBadge } from '../features/economy/components'
 import { SocialBadges, SocialRuntime } from '../features/social/SocialRuntime'
 import { ShareCardHost } from '../features/social/ShareCard'
+import { AccountBanners } from '../features/ops/Banners'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-1.5 text-sm tracking-wider uppercase transition ${isActive ? 'text-sky-200 border-b-2 border-sky-400' : 'text-slate-400 hover:text-sky-200'}`
@@ -72,7 +73,7 @@ export function AppLayout() {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none lg:p-6">
-        {user?.mustChangePassword ? <PasswordRequired /> : <PullToRefresh><Outlet /></PullToRefresh>}
+        {user?.mustChangePassword ? <PasswordRequired /> : <PullToRefresh><AccountBanners /><Outlet /></PullToRefresh>}
       </main>
       </div>
       {!user?.mustChangePassword && <>

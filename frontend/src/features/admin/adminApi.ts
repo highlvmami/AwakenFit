@@ -2,7 +2,11 @@ import { api } from '../../lib/api'
 
 export interface Paged<T> { items: T[]; page: number; pageSize: number; totalCount: number }
 export interface Dashboard { totalUsers: number; newUsersLast7Days: number; activeSessions: number; errorsLast24Hours: number; maintenanceEnabled: boolean; webVersion: string; latestNativeVersion: string }
-export interface AdminUser { id: string; userName: string; email: string; roles: string[]; createdAt: string; lockoutEnd: string | null; activeSessions: number }
+export interface AdminUser {
+  id: string; userName: string; email: string; roles: string[]; createdAt: string; lockoutEnd: string | null; activeSessions: number
+  /** Stage 13 — active suspension or ban. */
+  sanction?: 'Suspend' | 'Ban' | null; sanctionUntil?: string | null
+}
 export interface AuditEntry { id: number; createdAt: string; actorUserId: string | null; actorName: string; action: string; entityType: string; entityId: string | null; oldValue: string | null; newValue: string | null; ipAddress: string | null }
 export interface FeatureFlag { id: string; key: string; description: string; enabled: boolean; rolloutPercent: number; allowedRoles: string[]; allowedUserIds: string[]; updatedAt: string }
 export type FlagInput = Omit<FeatureFlag, 'id' | 'updatedAt'>

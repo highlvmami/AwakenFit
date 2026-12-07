@@ -50,6 +50,7 @@ export function Sidebar({ user, onLogout }: { user: User | null; onLogout: () =>
       { to: '/settings/privacy', icon: '🔒', label: t('nav.privacy') },
       { to: '/settings/account', icon: '👤', label: t('nav.account') },
       { to: '/settings/sessions', icon: '💻', label: t('nav.sessions') },
+      { to: '/support', icon: '🛟', label: t('nav.support') },
       ...(isStaff(user) ? [{ to: '/admin', icon: '🛡️', label: t('nav.admin') }] : []),
     ] },
   ]
