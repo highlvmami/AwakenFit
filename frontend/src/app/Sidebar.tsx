@@ -36,6 +36,14 @@ export function Sidebar({ user, onLogout }: { user: User | null; onLogout: () =>
       { to: '/combat', icon: '⚔️', label: t('nav.combat') },
       { to: '/inventory', icon: '🎒', label: t('nav.inventory') },
       { to: '/market', icon: '🏪', label: t('nav.market') },
+      { to: '/profile/measurements', icon: '📏', label: t('nav.measurements') },
+    ] },
+    { title: t('nav.groups.compete'), items: [
+      { to: '/seasons', icon: '🌟', label: t('nav.seasons') },
+      { to: '/guild', icon: '🛡️', label: t('nav.guild') },
+      { to: '/leaderboards', icon: '🏆', label: t('nav.leaderboards') },
+      { to: '/pvp', icon: '🥊', label: t('nav.pvp') },
+      { to: '/challenges', icon: '🎯', label: t('nav.challenges') },
     ] },
     { title: t('nav.groups.social'), items: [
       { to: '/feed', icon: '📰', label: t('nav.feed') },

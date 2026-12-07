@@ -48,6 +48,10 @@ import { AdminCombat } from '../features/admin/AdminCombat'
 import { AdminEconomy } from '../features/admin/AdminEconomy'
 import { AdminAnnouncements, AdminBulkGrants, AdminOperations, AdminStats, AdminSupport } from '../features/admin/AdminOps'
 import { SupportPage, SupportTicketPage } from '../features/ops/SupportPages'
+import { ChallengesPage, GuildPage, LeaderboardsPage, PvpPage } from '../features/competition/CompetitionPages'
+import { SeasonsPage } from '../features/seasons/SeasonsPage'
+import { BodyProgressPage } from '../features/advanced/BodyProgressPage'
+import { AdminAdvancedTraining, AdminCompetition, AdminSeasons } from '../features/admin/AdminStages'
 
 function Root() {
   useUiPrefsSync()
@@ -106,6 +110,12 @@ export const routes = [
           { path: '/settings/notifications', element: <NotificationSettingsPage /> },
           { path: '/settings/privacy', element: <PrivacyPage /> },
           { path: '/support', element: <SupportPage /> },
+          { path: '/guild', element: <GuildPage /> },
+          { path: '/leaderboards', element: <LeaderboardsPage /> },
+          { path: '/pvp', element: <PvpPage /> },
+          { path: '/challenges', element: <ChallengesPage /> },
+          { path: '/seasons', element: <SeasonsPage /> },
+          { path: '/profile/measurements', element: <BodyProgressPage /> },
           { path: '/support/:id', element: <SupportTicketPage /> },
           {
             path: '/admin',
@@ -133,6 +143,9 @@ export const routes = [
               { path: 'moderation', element: <AdminModeration /> },
               { path: 'social', element: <AdminSocial /> },
               { path: 'stats', element: <AdminStats /> },
+              { path: 'competition', element: <AdminCompetition /> },
+              { path: 'advanced-training', element: <AdminAdvancedTraining /> },
+              { path: 'seasons', element: <AdminSeasons /> },
               { path: 'announcements', element: <AdminAnnouncements /> },
               { path: 'bulk-grants', element: <AdminBulkGrants /> },
               { path: 'support', element: <AdminSupport /> },

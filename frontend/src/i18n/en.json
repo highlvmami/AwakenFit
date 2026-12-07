@@ -46,12 +46,19 @@
       "main": "Main",
       "hunter": "Hunter",
       "social": "Social",
-      "settings": "Settings"
+      "settings": "Settings",
+      "compete": "Compete"
     },
     "feed": "Feed",
     "chat": "Chat",
     "notificationSettings": "Notification settings",
-    "support": "Support"
+    "support": "Support",
+    "measurements": "Measurements",
+    "seasons": "Season",
+    "guild": "Guild",
+    "leaderboards": "Leaderboards",
+    "pvp": "PvP",
+    "challenges": "Challenges"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -970,6 +977,43 @@
         "cancelled": "Cancelled",
         "pending": "Pending"
       }
+    },
+    "stages": {
+      "competition": "Competition",
+      "advanced": "Advanced training",
+      "seasons": "Seasons",
+      "settings": "Settings",
+      "dash": {
+        "guilds": "Guilds",
+        "guildMembers": "Guild members",
+        "activeRaids": "Running raids",
+        "raidsWon": "Raids won",
+        "pvpPlayers": "PvP players",
+        "pvpMatchesToday": "PvP today",
+        "activeChallenges": "Running challenges",
+        "pendingTags": "Pending tags",
+        "partnerBonusesWeek": "Partner bonuses (week)"
+      },
+      "guilds": "Guilds",
+      "members": "Members",
+      "kind": "Kind",
+      "active": "Active",
+      "inactive": "inactive",
+      "worldBoss": "World boss",
+      "starts": "Starts",
+      "ends": "Ends",
+      "damagePerXp": "Damage per XP (empty = default)",
+      "pvp": "Adjust PvP rating",
+      "userId": "User id (GUID)",
+      "competitionHelp": "Numbers for guilds, raids, world bosses, PvP, challenges, training partners, tags and leaderboards.",
+      "routeCheck": "Route check",
+      "workoutId": "Workout id (GUID)",
+      "routeHelp": "Viewing the GPS route of a workout under review is audited.",
+      "advancedHelp": "GPS anti-cheat thresholds, weather bonuses, camera exercises and bonus, progress photo limits.",
+      "seasonList": "Seasons",
+      "eventList": "Events",
+      "confirmDelete": "Delete? (Started ones cannot be deleted.)",
+      "seasonsHelp": "Season pass limits and prestige (required level, max prestige, XP bonus, reward)."
     }
   },
   "errors": {
@@ -2657,5 +2701,297 @@
       "working": "Preparing…",
       "button": "Download as JSON"
     }
+  },
+  "compete": {
+    "title": "Compete",
+    "tabs": {
+      "guild": "Guild",
+      "boards": "Leaderboards",
+      "pvp": "PvP",
+      "challenges": "Challenges"
+    },
+    "accept": "Accept",
+    "decline": "Decline",
+    "withdraw": "Withdraw",
+    "send": "Send",
+    "roles": {
+      "Member": "Member",
+      "Officer": "Officer",
+      "Leader": "Leader"
+    },
+    "guild": {
+      "name": "Name",
+      "tag": "Tag",
+      "icon": "Icon",
+      "policy": "Joining",
+      "open": "Anyone can join",
+      "request": "By request",
+      "minLevel": "Minimum level",
+      "description": "Description",
+      "none": "You are not in a guild",
+      "noneHelp": "Train together, finish weekly guild quests and beat raid bosses.",
+      "cooldown": "You can join a new guild after {{date}}.",
+      "found": "Found ({{gold}} gold)",
+      "create": "Found a guild",
+      "foundNeeds": "Founding a guild needs level {{level}} and {{gold}} gold.",
+      "find": "Find a guild",
+      "search": "Name or tag",
+      "summary": "Level {{level}} · {{members}}/{{limit}} members · min level {{min}}",
+      "cancelRequest": "Withdraw request",
+      "join": "Join",
+      "ask": "Ask to join",
+      "level": "Level {{level}}",
+      "members": "{{members}}/{{limit}} members",
+      "leave": "Leave",
+      "disband": "Disband",
+      "confirmLeave": "Leave the guild?",
+      "confirmDisband": "Disband the guild? This cannot be undone.",
+      "quests": "Weekly guild quests ({{week}})",
+      "requests": "Join requests",
+      "memberList": "Members",
+      "weekXp": "{{xp}} XP this week",
+      "role": "Role",
+      "kick": "Remove",
+      "confirmKick": "Remove {{name}} from the guild?",
+      "chat": "Guild chat",
+      "unpin": "Unpin",
+      "removed": "message removed",
+      "message": "Message"
+    },
+    "raid": {
+      "title": "Raid",
+      "next": "The next raid can start after {{date}}.",
+      "option": "{{hp}} HP · {{hours}} h · guild level {{level}}",
+      "start": "Start",
+      "officersStart": "The leader or officers start raids.",
+      "hp": "Boss health",
+      "ends": "Ends {{date}}",
+      "help": "While the raid runs, every member's workout damages the boss.",
+      "mine": "Your damage: {{damage}}"
+    },
+    "boss": {
+      "starts": "Starts {{date}}",
+      "participants_one": "{{count}} participant",
+      "participants_other": "{{count}} participants",
+      "help": "Everyone's workouts hit the same boss. Everyone who joins is rewarded, the top {{top}} get extra.",
+      "participation": "Joining",
+      "top": "Top {{top}}",
+      "victory": "Victory"
+    },
+    "board": {
+      "category": "Category",
+      "period": "Period",
+      "scope": "Scope",
+      "categories": {
+        "Xp": "XP",
+        "DistanceKm": "Distance",
+        "PushUps": "Push-ups",
+        "Pvp": "PvP rating"
+      },
+      "periods": {
+        "Week": "This week",
+        "Month": "This month",
+        "AllTime": "All time"
+      },
+      "scopes": {
+        "Global": "Everyone",
+        "Friends": "Friends",
+        "Guild": "Guild",
+        "School": "My school",
+        "City": "My city"
+      },
+      "empty": "Nobody here yet.",
+      "me": "You: #{{rank}} ({{value}}) of {{total}}",
+      "guilds": "Guild ranking"
+    },
+    "leagues": {
+      "title": "School and city leagues",
+      "help": "Pick your school and city to appear in those leagues.",
+      "city": "City",
+      "school": "School"
+    },
+    "pvp": {
+      "title": "PvP arena",
+      "record": "{{wins}} wins · {{losses}} losses · {{draws}} draws · peak {{peak}}",
+      "next": "Next tier: {{tier}} ({{rating}})",
+      "left": "{{attacks}} attacks and {{rewarded}} rewarded wins left today.",
+      "fair": "Duels use stats and gear only; power cannot be bought.",
+      "winReward": "Win reward",
+      "minLevel": "PvP opens at level {{level}}.",
+      "opponents": "Opponents",
+      "duel": "Duel",
+      "byName": "Challenge by username",
+      "history": "Recent matches",
+      "noHistory": "No matches yet.",
+      "results": {
+        "Win": "Win",
+        "Loss": "Loss",
+        "Draw": "Draw"
+      },
+      "tiers": "Tiers"
+    },
+    "challenge": {
+      "new": "Challenge a friend",
+      "friend": "Friend",
+      "metric": "Measure",
+      "duration": "Duration",
+      "metrics": {
+        "Xp": "XP",
+        "Workouts": "Workouts",
+        "Minutes": "Minutes",
+        "DistanceKm": "Kilometres",
+        "ExerciseReps": "Reps"
+      },
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "message": "Message (optional)",
+      "reward": "Winner's reward",
+      "send": "Challenge",
+      "incoming": "Incoming",
+      "outgoing": "Sent",
+      "active": "Running",
+      "finished": "Finished",
+      "tie": "Tie"
+    },
+    "tags": {
+      "title": "Tag who played with you",
+      "help": "Up to {{max}} friends. Friends who confirm get this workout too, team reward:",
+      "send": "Tag",
+      "incoming": "You were tagged",
+      "workout": "{{date}} · {{minutes}} minutes",
+      "accept": "Confirm, add it for me",
+      "status": {
+        "Pending": "Pending",
+        "Accepted": "Confirmed",
+        "Declined": "Declined",
+        "Expired": "Expired"
+      },
+      "copy": "This workout was added from a friend's tag."
+    }
+  },
+  "advanced": {
+    "gps": {
+      "title": "GPS route",
+      "start": "Start recording",
+      "resume": "Resume",
+      "stop": "Stop",
+      "clear": "Delete route",
+      "live": "{{distance}} {{unit}} · {{points}} points",
+      "help": "The browser may stop location while the screen is off; keep the app open. Only you can see the route.",
+      "error": "Could not get the location: {{message}}",
+      "map": "Route map",
+      "route": "Route",
+      "moving": "Moving time",
+      "pace": "Average pace",
+      "maxSpeed": "Top speed",
+      "climb": "Climb"
+    },
+    "weather": {
+      "share": "Share my location once for the weather bonus",
+      "shared": "Location shared (only for the weather, not stored).",
+      "unshare": "Undo",
+      "summary": "{{temp}}°C · {{rain}} mm rain · {{wind}} km/h wind"
+    },
+    "voice": {
+      "title": "Voice command",
+      "listen": "Listen",
+      "placeholder": "e.g. System, log push-ups, 20 reps",
+      "understand": "Understand",
+      "heard": "Understood: \"{{text}}\"",
+      "sets": "sets",
+      "reps": "reps",
+      "add": "Add",
+      "notUnderstood": "Not understood. Say the exercise and the number."
+    },
+    "camera": {
+      "title": "Count with the camera",
+      "help": "Put the phone down so your whole body is visible. The video never leaves the device; only movement is counted.",
+      "error": "Could not open the camera: {{message}}",
+      "start": "Start counting",
+      "stop": "Finish",
+      "use_one": "Use {{reps}} rep",
+      "use_other": "Use {{reps}} reps",
+      "verified": "Verified by camera"
+    }
+  },
+  "body": {
+    "privacy": "Your measurements and photos are only visible to you. Photos are stored encrypted.",
+    "fields": {
+      "weightKg": "Weight (kg)",
+      "bodyFatPercent": "Body fat %",
+      "neckCm": "Neck",
+      "chestCm": "Chest",
+      "waistCm": "Waist",
+      "hipsCm": "Hips",
+      "armCm": "Arm",
+      "thighCm": "Thigh",
+      "calfCm": "Calf"
+    },
+    "measurements": {
+      "title": "Body measurements",
+      "date": "Date",
+      "note": "Note",
+      "since": "Since {{date}}:",
+      "trend": "Chart",
+      "empty": "No measurements yet. Save your first one."
+    },
+    "poses": {
+      "Front": "Front",
+      "Side": "Side",
+      "Back": "Back",
+      "Other": "Other"
+    },
+    "photos": {
+      "title": "Progress photos",
+      "file": "Photo",
+      "pose": "Pose",
+      "upload": "Upload",
+      "empty": "No photos yet",
+      "emptyHelp": "Take photos in the same pose regularly to see the change side by side.",
+      "compare": "Compare:",
+      "confirmDelete": "Delete this photo for good?"
+    }
+  },
+  "seasons": {
+    "none": "No season is running right now.",
+    "ended": "ended",
+    "free": "Free season pass",
+    "claimUntil": "rewards can be claimed until {{date}}",
+    "tier": "Tier {{tier}} / {{max}} · {{xp}} season XP",
+    "repeats_one": "+{{count}} repeat reward",
+    "repeats_other": "+{{count}} repeat rewards",
+    "tiers": "Tiers",
+    "tierShort": "T{{tier}}",
+    "repeat": "After the last tier (at most {{max}} per season):",
+    "claim_one": "Claim reward ({{count}})",
+    "claim_other": "Claim rewards ({{count}})",
+    "claimed_one": "{{count}} reward claimed.",
+    "claimed_other": "{{count}} rewards claimed.",
+    "eventStatus": {
+      "Upcoming": "Upcoming",
+      "Running": "Running",
+      "Ended": "Ended"
+    },
+    "participated": "joined",
+    "leaderboard": "Event leaderboard",
+    "prestige": {
+      "title": "Prestige",
+      "current": "Prestige {{prestige}} / {{max}}",
+      "help": "At level {{level}} you can prestige: back to level 1 with a permanent +{{bonus}}% XP bonus and a reward. Stats, items and achievements stay.",
+      "bonus": "Current permanent bonus: +{{bonus}}% XP",
+      "lifetime": "{{xp}} lifetime XP",
+      "reward": "Prestige reward",
+      "confirm": "Prestige now? Your level goes back to 1 (stats, items and achievements stay).",
+      "go": "Prestige",
+      "needs": "Needs level {{level}} (now {{now}})",
+      "done": "Prestige done! A new cycle begins."
+    }
+  },
+  "widget": {
+    "streak": "Streak",
+    "level": "Level",
+    "quests": "Quests",
+    "trained": "Trained today",
+    "notYet": "No workout yet today"
   }
 }

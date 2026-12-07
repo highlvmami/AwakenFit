@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { newIdempotencyKey } from '../../offline/queue'
-import type { GroupType, Intensity, SaveWorkout, SetEntry, Sport, Template, Workout, WorkoutExercise } from './types'
+import type { GpsPoint, GroupType, Intensity, SaveWorkout, SetEntry, Sport, Template, Workout, WorkoutExercise } from './types'
 
 /**
  * The workout being logged. Persisted to localStorage on every change so closing the app, a reload
@@ -26,6 +26,8 @@ export interface DraftExercise {
   notes: string
   restSeconds: number | null
   sets: DraftSet[]
+  /** B2 — reps the camera counter saw. */
+  cameraReps?: number | null
 }
 
 export interface Draft {
@@ -41,6 +43,10 @@ export interface Draft {
   rpe: number | null
   warmupDone: boolean
   cooldownDone: boolean
+  /** B1 — GPS points recorded while the session ran. */
+  route?: GpsPoint[]
+  /** I11 — a one-off location for the weather bonus. */
+  weatherAt?: { lat: number; lng: number } | null
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -126,7 +132,7 @@ export function toSaveWorkout(d: Draft, sportMode: Sport['loggingMode'], now = n
   const kept = d.exercises.map((e) => ({ ...e, sets: e.sets.filter(hasValue) })).filter((e) => e.sets.length > 0)
   const groups = computeGroups(kept)
   const exercises: WorkoutExercise[] = kept.map((e, i) => ({
-    exerciseId: e.exerciseId, groupKey: groups[i].groupKey, groupType: groups[i].groupType, notes: e.notes.trim() || null,
+    exerciseId: e.exerciseId, groupKey: groups[i].groupKey, groupType: groups[i].groupType, notes: e.notes.trim() || null, cameraReps: e.cameraReps ?? null,
     sets: e.sets.map<SetEntry>((s) => ({ reps: s.reps, weightKg: s.weightKg, durationSeconds: s.durationSeconds, distanceMeters: s.distanceMeters, rpe: s.rpe, isWarmup: s.isWarmup })),
   }))
   const elapsed = Math.max(60, Math.round((now.getTime() - new Date(d.startedAt).getTime()) / 1000))
@@ -136,6 +142,7 @@ export function toSaveWorkout(d: Draft, sportMode: Sport['loggingMode'], now = n
     intensity: sportMode === 'Session' ? d.intensity : null, distanceMeters: d.distanceMeters, rpe: d.rpe,
     notes: d.notes.trim() || null, warmupDone: d.warmupDone, cooldownDone: d.cooldownDone, templateId: d.templateId, photoId: null,
     timeZoneId, exercises: sportMode === 'Session' ? [] : exercises,
+    route: d.route && d.route.length >= 2 ? d.route : null, weatherAt: d.weatherAt ?? null,
   }
 }
 

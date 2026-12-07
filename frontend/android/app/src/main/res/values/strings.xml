@@ -4,4 +4,10 @@
     <string name="title_activity_main">AwakenFit</string>
     <string name="package_name">com.awakenfit.app</string>
     <string name="custom_url_scheme">com.awakenfit.app</string>
+    <!-- M4 widget (Turkish defaults; values-en has English). The app overwrites the labels in the user's language. -->
+    <string name="widget_description">Seri, seviye ve günlük görevler</string>
+    <string name="widget_streak">Seri</string>
+    <string name="widget_level">Seviye</string>
+    <string name="widget_quests">Görev</string>
+    <string name="widget_open_app">Güncellemek için uygulamayı aç</string>
 </resources>

@@ -46,12 +46,19 @@
       "main": "Ana",
       "hunter": "Avcı",
       "social": "Sosyal",
-      "settings": "Ayarlar"
+      "settings": "Ayarlar",
+      "compete": "Rekabet"
     },
     "feed": "Akış",
     "chat": "Sohbet",
     "notificationSettings": "Bildirim ayarları",
-    "support": "Destek"
+    "support": "Destek",
+    "measurements": "Ölçüler",
+    "seasons": "Sezon",
+    "guild": "Lonca",
+    "leaderboards": "Sıralama",
+    "pvp": "PvP",
+    "challenges": "Meydan okuma"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -970,6 +977,43 @@
         "cancelled": "Vazgeçildi",
         "pending": "Bekliyor"
       }
+    },
+    "stages": {
+      "competition": "Rekabet",
+      "advanced": "Gelişmiş antrenman",
+      "seasons": "Sezonlar",
+      "settings": "Ayarlar",
+      "dash": {
+        "guilds": "Lonca",
+        "guildMembers": "Lonca üyesi",
+        "activeRaids": "Süren raid",
+        "raidsWon": "Kazanılan raid",
+        "pvpPlayers": "PvP oyuncusu",
+        "pvpMatchesToday": "Bugünkü PvP",
+        "activeChallenges": "Süren meydan okuma",
+        "pendingTags": "Bekleyen etiket",
+        "partnerBonusesWeek": "Ortak bonusu (hafta)"
+      },
+      "guilds": "Loncalar",
+      "members": "Üye",
+      "kind": "Tür",
+      "active": "Aktif",
+      "inactive": "pasif",
+      "worldBoss": "Dünya bossu",
+      "starts": "Başlangıç",
+      "ends": "Bitiş",
+      "damagePerXp": "XP başına hasar (boş = varsayılan)",
+      "pvp": "PvP puanı düzelt",
+      "userId": "Kullanıcı kimliği (GUID)",
+      "competitionHelp": "Lonca, raid, dünya bossu, PvP, meydan okuma, antrenman ortağı, etiketleme ve sıralama sayıları.",
+      "routeCheck": "Rota kontrolü",
+      "workoutId": "Antrenman kimliği (GUID)",
+      "routeHelp": "İncelemedeki bir antrenmanın GPS rotasını görmek denetim kaydına girer.",
+      "advancedHelp": "GPS hile eşikleri, hava bonusları, kamera hareketleri ve bonusu, ilerleme fotoğrafı sınırları.",
+      "seasonList": "Sezonlar",
+      "eventList": "Etkinlikler",
+      "confirmDelete": "Silinsin mi? (Başlamış olanlar silinemez.)",
+      "seasonsHelp": "Sezon kartı sınırları ve prestij (gereken seviye, en fazla prestij, XP bonusu, ödül)."
     }
   },
   "errors": {
@@ -2657,5 +2701,297 @@
       "working": "Hazırlanıyor…",
       "button": "JSON olarak indir"
     }
+  },
+  "compete": {
+    "title": "Rekabet",
+    "tabs": {
+      "guild": "Lonca",
+      "boards": "Sıralama",
+      "pvp": "PvP",
+      "challenges": "Meydan okuma"
+    },
+    "accept": "Kabul et",
+    "decline": "Reddet",
+    "withdraw": "Geri çek",
+    "send": "Gönder",
+    "roles": {
+      "Member": "Üye",
+      "Officer": "Subay",
+      "Leader": "Lider"
+    },
+    "guild": {
+      "name": "Ad",
+      "tag": "Etiket",
+      "icon": "Simge",
+      "policy": "Katılım",
+      "open": "Herkes katılabilir",
+      "request": "İstekle",
+      "minLevel": "En düşük seviye",
+      "description": "Açıklama",
+      "none": "Bir loncada değilsin",
+      "noneHelp": "Loncada birlikte antrenman yapın, haftalık görevleri bitirin ve raid bosslarını yenin.",
+      "cooldown": "Yeni bir loncaya {{date}} sonrasında katılabilirsin.",
+      "found": "Kur ({{gold}} altın)",
+      "create": "Lonca kur",
+      "foundNeeds": "Lonca kurmak için seviye {{level}} ve {{gold}} altın gerekir.",
+      "find": "Lonca bul",
+      "search": "Ad ya da etiket",
+      "summary": "Seviye {{level}} · {{members}}/{{limit}} üye · en az seviye {{min}}",
+      "cancelRequest": "İsteği geri çek",
+      "join": "Katıl",
+      "ask": "İstek gönder",
+      "level": "Seviye {{level}}",
+      "members": "{{members}}/{{limit}} üye",
+      "leave": "Ayrıl",
+      "disband": "Dağıt",
+      "confirmLeave": "Loncadan ayrılmak istiyor musun?",
+      "confirmDisband": "Lonca dağıtılsın mı? Bu geri alınamaz.",
+      "quests": "Haftalık lonca görevleri ({{week}})",
+      "requests": "Katılma istekleri",
+      "memberList": "Üyeler",
+      "weekXp": "bu hafta {{xp}} XP",
+      "role": "Rol",
+      "kick": "Çıkar",
+      "confirmKick": "{{name}} loncadan çıkarılsın mı?",
+      "chat": "Lonca sohbeti",
+      "unpin": "Sabitlemeyi kaldır",
+      "removed": "mesaj kaldırıldı",
+      "message": "Mesaj"
+    },
+    "raid": {
+      "title": "Raid",
+      "next": "Bir sonraki raid {{date}} sonrasında başlatılabilir.",
+      "option": "{{hp}} HP · {{hours}} saat · lonca seviyesi {{level}}",
+      "start": "Başlat",
+      "officersStart": "Raidi lider ya da subaylar başlatır.",
+      "hp": "Boss canı",
+      "ends": "Bitiş: {{date}}",
+      "help": "Raid sürerken üyelerin her antrenmanı bossa hasar verir.",
+      "mine": "Senin hasarın: {{damage}}"
+    },
+    "boss": {
+      "starts": "Başlangıç: {{date}}",
+      "participants_one": "{{count}} katılımcı",
+      "participants_other": "{{count}} katılımcı",
+      "help": "Herkesin antrenmanı aynı bossa vurur. Katılan herkes ödül alır, ilk {{top}} kişiye ek ödül.",
+      "participation": "Katılım",
+      "top": "İlk {{top}}",
+      "victory": "Zafer"
+    },
+    "board": {
+      "category": "Kategori",
+      "period": "Dönem",
+      "scope": "Kapsam",
+      "categories": {
+        "Xp": "XP",
+        "DistanceKm": "Mesafe",
+        "PushUps": "Şınav",
+        "Pvp": "PvP puanı"
+      },
+      "periods": {
+        "Week": "Bu hafta",
+        "Month": "Bu ay",
+        "AllTime": "Tüm zamanlar"
+      },
+      "scopes": {
+        "Global": "Herkes",
+        "Friends": "Arkadaşlar",
+        "Guild": "Lonca",
+        "School": "Okulum",
+        "City": "Şehrim"
+      },
+      "empty": "Henüz kimse yok.",
+      "me": "Sen: #{{rank}} ({{value}}), {{total}} kişi içinde",
+      "guilds": "Lonca sıralaması"
+    },
+    "leagues": {
+      "title": "Okul ve şehir ligi",
+      "help": "Okulunu ve şehrini seçersen o liglerin sıralamasında görünürsün.",
+      "city": "Şehir",
+      "school": "Okul"
+    },
+    "pvp": {
+      "title": "PvP arenası",
+      "record": "{{wins}} galibiyet · {{losses}} mağlubiyet · {{draws}} beraberlik · en yüksek {{peak}}",
+      "next": "Sonraki lig: {{tier}} ({{rating}})",
+      "left": "Bugün {{attacks}} saldırı hakkı, {{rewarded}} ödüllü galibiyet kaldı.",
+      "fair": "Düellolar sadece statlar ve ekipmanla yapılır; para ile güç alınamaz.",
+      "winReward": "Galibiyet ödülü",
+      "minLevel": "PvP seviye {{level}} ile açılır.",
+      "opponents": "Rakipler",
+      "duel": "Düello",
+      "byName": "Kullanıcı adıyla meydan oku",
+      "history": "Son maçlar",
+      "noHistory": "Henüz maç yok.",
+      "results": {
+        "Win": "Galibiyet",
+        "Loss": "Mağlubiyet",
+        "Draw": "Beraberlik"
+      },
+      "tiers": "Ligler"
+    },
+    "challenge": {
+      "new": "Arkadaşına meydan oku",
+      "friend": "Arkadaş",
+      "metric": "Ölçü",
+      "duration": "Süre",
+      "metrics": {
+        "Xp": "XP",
+        "Workouts": "Antrenman sayısı",
+        "Minutes": "Dakika",
+        "DistanceKm": "Kilometre",
+        "ExerciseReps": "Tekrar"
+      },
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün",
+      "message": "Mesaj (isteğe bağlı)",
+      "reward": "Kazanana ödül",
+      "send": "Meydan oku",
+      "incoming": "Gelen",
+      "outgoing": "Gönderilen",
+      "active": "Süren",
+      "finished": "Biten",
+      "tie": "Berabere"
+    },
+    "tags": {
+      "title": "Birlikte oynadıklarını etiketle",
+      "help": "En fazla {{max}} arkadaş. Onaylayan arkadaşın da bu antrenmanı alır, takım ödülü:",
+      "send": "Etiketle",
+      "incoming": "Seni etiketlediler",
+      "workout": "{{date}} · {{minutes}} dakika",
+      "accept": "Onayla, bana da ekle",
+      "status": {
+        "Pending": "Bekliyor",
+        "Accepted": "Onayladı",
+        "Declined": "Reddetti",
+        "Expired": "Süresi doldu"
+      },
+      "copy": "Bu antrenman bir arkadaşının etiketiyle eklendi."
+    }
+  },
+  "advanced": {
+    "gps": {
+      "title": "GPS rotası",
+      "start": "Kaydı başlat",
+      "resume": "Devam et",
+      "stop": "Durdur",
+      "clear": "Rotayı sil",
+      "live": "{{distance}} {{unit}} · {{points}} nokta",
+      "help": "Ekran kapalıyken tarayıcı konumu durdurabilir; uygulamayı açık tut. Rota sadece sana görünür.",
+      "error": "Konum alınamadı: {{message}}",
+      "map": "Rota haritası",
+      "route": "Rota",
+      "moving": "Hareket süresi",
+      "pace": "Ortalama tempo",
+      "maxSpeed": "En yüksek hız",
+      "climb": "Tırmanış"
+    },
+    "weather": {
+      "share": "Hava bonusu için konumumu bir kez paylaş",
+      "shared": "Konum paylaşıldı (sadece hava durumu için, saklanmaz).",
+      "unshare": "Vazgeç",
+      "summary": "{{temp}}°C · {{rain}} mm yağış · {{wind}} km/s rüzgâr"
+    },
+    "voice": {
+      "title": "Sesli komut",
+      "listen": "Dinle",
+      "placeholder": "Örn: Sistem, şınav kaydet, 20 tekrar",
+      "understand": "Anla",
+      "heard": "Anlaşılan: \"{{text}}\"",
+      "sets": "set",
+      "reps": "tekrar",
+      "add": "Ekle",
+      "notUnderstood": "Anlaşılamadı. Hareket adını ve sayıyı söyle."
+    },
+    "camera": {
+      "title": "Kamerayla say",
+      "help": "Telefonu yere koy, tüm vücudun görünsün. Görüntü cihazdan çıkmaz; sadece hareket sayılır.",
+      "error": "Kamera açılamadı: {{message}}",
+      "start": "Saymaya başla",
+      "stop": "Bitir",
+      "use_one": "{{reps}} tekrarı kullan",
+      "use_other": "{{reps}} tekrarı kullan",
+      "verified": "Kamerayla doğrulandı"
+    }
+  },
+  "body": {
+    "privacy": "Ölçülerin ve fotoğrafların sadece sana görünür. Fotoğraflar şifreli saklanır.",
+    "fields": {
+      "weightKg": "Kilo (kg)",
+      "bodyFatPercent": "Yağ %",
+      "neckCm": "Boyun",
+      "chestCm": "Göğüs",
+      "waistCm": "Bel",
+      "hipsCm": "Kalça",
+      "armCm": "Kol",
+      "thighCm": "Bacak",
+      "calfCm": "Baldır"
+    },
+    "measurements": {
+      "title": "Vücut ölçüleri",
+      "date": "Tarih",
+      "note": "Not",
+      "since": "{{date}} tarihinden beri:",
+      "trend": "Grafik",
+      "empty": "Henüz ölçü yok. İlk ölçünü kaydet."
+    },
+    "poses": {
+      "Front": "Önden",
+      "Side": "Yandan",
+      "Back": "Arkadan",
+      "Other": "Diğer"
+    },
+    "photos": {
+      "title": "İlerleme fotoğrafları",
+      "file": "Fotoğraf",
+      "pose": "Poz",
+      "upload": "Yükle",
+      "empty": "Henüz fotoğraf yok",
+      "emptyHelp": "Aynı pozda düzenli fotoğraf çekersen değişimi yan yana görebilirsin.",
+      "compare": "Karşılaştır:",
+      "confirmDelete": "Fotoğraf kalıcı olarak silinsin mi?"
+    }
+  },
+  "seasons": {
+    "none": "Şu an süren bir sezon yok.",
+    "ended": "bitti",
+    "free": "Ücretsiz sezon kartı",
+    "claimUntil": "ödüller {{date}} tarihine kadar alınabilir",
+    "tier": "Kademe {{tier}} / {{max}} · {{xp}} sezon XP'si",
+    "repeats_one": "+{{count}} tekrar ödülü",
+    "repeats_other": "+{{count}} tekrar ödülü",
+    "tiers": "Kademeler",
+    "tierShort": "K{{tier}}",
+    "repeat": "Son kademeden sonra (sezon başına en fazla {{max}}):",
+    "claim_one": "Ödülü al ({{count}})",
+    "claim_other": "Ödülleri al ({{count}})",
+    "claimed_one": "{{count}} ödül alındı.",
+    "claimed_other": "{{count}} ödül alındı.",
+    "eventStatus": {
+      "Upcoming": "Yakında",
+      "Running": "Sürüyor",
+      "Ended": "Bitti"
+    },
+    "participated": "katıldın",
+    "leaderboard": "Etkinlik sıralaması",
+    "prestige": {
+      "title": "Prestij",
+      "current": "Prestij {{prestige}} / {{max}}",
+      "help": "Seviye {{level}}'a ulaşınca prestij yapabilirsin: seviye 1'e döner, kalıcı +%{{bonus}} XP bonusu ve ödül alırsın. Statlar, eşyalar ve başarımlar korunur.",
+      "bonus": "Şu anki kalıcı bonus: +%{{bonus}} XP",
+      "lifetime": "Ömür boyu {{xp}} XP",
+      "reward": "Prestij ödülü",
+      "confirm": "Prestij yapılsın mı? Seviyen 1'e döner (statların, eşyaların ve başarımların korunur).",
+      "go": "Prestij yap",
+      "needs": "Seviye {{level}} gerekir (şu an {{now}})",
+      "done": "Prestij tamam! Yeni bir döngü başladı."
+    }
+  },
+  "widget": {
+    "streak": "Seri",
+    "level": "Seviye",
+    "quests": "Görev",
+    "trained": "Bugün antrenman yapıldı",
+    "notYet": "Bugün henüz antrenman yok"
   }
 }

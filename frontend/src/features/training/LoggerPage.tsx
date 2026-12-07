@@ -18,6 +18,7 @@ import { trainingApi } from './trainingApi'
 import { loc, type Exercise, type GroupType, type Intensity, type Sport, type WeightUnit } from './types'
 import { distanceLabel, formatDuration, fromDisplayDistance, pace, toDisplayDistance, toDisplayWeight, weightLabel } from './units'
 import { SkeletonList } from '../../system-ui/states'
+import { CameraRepCounter, GpsRecorder, useAdvancedInfo, VoiceCommand, WeatherLocationButton, type VoiceDraft } from '../advanced/AdvancedTraining'
 
 const WARMUP_DISMISSED = 'af-warmup-dismissed'
 
@@ -58,6 +59,18 @@ export function LoggerPage() {
   if (!sport) return <SkeletonList rows={3} />
 
   const isSession = sport.loggingMode === 'Session'
+
+  /** M8 — a confirmed voice command fills the session or adds the exercise with its sets. */
+  const applyVoice = (v: VoiceDraft) => {
+    if (isSession || !v.exerciseId) {
+      update((d) => ({ ...d, durationMinutes: v.durationMinutes ?? d.durationMinutes, distanceMeters: v.distanceKm != null ? Math.round(v.distanceKm * 1000) : d.distanceMeters }))
+      return
+    }
+    const ex = newExercise(v.exerciseId, null, Math.max(1, v.sets ?? 1))
+    ex.sets = ex.sets.map((x) => ({ ...x, reps: v.reps ?? x.reps, weightKg: v.weightKg ?? x.weightKg,
+      durationSeconds: v.durationMinutes != null ? v.durationMinutes * 60 : x.durationSeconds }))
+    update((d) => ({ ...d, exercises: [...d.exercises, ex] }))
+  }
   const updateExercise = (uid: string, fn: (e: DraftExercise) => DraftExercise) =>
     update((d) => ({ ...d, exercises: d.exercises.map((e) => (e.uid === uid ? fn(e) : e)) }))
   const updateSet = (exUid: string, setUid: string, patch: Partial<DraftSet>) =>
@@ -137,8 +150,14 @@ export function LoggerPage() {
         {!isSession && <button type="button" className="text-sky-300 underline" onClick={() => setPlateKg(null)}>{t('training.plates.title')}</button>}
       </div>
 
+      <VoiceCommand onApply={(v: VoiceDraft) => applyVoice(v)} />
+
       {isSession ? (
-        <SessionForm sport={sport} />
+        <>
+          <SessionForm sport={sport} />
+          {sport.tracksDistance && <GpsRecorder />}
+          <WeatherLocationButton />
+        </>
       ) : (
         <>
           {draft.exercises.length === 0 && <p className="py-6 text-center text-slate-500">{t('training.noExercises')}</p>}
@@ -244,6 +263,18 @@ function ExerciseCard({ ex, index, last, def, unit, onChange, onSet, onComplete,
 }) {
   const { t, i18n } = useTranslation()
   const history = useQuery({ queryKey: ['exercise-history', ex.exerciseId], queryFn: () => trainingApi.exerciseHistory(ex.exerciseId), staleTime: 60_000, retry: false })
+  const advanced = useAdvancedInfo()
+  const [camera, setCamera] = useState(false)
+  const canCount = !!def && (advanced.data?.cameraExercises ?? []).includes(def.key)
+  // B2 — the counted reps go into the first open set (or a new one) and are sent for verification.
+  const applyCamera = (reps: number) => {
+    setCamera(false)
+    onChange((e) => {
+      const open = e.sets.findIndex((x) => !x.done && x.reps == null)
+      const sets = open >= 0 ? e.sets.map((x, i) => (i === open ? { ...x, reps } : x)) : [...e.sets, { ...emptySet(e.sets[e.sets.length - 1]), reps }]
+      return { ...e, sets, cameraReps: (e.cameraReps ?? 0) + reps }
+    })
+  }
   const tracking = def?.tracking ?? 'WeightReps'
   const lastSets = history.data?.lastSets.filter((s) => !s.isWarmup) ?? []
   const groupColors: Record<GroupType, string> = { None: '', Superset: 'border-l-4 border-l-fuchsia-400', Circuit: 'border-l-4 border-l-amber-400' }
@@ -260,6 +291,8 @@ function ExerciseCard({ ex, index, last, def, unit, onChange, onSet, onComplete,
           {history.data?.lastNote && <p className="text-xs text-amber-200/80">📝 {history.data.lastNote}</p>}
         </div>
         <div className="flex shrink-0 gap-1">
+          {canCount && <button type="button" aria-label={t('advanced.camera.title')} title={t('advanced.camera.title')} className="system-button-ghost px-2 py-1" onClick={() => setCamera(true)}>📷</button>}
+          {camera && <CameraRepCounter onDone={applyCamera} onClose={() => setCamera(false)} />}
           <button type="button" aria-label={t('training.moveUp')} className="system-button-ghost px-2 py-1" onClick={() => onMove(-1)}>↑</button>
           <button type="button" aria-label={t('training.moveDown')} className="system-button-ghost px-2 py-1" onClick={() => onMove(1)}>↓</button>
           <button type="button" aria-label={t('common.delete')} className="system-button-ghost px-2 py-1" onClick={onRemove}>✕</button>

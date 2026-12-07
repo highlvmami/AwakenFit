@@ -18,11 +18,13 @@ import { WalletBadge } from '../features/economy/components'
 import { SocialBadges, SocialRuntime } from '../features/social/SocialRuntime'
 import { ShareCardHost } from '../features/social/ShareCard'
 import { AccountBanners } from '../features/ops/Banners'
+import { useWidgetSync } from '../features/widget/widget'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `px-3 py-1.5 text-sm tracking-wider uppercase transition ${isActive ? 'text-sky-200 border-b-2 border-sky-400' : 'text-slate-400 hover:text-sky-200'}`
 
 export function AppLayout() {
+  useWidgetSync()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()

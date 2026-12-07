@@ -16,6 +16,8 @@ import { useSourceName } from '../progress/hooks'
 import { distanceLabel, formatDuration, pace, toDisplayDistance, toDisplayWeight, weightLabel } from './units'
 import { EmptyState, SkeletonList } from '../../system-ui/states'
 import { SwipeRow } from '../../system-ui/gestures'
+import { WeatherBadge, WorkoutRoute } from '../advanced/AdvancedTraining'
+import { WorkoutTagsPanel } from '../competition/CompetitionPages'
 
 function StatusBadge({ w }: { w: Workout }) {
   const { t } = useTranslation()
@@ -154,8 +156,12 @@ export function WorkoutDetailPage() {
         </dl>
         {w.reviewReason && <p className="mt-2 text-xs text-amber-200">{t(`training.reviewReason.${w.reviewReason}`, { defaultValue: w.reviewReason })}</p>}
         {w.notes && <p className="mt-2 whitespace-pre-wrap text-sm">📝 {w.notes}</p>}
+        <WeatherBadge weather={w.weather} bonusKey={w.weatherBonusKey} />
+        {w.cameraVerified && <p className="mt-1 text-xs text-emerald-300">📷 {t('advanced.camera.verified')}</p>}
+        {w.taggedFromWorkoutId && <p className="mt-1 text-xs text-sky-300">🤝 {t('compete.tags.copy')}</p>}
       </header>
       {w.reward && <RewardCard reward={w.reward} />}
+      {w.hasRoute && <WorkoutRoute workoutId={w.id} />}
       {w.exercises.map((e, i) => {
         const def = exercises.get(e.exerciseId)
         return (
@@ -172,6 +178,7 @@ export function WorkoutDetailPage() {
           </section>
         )
       })}
+      {!w.taggedFromWorkoutId && <WorkoutTagsPanel workoutId={w.id} />}
       {w.photoId && <AuthImage path={`/api/photos/${w.photoId}`} alt={t('training.photo.preview')} className="max-h-80 rounded-sm border border-sky-400/30" />}
       <div className="flex flex-wrap justify-center gap-3">
         {sport && <button type="button" className="system-button" onClick={() => { setDraft(draftFromWorkout(w, sport)); navigate('/train/log') }}>↻ {t('training.repeat')}</button>}

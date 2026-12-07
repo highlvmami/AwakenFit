@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_description">Streak, level and daily quests</string>
+    <string name="widget_streak">Streak</string>
+    <string name="widget_level">Level</string>
+    <string name="widget_quests">Quests</string>
+    <string name="widget_open_app">Open the app to refresh</string>
+</resources>

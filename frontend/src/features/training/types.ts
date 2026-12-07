@@ -24,17 +24,30 @@ export interface Exercise {
 }
 
 export interface SetEntry { reps: number | null; weightKg: number | null; durationSeconds: number | null; distanceMeters: number | null; rpe: number | null; isWarmup: boolean }
-export interface WorkoutExercise { exerciseId: string; groupKey: string | null; groupType: GroupType; notes: string | null; sets: SetEntry[] }
+export interface WorkoutExercise {
+  exerciseId: string; groupKey: string | null; groupType: GroupType; notes: string | null; sets: SetEntry[]
+  /** B2 — reps the camera counted (the server marks the exercise verified when they match). */
+  cameraReps?: number | null; cameraVerified?: boolean
+}
+
+/** B1 — one GPS fix: t = unix milliseconds. */
+export interface GpsPoint { lat: number; lng: number; t: number; alt?: number | null; acc?: number | null }
+export interface WeatherSnapshot { code: number; temperatureC: number; precipitationMm: number; windKmh: number; at: string }
 
 export interface SaveWorkout {
   clientId: string; sportId: string; startedAt: string; durationSeconds: number; intensity: Intensity | null
   distanceMeters: number | null; rpe: number | null; notes: string | null; warmupDone: boolean; cooldownDone: boolean
   templateId: string | null; photoId: string | null; timeZoneId: string | null; exercises: WorkoutExercise[]
+  /** B1 — the recorded route (null keeps the stored one when editing). */
+  route?: GpsPoint[] | null
+  /** I11 — where to look up the weather when there is no route (used once, never stored). */
+  weatherAt?: { lat: number; lng: number } | null
 }
 
 export interface Workout extends SaveWorkout {
   id: string; reviewStatus: ReviewStatus; reviewReason: string | null; createdAt: string; deletedAt: string | null; volumeKg: number
   reward?: import('../progress/types').RewardSummary | null
+  taggedFromWorkoutId?: string | null; weather?: WeatherSnapshot | null; weatherBonusKey?: string | null; hasRoute?: boolean; cameraVerified?: boolean
 }
 
 export interface TemplateItem {
