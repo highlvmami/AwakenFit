@@ -599,3 +599,162 @@ Hepsi Yönetim → Sosyal ve bildirimler sayfasından değiştirilir.
 | Sessiz saatler (varsayılan) | 23:00 – 08:00 |
 
 Bildirim metinleri sistem dilindedir ("[UYARI] Serin tehlikede") ve yönetim panelinden dil başına değiştirilebilir.
+
+## 13. Rekabet (Aşama 10)
+
+Bütün sayılar Yönetim → Rekabet sayfasından (`competition` ayarı) değiştirilir. Bu bölümdeki her puan ilerleme
+defterinden okunur: sadece **sayılan** antrenmanlar (inceleme bekleyen, reddedilen veya sıfırlamadan önceki kayıtlar hariç)
+ve hâlâ silinmemiş olanlar. Pencereli sistemlerde (raid, dünya bossu, meydan okuma) antrenman hem pencere içinde
+**başlamış** hem de pencere açıldıktan sonra **kaydedilmiş** olmalı; eski bir antrenmanı geriye tarihleyip savaşa sokmak
+işe yaramaz. Bir antrenman silinir ya da reddedilirse puanı da geri alınır (bitmiş savaşlar donmuştur).
+
+### Lonca (D2)
+
+| Ayar | Değer |
+|---|---|
+| Kurmak için seviye / maliyet | 5 / 500 altın |
+| Üye sınırı | 30 + her lonca seviyesinde 2 |
+| Yardımcı (officer) sınırı | 4 |
+| Ayrıldıktan sonra yeni loncaya katılma beklemesi | 24 saat (atılan üyeye uygulanmaz) |
+| Lonca seviyesi n için toplam XP | `Σ (k = 2..n) 2000 × (k−1)^1.4` (seviye 2: 2.000, seviye 3: ~7.280, seviye 5: ~30.500) |
+| En yüksek lonca seviyesi | 30 |
+
+* Lonca XP'si = üyelerin loncadayken antrenmanla kazandığı XP. Ayrılan üyenin katkısı loncada kalır (arşiv XP).
+* Roller: lider her şeyi yapar; yardımcı başvuru onaylar, üye atar (sadece üyeleri), raid başlatır, mesaj sabitler.
+  Lider ayrılırsa en kıdemli yardımcı, yoksa en kıdemli üye lider olur. Son üye ayrılırsa lonca kapanır.
+* Lonca adı büyük/küçük harf fark etmeden tekildir; ad ve etiket küfür filtresinden geçer (O7).
+
+**Haftalık lonca görevleri** (hedef üye sayısıyla büyür, hafta pazartesi 00:00 UTC başlar):
+
+| Görev | Hedef | Ödül (katkı veren her üyeye) |
+|---|---|---|
+| Ortak antrenman | üye başına 3 antrenman | 120 XP, 150 altın, +4 CHA |
+| Ter dökülen dakikalar | üye başına 120 dakika | 150 XP, 200 altın, +4 CHA, +2 END |
+
+Hafta içinde en az bir sayılan antrenmanı olan her üye, hedef dolduğunda ödülü alır. CHA'nın "lonca katkısı" kaynağı budur.
+
+### Raid (D5)
+
+* Lider veya yardımcı boss seçer. Boss'un canı = `üye başına can × başladığı andaki üye sayısı`.
+* Hasar = antrenman XP'si × 1 (`raid.damagePerXp`). Süre dolmadan can biterse zafer.
+* Ödül: her katkıcıya `boss ödülü × pay`, `pay = clamp(kendi hasarı / katkıcıların ortalama hasarı, 0.5, 2)`. Eşit çalışan
+  1×, raid'i sırtlayan en fazla 2×, az katkı veren en az 0.5× alır. Raid bitmeden ayrılan ödül almaz.
+* Raid bitince (kazansa da kaybetse de) lonca 24 saat dinlenir.
+
+| Boss | Lonca seviyesi | Üye başına can | Süre | Taban ödül |
+|---|---|---|---|---|
+| Taş Golem | 1 | 1.200 | 72 saat | 300 XP, 400 altın, 5 elmas, +4 STR, +3 CHA |
+| Buz Ejderi | 3 | 2.200 | 96 saat | 500 XP, 700 altın, 10 elmas, +5 END, +4 CHA |
+| Gölge Hükümdarı | 6 | 3.500 | 120 saat | 900 XP, 1.200 altın, 20 elmas, +5 STR, +5 AGI, +5 CHA |
+
+### Dünya bossu (J7)
+
+* Yönetici adı, canı ve süresini belirler (en fazla 31 gün, aynı anda tek boss). Başladığında herkese bildirim gider.
+* Herkesin antrenman XP'si ortak hasardır; can barı SignalR ile canlı güncellenir.
+* Bitince: hasar veren herkese katılım ödülü (150 XP, 250 altın, +2 WIL), en çok hasar veren 10 kişiye ek ödül (300 XP,
+  500 altın, 15 elmas), boss süre bitmeden düştüyse herkese zafer ödülü (200 altın, 5 elmas). Erken durdurulan bossta da
+  katılım ve sıralama ödülleri verilir.
+
+### PvP düello (D4)
+
+* Seviye 5'ten itibaren. Günde 5 düello, aynı rakiple günde 1.
+* Saldıran, rakibin sunucudaki anlık görüntüsüyle aynı savaş motorunda dövüşür. **Adil olsun diye iki taraf da sadece stat
+  ve ekipmanla** dövüşür: yetenek, iksir ve yenilenme yoktur. Böylece çevrimiçi olmak ya da savunmada yeteneklerin
+  çalışmaması sonucu belirlemez.
+* Tur sınırında iki taraf da ayaktaysa berabere.
+* Puan: Elo, K = 32, başlangıç 1000, taban 100. `beklenen = 1 / (1 + 10^((rakip − ben)/400))`,
+  `değişim = round(32 × (sonuç − beklenen))`; rakip aynı miktarı ters yönde alır.
+* Günün ilk 3 galibiyeti ödüllüdür: 40 XP, 60 altın, +0.5 AGI.
+* Önerilen rakipler: puanı ±200 içindeki, seviye şartını sağlayan avcılar (gün boyu aynı yüzler, ertesi gün yenileri).
+
+| Lig | Puan |
+|---|---|
+| Bronz | 0+ |
+| Gümüş | 1100+ |
+| Altın | 1250+ |
+| Platin | 1400+ |
+| Elmas | 1600+ |
+| Hükümdar | 1850+ |
+
+### Meydan okuma (D7)
+
+* Sadece arkadaşlar arasında. Ölçüt: XP, antrenman sayısı, dakika, km ya da bir hareketin tekrarı (ör. şınav).
+* Süre: 1, 3 veya 7 gün; kabul edildiği anda başlar. Cevaplanmayan meydan okuma 48 saatte düşer. Kişi başı en fazla
+  5 açık meydan okuma.
+* Kazanan: 120 XP, 150 altın, +2 WIL, +1 CHA. Berabere: ikisine 50 XP, 50 altın. Kaybeden sıfırdan fazla yaptıysa 20 XP.
+
+### Antrenman ortağı (H5)
+
+* İki arkadaşın antrenmanları en az 15 dakika sürmüş ve hem başlangıçları hem bitişleri en fazla 15 dakika farklıysa
+  ikisi de ortak bonusu alır: 60 XP, +3 CHA. Kişi başı günde en fazla 2 kez; aynı antrenman çifti bir kez sayılır.
+* Halı saha etiketiyle eklenen maç kopyaları sayılmaz (onların takım bonusu var).
+
+### Halı saha etiketleme ve takım bonusu
+
+* Fotoğraflı maçın sahibi arkadaşlarını etiketler (maç başına en fazla 20). Etiketlenen kişi fotoğrafı görebilir.
+* Onaylarsa maç onun geçmişine de eklenir (aynı saat, süre, yoğunluk ve fotoğraf; düzenlenemez, silinebilir). Asıl maç
+  incelemedeyse kopya da incelemeye düşer. Günlük fotoğraflı antrenman sınırı kopyalar için de geçerlidir.
+* Takım bonusu: 40 XP, +3 CHA. Maç sahibine maç başına bir kez (kaç kişi onaylarsa onaylasın), onaylayan her arkadaşa bir
+  kez. Kişi sayısıyla büyümez. Cevaplanmayan etiket 7 günde düşer.
+
+### Liderlik tabloları (D3) ve ligler (L6)
+
+* Kategoriler: XP, km, şınav (ısınma setleri hariç), PvP puanı. Dönem: bu hafta (pazartesi 00:00 UTC), bu ay, tüm zamanlar.
+  PvP puanının dönemi yoktur.
+* Kapsam: herkes, arkadaşlar, lonca, okul, şehir. Okul ve şehir listesi yönetim panelinden girilir; kullanıcı profilinden
+  seçer.
+* Sıralama 1, 2, 2, 4 şeklindedir; değeri sıfır olan listelenmez. İlk 100 kişi ve senin sıran gösterilir.
+* Gizli profiller "herkes / okul / şehir" tablolarında, arkadaşları dışındakilere görünmez. Engellenenler birbirini görmez.
+* Lonca tablosu: toplam lonca XP'si.
+
+## 14. Gelişmiş antrenman (Aşama 11)
+
+Sayılar Yönetim → Gelişmiş antrenman sayfasından (`advanced-training` ayarı) değiştirilir.
+
+### GPS rotası (B1)
+
+* Koşu, bisiklet gibi mesafe tutan sporlarda uygulama rotayı (enlem, boylam, zaman, yükseklik, doğruluk) gönderir. Rotanın
+  mesafesi elle yazılan mesafenin yerine geçer.
+* Doğruluğu 50 m'den kötü noktalar atılır. Rota, antrenmanın başlangıcından 15 dakika önce ile bitişinden 15 dakika sonra
+  arasında olmalıdır. En fazla 10.000 nokta.
+* Hareket süresi: 1,5 km/sa üstündeki parçalar. En yüksek hız en az 2 saniyelik parçalardan hesaplanır (tek saniyelik GPS
+  sıçramaları sayılmaz). Tırmanış 3 m'den küçük iniş çıkışları gürültü sayar.
+* Hile önleme (B7): sporun hız sınırının (koşu 25 km/sa) 30 saniye boyunca üstünde kalmak veya 10 saniyede 300 m'den fazla
+  "ışınlanmak" antrenmanı incelemeye düşürür. Moderatör incelemedeki antrenmanın rotasını açabilir (denetim kaydına yazılır).
+* Rota sadece sahibine görünür.
+
+### Hava durumu bonusu (I11)
+
+Açık hava sporlarında antrenmanın orta saatindeki hava Open-Meteo'dan alınır (konum ~1 km'ye yuvarlanır, sorgudan sonra
+atılır). Sadece en iyi eşleşen bonus verilir:
+
+| Bonus | Koşul | XP | Stat |
+|---|---|---|---|
+| Fırtına Avcısı ⛈️ | gök gürültülü fırtına (WMO 95-99) | 40 | +3 WIL |
+| Kar Avcısı ❄️ | kar (WMO 71-77, 85-86) | 30 | +2 WIL, +1 END |
+| Buz Avcısı 🧊 | 0 °C veya altı | 25 | +2 WIL |
+| Yağmur Savaşçısı 🌧️ | yağmur (WMO 51-67, 80-82) veya ≥ 0,5 mm/sa | 20 | +2 WIL |
+| Güneş Savaşçısı ☀️ | 30 °C veya üstü | 20 | +2 END |
+| Rüzgâr Binicisi 🌬️ | rüzgâr ≥ 40 km/sa | 15 | +1 WIL |
+
+Bonus XP günlük XP sınırının içindedir. Hava servisine ulaşılamazsa antrenman bonussuz kaydedilir.
+
+### Kamerayla tekrar sayma (B2)
+
+* Tarayıcıda MediaPipe Pose ile şınav ve vücut ağırlığıyla squat sayılır; görüntü cihazdan çıkmaz.
+* Kameranın saydığı tekrar, ısınma dışı setlerde yazılan tekrara eşit ya da fazlaysa hareket "Doğrulanmış" olur.
+* Doğrulanmış hareketin puanı %15 ek XP getirir (`puan × XpPerPoint × yorgunluk × 0,15`) ve hareket başına +0,5 WIL verir.
+
+### Sesli komut (M8)
+
+"Sistem, şınav kaydet, yirmi tekrar", "3 set 12 tekrar bench press 62,5 kilo", "beş kilometre koşu otuz dakika" gibi
+komutlar sunucuda çözülür (Türkçe ve İngilizce sayı sözcükleri, "3x12", "buçuk", kg/lb, dakika/saat, km/m/mil). Hiçbir şey
+onaysız kaydedilmez: uygulama anlaşılanı gösterir, kullanıcı onaylar.
+
+### Vücut ölçüleri ve ilerleme fotoğrafları (F2)
+
+* Günde bir ölçü kaydı (aynı güne tekrar kaydetmek günceller): kilo 20-400 kg, yağ oranı %2-70, boyun, göğüs, bel, kalça,
+  kol, uyluk, baldır (cm). Ölçüler metrik saklanır, gösterimde birim tercihine çevrilir.
+* İlerleme fotoğrafları: günde en fazla 6, ön/yan/arka pozu, EXIF silinir, en uzun kenar 1600 px, AES-256-GCM ile şifreli
+  saklanır. Sadece sahibi görür; arkadaşlar, akış, yönetici ve "kullanıcı gözünden" modu açamaz.
+

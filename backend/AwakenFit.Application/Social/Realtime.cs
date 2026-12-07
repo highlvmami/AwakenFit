@@ -8,6 +8,8 @@ public interface IRealtime
 {
     Task ToUserAsync(Guid userId, string eventName, object payload, CancellationToken ct = default);
     Task ToUsersAsync(IEnumerable<Guid> userIds, string eventName, object payload, CancellationToken ct = default);
+    /// <summary>J7 — server-wide broadcasts (the world boss HP bar).</summary>
+    Task ToAllAsync(string eventName, object payload, CancellationToken ct = default);
 }
 
 /// <summary>Event names the web client listens to.</summary>
@@ -19,6 +21,11 @@ public static class RealtimeEvents
     public const string Presence = "presence";
     public const string Notification = "notification";
     public const string Friends = "friends";
+    /// <summary>Stage 10 — guild changes and live raid / world boss HP.</summary>
+    public const string Guild = "guild";
+    public const string Raid = "raid";
+    public const string WorldBoss = "world-boss";
+    public const string Challenge = "challenge";
 }
 
 /// <summary>Encrypts chat text at rest (AES-256-GCM with versioned server keys).</summary>
@@ -106,4 +113,5 @@ public sealed class NullRealtime : IRealtime
 {
     public Task ToUserAsync(Guid userId, string eventName, object payload, CancellationToken ct = default) => Task.CompletedTask;
     public Task ToUsersAsync(IEnumerable<Guid> userIds, string eventName, object payload, CancellationToken ct = default) => Task.CompletedTask;
+    public Task ToAllAsync(string eventName, object payload, CancellationToken ct = default) => Task.CompletedTask;
 }

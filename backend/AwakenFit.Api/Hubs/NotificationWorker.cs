@@ -3,7 +3,7 @@ using AwakenFit.Application.Notifications;
 namespace AwakenFit.Api.Hubs;
 
 /// <summary>
-/// Runs scheduled notifications every few minutes and delivers waiting push copies every 30 seconds. On the free hosting plan
+/// Runs scheduled notifications and the Stage 10 competition jobs every few minutes and delivers waiting push copies every 30 seconds. On the free hosting plan
 /// the server sleeps when idle; jobs catch up (within their window) when it wakes.
 /// </summary>
 public sealed class NotificationWorker(IServiceScopeFactory scopes, IConfiguration config, ILogger<NotificationWorker> log) : BackgroundService
@@ -26,6 +26,10 @@ public sealed class NotificationWorker(IServiceScopeFactory scopes, IConfigurati
                     lastSchedule = DateTimeOffset.UtcNow;
                     var sent = await jobs.RunScheduledAsync(stoppingToken);
                     if (sent > 0) log.LogInformation("Scheduled notifications sent: {Count}", sent);
+                    // Stage 10 — world boss announcements, raids / bosses / challenges that ran out of time, stale tags.
+                    var competition = scope.ServiceProvider.GetRequiredService<AwakenFit.Application.Competition.ICompetitionTracker>();
+                    var closed = await competition.RunDueAsync(stoppingToken);
+                    if (closed > 0) log.LogInformation("Competition jobs done: {Count}", closed);
                 }
                 await jobs.DispatchPushAsync(stoppingToken);
             }

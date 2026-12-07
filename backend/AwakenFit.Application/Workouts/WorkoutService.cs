@@ -21,10 +21,12 @@ public interface IWorkoutService
     Task<WorkoutDto?> GetLastAsync(Guid sportId, CancellationToken ct = default);
     Task<ExerciseHistoryDto> GetExerciseHistoryAsync(Guid exerciseId, int limit, CancellationToken ct = default);
     Task<QuickStartDto> GetQuickStartAsync(CancellationToken ct = default);
+    /// <summary>B1 — the recorded GPS route (owner only).</summary>
+    Task<RouteDto> GetRouteAsync(Guid id, CancellationToken ct = default);
 }
 
 public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock clock, ISystemSettingsService settings,
-    IProgressionService progression) : IWorkoutService
+    IProgressionService progression, Competition.ICompetitionTracker competition, IWorkoutExtras extras) : IWorkoutService
 {
     public const string ReasonSimilarPhoto = "similar-photo";
     public const string ReasonLongSession = "long-session";
@@ -40,9 +42,12 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var rules = await settings.GetWorkoutRulesAsync(ct);
         var (sport, exercises) = await LoadAsync(r, ct);
         var now = clock.UtcNow;
-        var workout = Workout.Create(uid, clientId, ToInput(r), sport, exercises, rules, now);
+        // Stage 11 — a GPS route's distance replaces the typed one; camera counts are checked (B1, B2).
+        var extra = await extras.PrepareAsync(r, ToInput(r), sport, exercises, null, ct);
+        var workout = Workout.Create(uid, clientId, extra.Input, sport, exercises, rules, now);
         await ApplyPhotoRulesAsync(workout, sport, rules, ct);
         await ApplyAntiCheatAsync(workout, sport, exercises, ct);
+        await extras.ApplyAsync(workout, sport, r, extra, null, true, now, ct);
         db.Workouts.Add(workout);
         try
         {
@@ -56,7 +61,10 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
             if (winner is null) throw;
             return new SaveWorkoutResult(WorkoutDto.From(winner) with { Reward = await progression.GetRewardAsync(winner.Id, ct) }, false);
         }
-        return new SaveWorkoutResult(WorkoutDto.From(workout) with { Reward = await RebuildAsync(workout, workout.StartedAt, ct) }, true);
+        var reward = await RebuildAsync(workout, workout.StartedAt, ct);
+        // Stage 10 — guild, raid, world boss, challenge and partner scores follow the ledger.
+        await competition.RefreshAsync(uid, ct);
+        return new SaveWorkoutResult(WorkoutDto.From(workout) with { Reward = reward }, true);
     }
 
     public async Task<WorkoutDto> UpdateAsync(Guid id, SaveWorkoutRequest r, CancellationToken ct = default)
@@ -66,12 +74,17 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var (sport, exercises) = await LoadAsync(r, ct);
         var oldPhoto = workout.PhotoId;
         var oldStart = workout.StartedAt;
-        workout.Update(ToInput(r), sport, exercises, rules, clock.UtcNow);
+        var route = await db.WorkoutRoutes.FirstOrDefaultAsync(x => x.WorkoutId == workout.Id, ct);
+        var extra = await extras.PrepareAsync(r, ToInput(r), sport, exercises, route, ct);
+        workout.Update(extra.Input, sport, exercises, rules, clock.UtcNow);
         if (sport.RequiresPhoto || workout.PhotoId != oldPhoto) await ApplyPhotoRulesAsync(workout, sport, rules, ct);
         await ApplyAntiCheatAsync(workout, sport, exercises, ct);
+        await extras.ApplyAsync(workout, sport, r, extra, route, oldStart != workout.StartedAt, clock.UtcNow, ct);
         await db.SaveChangesAsync(ct);
         var from = oldStart < workout.StartedAt ? oldStart : workout.StartedAt;
-        return WorkoutDto.From(workout) with { Reward = await RebuildAsync(workout, from, ct) };
+        var reward = await RebuildAsync(workout, from, ct);
+        await competition.RefreshAsync(workout.UserId, ct);
+        return WorkoutDto.From(workout) with { Reward = reward };
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
@@ -80,6 +93,7 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         workout.SoftDelete(clock.UtcNow);
         await db.SaveChangesAsync(ct);
         await progression.RebuildAsync(workout.UserId, DayStart(workout, workout.StartedAt), ct);
+        await competition.RefreshAsync(workout.UserId, ct);
     }
 
     public async Task<WorkoutDto> RestoreAsync(Guid id, CancellationToken ct = default)
@@ -87,8 +101,13 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
         var workout = await OwnedAsync(id, ct, includeDeleted: true);
         workout.Restore(clock.UtcNow, await settings.GetWorkoutRulesAsync(ct));
         await db.SaveChangesAsync(ct);
-        return WorkoutDto.From(workout) with { Reward = await RebuildAsync(workout, workout.StartedAt, ct) };
+        var reward = await RebuildAsync(workout, workout.StartedAt, ct);
+        await competition.RefreshAsync(workout.UserId, ct);
+        return WorkoutDto.From(workout) with { Reward = reward };
     }
+
+    /// <summary>B1 — the owner's recorded route.</summary>
+    public Task<RouteDto> GetRouteAsync(Guid id, CancellationToken ct = default) => extras.RouteAsync(id, user.RequireUserId(), ct);
 
     public async Task<WorkoutDto> GetAsync(Guid id, CancellationToken ct = default) =>
         WorkoutDto.From(await OwnedAsync(id, ct)) with { Reward = await progression.GetRewardAsync(id, ct) };
@@ -239,6 +258,7 @@ public sealed class WorkoutService(IAppDbContext db, ICurrentUser user, IClock c
     private static WorkoutInput ToInput(SaveWorkoutRequest r) => new(r.SportId, r.StartedAt, r.DurationSeconds, r.Intensity,
         r.DistanceMeters, r.Rpe, r.Notes, r.WarmupDone, r.CooldownDone, r.TemplateId, r.PhotoId, r.TimeZoneId,
         (r.Exercises ?? new()).Select(e => new ExerciseInput(e.ExerciseId, e.GroupKey, e.GroupType, e.Notes,
-            (e.Sets ?? new()).Select(s => new SetInput(s.Reps, s.WeightKg, s.DurationSeconds, s.DistanceMeters, s.Rpe, s.IsWarmup)).ToList()))
+            (e.Sets ?? new()).Select(s => new SetInput(s.Reps, s.WeightKg, s.DurationSeconds, s.DistanceMeters, s.Rpe, s.IsWarmup)).ToList(),
+            e.CameraReps))
             .ToList());
 }

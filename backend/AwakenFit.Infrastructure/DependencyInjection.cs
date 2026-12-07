@@ -66,6 +66,11 @@ public static class DependencyInjection
         services.AddSingleton<Social.WebPushSender>();
         services.AddSingleton<AwakenFit.Application.Notifications.IPushSender>(sp => sp.GetRequiredService<Social.WebPushSender>());
 
+        // Stage 11 — weather lookup (I11) and encryption of private files (F2).
+        services.AddHttpClient(Privacy.OpenMeteoWeatherService.ClientName, c => c.Timeout = TimeSpan.FromSeconds(5));
+        services.AddSingleton<AwakenFit.Application.Workouts.IWeatherService, Privacy.OpenMeteoWeatherService>();
+        services.AddSingleton<AwakenFit.Application.Body.IBlobCipher, Privacy.AesGcmBlobCipher>();
+
         services.Configure<StorageOptions>(config.GetSection(StorageOptions.Section));
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, ImageSharpProcessor>();

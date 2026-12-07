@@ -45,11 +45,99 @@
   },
   "challenge": {
     "title": "[CHALLENGE]",
-    "body": "{user} challenged you."
+    "body": "{user} sent you a {days}-day challenge. Accept it to start the clock."
   },
   "raid": {
-    "title": "[RAID STARTED]",
-    "body": "Your guild's raid has begun. Your workouts damage the boss."
+    "title": "[RAID STARTED] {boss}",
+    "body": "Your guild's raid has begun. Your workouts count as damage against {boss}. Ends: {until}."
+  },
+  "challenge-accepted": {
+    "title": "[CHALLENGE STARTED]",
+    "body": "{user} accepted your challenge. Duration: {days} days. The System keeps score."
+  },
+  "challenge-won": {
+    "title": "[CHALLENGE WON]",
+    "body": "Final score against {user}: {mine} – {theirs}. Your reward has been added."
+  },
+  "challenge-lost": {
+    "title": "[CHALLENGE OVER]",
+    "body": "{user} is ahead this time: {mine} – {theirs}. Next time, Hunter."
+  },
+  "challenge-tie": {
+    "title": "[TIE]",
+    "body": "You and {user} tied: {mine} – {theirs}."
+  },
+  "raid-won": {
+    "title": "[RAID VICTORY] {boss} has fallen",
+    "body": "Your guild defeated {boss}. Your share: {damage} damage. Your reward has been added."
+  },
+  "raid-lost": {
+    "title": "[RAID TIME UP] {boss}",
+    "body": "{boss} escaped. The guild must gather strength for the next raid."
+  },
+  "guild": {
+    "title": "[GUILD] {guild}",
+    "body": "Something new happened in {guild}."
+  },
+  "guild-request": {
+    "title": "[GUILD APPLICATION] {guild}",
+    "body": "{user} wants to join your guild."
+  },
+  "guild-accepted": {
+    "title": "[GUILD JOINED] {guild}",
+    "body": "You were accepted into {guild}. The chat room is waiting."
+  },
+  "guild-removed": {
+    "title": "[GUILD] {guild}",
+    "body": "You were removed from {guild}."
+  },
+  "guild-role": {
+    "title": "[GUILD RANK] {guild}",
+    "body": "Your new role in {guild}: {role}."
+  },
+  "guild-quest": {
+    "title": "[GUILD QUEST COMPLETE]",
+    "body": "{guild}: the {quest} goal was reached. Your reward has been added."
+  },
+  "world-boss": {
+    "title": "[WORLD BOSS APPEARED] {boss}",
+    "body": "Every hunter fights together. Your workouts count as damage against {boss}. Ends: {until}."
+  },
+  "world-boss-won": {
+    "title": "[WORLD BOSS DEFEATED] {boss}",
+    "body": "{boss} has fallen. Your share: {damage} damage. Your reward has been added."
+  },
+  "world-boss-ended": {
+    "title": "[WORLD BOSS ESCAPED] {boss}",
+    "body": "{boss} survived, but your effort was rewarded: {damage} damage."
+  },
+  "pvp": {
+    "title": "[DUEL]",
+    "body": "{user} fought a duel with you."
+  },
+  "pvp-defended-won": {
+    "title": "[DUEL DEFENDED]",
+    "body": "{user} attacked you, but you won. Rating: {rating} ({delta})."
+  },
+  "pvp-defended-lost": {
+    "title": "[DUEL LOST]",
+    "body": "{user} beat you in a duel. Rating: {rating} ({delta})."
+  },
+  "pvp-defended-draw": {
+    "title": "[DUEL DRAW]",
+    "body": "Your duel with {user} ended in a draw. Rating: {rating} ({delta})."
+  },
+  "tag": {
+    "title": "[MATCH TAG]",
+    "body": "{user} tagged you in a 5-a-side match. Accept it to add the match to your own history."
+  },
+  "tag-accepted": {
+    "title": "[TEAM BONUS]",
+    "body": "{user} accepted the match tag. You earned the team bonus."
+  },
+  "partner": {
+    "title": "[TRAINING PARTNER]",
+    "body": "You trained at the same time as {user}. You both earned the partner bonus."
   },
   "system": {
     "title": "[SYSTEM] {title}",

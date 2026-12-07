@@ -103,6 +103,10 @@ public sealed class PhotoService(AwakenFit.Application.Social.IFriendGraph graph
     private async Task<bool> SharedWithAsync(AwakenFit.Domain.Photos.WorkoutPhoto photo, Guid viewer, CancellationToken ct)
     {
         if (photo.WorkoutId is not { } wid) return false;
+        // Halı saha — friends tagged on the match see its photo (spec §5), unless they declined.
+        if (await db.WorkoutTags.AnyAsync(t => t.WorkoutId == wid && t.TaggedUserId == viewer
+                && t.Status != AwakenFit.Domain.Competition.TagStatus.Declined, ct))
+            return true;
         var shared = await db.FeedEvents.AnyAsync(e => e.WorkoutId == wid && e.UserId == photo.UserId && e.PhotoShared, ct);
         if (!shared) return false;
         var sharing = await db.UserProfiles.AsNoTracking().Where(p => p.UserId == photo.UserId).Select(p => p.Sharing).FirstOrDefaultAsync(ct);

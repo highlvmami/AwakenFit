@@ -156,10 +156,19 @@ public static class GrantKinds
     public const string Event = "event";
     /// <summary>L7 — invite rewards (both sides).</summary>
     public const string Invite = "invite";
+    /// <summary>Stage 10 — guild weekly quests (D2), raids (D5), world boss (J7), PvP wins (D4), challenges (D7),
+    /// training partners (H5) and the halı saha team bonus.</summary>
+    public const string GuildQuest = "guild-quest";
+    public const string Raid = "raid";
+    public const string WorldBoss = "world-boss";
+    public const string Pvp = "pvp";
+    public const string Challenge = "challenge";
+    public const string Partner = "partner";
+    public const string Team = "team";
 
     /// <summary>Once earned these are never taken back (badges, milestones, claimed bonuses).</summary>
     public static bool IsSticky(string kind) => kind is Achievement or Chain or StreakMilestone or DailyBonus or Goal or Admin or Hidden
-        or Gate or Boss or Exam or Codex or Event or Invite;
+        or Gate or Boss or Exam or Codex or Event or Invite or GuildQuest or Raid or WorldBoss or Pvp or Challenge or Partner or Team;
 }
 
 /// <summary>A reward that entered the progression ledger from a motivation source.</summary>

@@ -45,11 +45,99 @@
   },
   "challenge": {
     "title": "[MEYDAN OKUMA]",
-    "body": "{user} sana meydan okudu."
+    "body": "{user} sana {days} günlük bir meydan okuma gönderdi. Kabul edersen süre başlar."
   },
   "raid": {
-    "title": "[RAID BAŞLADI]",
-    "body": "Loncanın raid'i başladı. Antrenmanların boss'a hasar verir."
+    "title": "[RAID BAŞLADI] {boss}",
+    "body": "Loncanın raid'i başladı. Antrenmanların {boss} için hasar sayılır. Bitiş: {until}."
+  },
+  "challenge-accepted": {
+    "title": "[MEYDAN OKUMA BAŞLADI]",
+    "body": "{user} meydan okumanı kabul etti. Süre: {days} gün. Sistem skoru tutuyor."
+  },
+  "challenge-won": {
+    "title": "[MEYDAN OKUMA KAZANILDI]",
+    "body": "{user} karşısında skor {mine} – {theirs}. Ödülün hesabına eklendi."
+  },
+  "challenge-lost": {
+    "title": "[MEYDAN OKUMA SONA ERDİ]",
+    "body": "Bu kez {user} önde: {mine} – {theirs}. Bir sonraki sefere, Avcı."
+  },
+  "challenge-tie": {
+    "title": "[BERABERLİK]",
+    "body": "{user} ile berabere kaldınız: {mine} – {theirs}."
+  },
+  "raid-won": {
+    "title": "[RAID ZAFERİ] {boss} düştü",
+    "body": "Loncan {boss} karşısında kazandı. Katkın: {damage} hasar. Ödülün hesabına eklendi."
+  },
+  "raid-lost": {
+    "title": "[RAID SÜRESİ DOLDU] {boss}",
+    "body": "{boss} kaçtı. Lonca bir sonraki raid için güç toplamalı."
+  },
+  "guild": {
+    "title": "[LONCA] {guild}",
+    "body": "{guild} loncasında yeni bir gelişme var."
+  },
+  "guild-request": {
+    "title": "[LONCA BAŞVURUSU] {guild}",
+    "body": "{user} loncana katılmak istiyor."
+  },
+  "guild-accepted": {
+    "title": "[LONCAYA KATILDIN] {guild}",
+    "body": "{guild} loncasına kabul edildin. Sohbet odası seni bekliyor."
+  },
+  "guild-removed": {
+    "title": "[LONCA] {guild}",
+    "body": "{guild} loncasından çıkarıldın."
+  },
+  "guild-role": {
+    "title": "[LONCA RÜTBESİ] {guild}",
+    "body": "{guild} loncasında yeni rolün: {role}."
+  },
+  "guild-quest": {
+    "title": "[LONCA GÖREVİ TAMAMLANDI]",
+    "body": "{guild}: {quest} hedefine ulaşıldı. Ödülün hesabına eklendi."
+  },
+  "world-boss": {
+    "title": "[DÜNYA BOSSU BELİRDİ] {boss}",
+    "body": "Tüm avcılar ortak savaşta. Antrenmanların {boss} için hasar sayılır. Bitiş: {until}."
+  },
+  "world-boss-won": {
+    "title": "[DÜNYA BOSSU YENİLDİ] {boss}",
+    "body": "{boss} düştü. Katkın: {damage} hasar. Ödülün hesabına eklendi."
+  },
+  "world-boss-ended": {
+    "title": "[DÜNYA BOSSU KAÇTI] {boss}",
+    "body": "{boss} hayatta kaldı, ama katkın ödüllendirildi: {damage} hasar."
+  },
+  "pvp": {
+    "title": "[DÜELLO]",
+    "body": "{user} seninle düello yaptı."
+  },
+  "pvp-defended-won": {
+    "title": "[DÜELLO SAVUNULDU]",
+    "body": "{user} sana saldırdı ama kazandın. Puanın: {rating} ({delta})."
+  },
+  "pvp-defended-lost": {
+    "title": "[DÜELLO KAYBEDİLDİ]",
+    "body": "{user} düelloda seni yendi. Puanın: {rating} ({delta})."
+  },
+  "pvp-defended-draw": {
+    "title": "[DÜELLO BERABERE]",
+    "body": "{user} ile düellon berabere bitti. Puanın: {rating} ({delta})."
+  },
+  "tag": {
+    "title": "[MAÇ ETİKETİ]",
+    "body": "{user} seni bir halı saha maçına etiketledi. Onaylarsan maç senin kaydına da eklenir."
+  },
+  "tag-accepted": {
+    "title": "[TAKIM BONUSU]",
+    "body": "{user} maç etiketini onayladı. Takım bonusu kazandın."
+  },
+  "partner": {
+    "title": "[ANTRENMAN ORTAĞI]",
+    "body": "{user} ile aynı anda antrenman yaptın. Ortak bonusu kazandınız."
   },
   "system": {
     "title": "[SİSTEM] {title}",

@@ -15,6 +15,10 @@ public interface INotifier
     /// <summary>Returns false when the user muted the type or the dedup key was already used.</summary>
     Task<bool> NotifyAsync(Guid userId, string type, IReadOnlyDictionary<string, string> args, string? link, string? dedupKey,
         CancellationToken ct = default);
+
+    /// <summary>Same, with a text variant of the type (texts.*.json key, e.g. "raid-won" for the type "raid").</summary>
+    Task<bool> NotifyAsync(Guid userId, string type, string textKey, IReadOnlyDictionary<string, string> args, string? link, string? dedupKey,
+        CancellationToken ct = default);
 }
 
 public interface INotificationService
@@ -42,8 +46,11 @@ public sealed class NotificationService(
 {
     public const int PageSize = 30;
 
-    public async Task<bool> NotifyAsync(Guid userId, string type, IReadOnlyDictionary<string, string> args, string? link, string? dedupKey,
-        CancellationToken ct = default)
+    public Task<bool> NotifyAsync(Guid userId, string type, IReadOnlyDictionary<string, string> args, string? link, string? dedupKey,
+        CancellationToken ct = default) => NotifyAsync(userId, type, type, args, link, dedupKey, ct);
+
+    public async Task<bool> NotifyAsync(Guid userId, string type, string textKey, IReadOnlyDictionary<string, string> args, string? link,
+        string? dedupKey, CancellationToken ct = default)
     {
         var row = await db.UserSettings.AsNoTracking().Where(s => s.UserId == userId).Select(s => new { s.Notifications, s.TimeZoneId })
             .FirstOrDefaultAsync(ct);
@@ -53,7 +60,7 @@ public sealed class NotificationService(
 
         var lang = (await users.GetAsync(userId, ct))?.Language;
         var s = await settings.GetNotificationsAsync(ct);
-        var (title, body) = NotificationTexts.Render(lang, type, args, s.Texts);
+        var (title, body) = NotificationTexts.Render(lang, textKey, args, s.Texts);
         var now = clock.UtcNow;
         var deliverAfter = now;
         if (prefs.QuietHours && !NotificationTypes.IsUrgent(type))

@@ -34,6 +34,12 @@ public interface ISystemSettingsService
     Task<AwakenFit.Domain.Notifications.NotificationSettings> GetNotificationsAsync(CancellationToken ct = default);
     Task<AwakenFit.Domain.Notifications.NotificationSettings> UpdateNotificationsAsync(AwakenFit.Domain.Notifications.NotificationSettings value,
         CancellationToken ct = default);
+    Task<AwakenFit.Domain.Competition.CompetitionSettings> GetCompetitionAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Competition.CompetitionSettings> UpdateCompetitionAsync(AwakenFit.Domain.Competition.CompetitionSettings value,
+        CancellationToken ct = default);
+    Task<AwakenFit.Domain.Workouts.AdvancedTrainingSettings> GetAdvancedTrainingAsync(CancellationToken ct = default);
+    Task<AwakenFit.Domain.Workouts.AdvancedTrainingSettings> UpdateAdvancedTrainingAsync(AwakenFit.Domain.Workouts.AdvancedTrainingSettings value,
+        CancellationToken ct = default);
     /// <summary>Raw access for values the server generates itself (Web Push VAPID keys).</summary>
     Task<T?> GetInternalAsync<T>(string key, CancellationToken ct = default) where T : class;
     Task SetInternalAsync<T>(string key, T value, CancellationToken ct = default) where T : class;
@@ -144,6 +150,28 @@ public sealed class SystemSettingsService(IAppDbContext db, IAuditService audit,
     {
         value.Validate();
         await SetAsync(AwakenFit.Domain.Notifications.NotificationSettings.SettingKey, value, ct);
+        return value;
+    }
+
+    public Task<AwakenFit.Domain.Competition.CompetitionSettings> GetCompetitionAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Competition.CompetitionSettings>(AwakenFit.Domain.Competition.CompetitionSettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Competition.CompetitionSettings> UpdateCompetitionAsync(AwakenFit.Domain.Competition.CompetitionSettings value,
+        CancellationToken ct = default)
+    {
+        value.Validate();
+        await SetAsync(AwakenFit.Domain.Competition.CompetitionSettings.SettingKey, value, ct);
+        return value;
+    }
+
+    public Task<AwakenFit.Domain.Workouts.AdvancedTrainingSettings> GetAdvancedTrainingAsync(CancellationToken ct = default) =>
+        GetAsync<AwakenFit.Domain.Workouts.AdvancedTrainingSettings>(AwakenFit.Domain.Workouts.AdvancedTrainingSettings.SettingKey, ct);
+
+    public async Task<AwakenFit.Domain.Workouts.AdvancedTrainingSettings> UpdateAdvancedTrainingAsync(
+        AwakenFit.Domain.Workouts.AdvancedTrainingSettings value, CancellationToken ct = default)
+    {
+        value.Validate();
+        await SetAsync(AwakenFit.Domain.Workouts.AdvancedTrainingSettings.SettingKey, value, ct);
         return value;
     }
 

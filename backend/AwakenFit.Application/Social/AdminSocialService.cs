@@ -119,7 +119,8 @@ public sealed class AdminSocialService(
         if (before is { } b) q = q.Where(m => m.SentAt < b);
         var rows = await q.OrderByDescending(m => m.SentAt).Take(ModerationPage + 1).ToListAsync(ct);
         var page = rows.Take(ModerationPage).Reverse().ToList();
-        var names = await users.GetUserNamesAsync(conv.Members.Select(m => m.UserId), ct);
+        // Guild rooms: people who wrote and left the guild still get a name.
+        var names = await users.GetUserNamesAsync(conv.Members.Select(m => m.UserId).Concat(page.Select(m => m.SenderId)).Distinct(), ct);
         var ids = page.Select(m => m.Id).ToList();
         var reported = (await db.MessageReports.AsNoTracking().Where(r => ids.Contains(r.MessageId)).Select(r => r.MessageId).ToListAsync(ct)).ToHashSet();
 
@@ -211,7 +212,7 @@ public sealed class AdminSocialService(
     }
 
     private static List<NotificationTextDto> Texts(NotificationSettings s) =>
-        NotificationTexts.Languages.SelectMany(lang => NotificationTypes.All.Select(type =>
+        NotificationTexts.Languages.SelectMany(lang => NotificationTexts.Keys.Select(type =>
         {
             var (title, body) = NotificationTexts.Default(lang, type);
             return new NotificationTextDto(lang, type, title, body, s.Texts.GetValueOrDefault($"{lang}.{type}.title"),

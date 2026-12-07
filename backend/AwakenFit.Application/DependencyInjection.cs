@@ -58,6 +58,20 @@ public static class DependencyInjection
         services.AddScoped<Notifications.INotifier>(sp => sp.GetRequiredService<Notifications.NotificationService>());
         services.AddScoped<Notifications.INotificationService>(sp => sp.GetRequiredService<Notifications.NotificationService>());
         services.AddScoped<Notifications.INotificationJobs, Notifications.NotificationJobs>();
+
+        // Stage 11 — GPS, weather, camera (WorkoutExtras), voice commands, body measurements and progress photos
+        services.AddScoped<Workouts.IWorkoutExtras, Workouts.WorkoutExtras>();
+        services.AddScoped<Workouts.IVoiceService, Workouts.VoiceService>();
+        services.AddScoped<Body.IBodyService, Body.BodyService>();
+
+        // Stage 10 — competition
+        services.AddScoped<Competition.ICompetitionTracker, Competition.CompetitionTracker>();
+        services.AddScoped<Competition.IGuildService, Competition.GuildService>();
+        services.AddScoped<Competition.ILeaderboardService, Competition.LeaderboardService>();
+        services.AddScoped<Competition.IChallengeService, Competition.ChallengeService>();
+        services.AddScoped<Competition.ITagService, Competition.TagService>();
+        services.AddScoped<Competition.IWorldBossService, Competition.WorldBossService>();
+        services.AddScoped<Competition.IAdminCompetitionService, Competition.AdminCompetitionService>();
         return services;
     }
 }

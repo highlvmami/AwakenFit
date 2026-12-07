@@ -81,4 +81,6 @@ public sealed class SignalRRealtime(IHubContext<AppHub> hub) : IRealtime
 
     public Task ToUsersAsync(IEnumerable<Guid> userIds, string eventName, object payload, CancellationToken ct = default) =>
         hub.Clients.Users(userIds.Distinct().Select(u => u.ToString()).ToList()).SendAsync(eventName, payload, ct);
+
+    public Task ToAllAsync(string eventName, object payload, CancellationToken ct = default) => hub.Clients.All.SendAsync(eventName, payload, ct);
 }

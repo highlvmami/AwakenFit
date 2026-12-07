@@ -118,8 +118,10 @@ public static class WalletReasons
     public const string Chest = "chest";
     public const string Admin = "admin";
     public const string ClassChange = "class";
+    /// <summary>Stage 10 — founding a guild (D2).</summary>
+    public const string Guild = "guild";
 
-    public static readonly IReadOnlyList<string> All = [Purchase, Sale, Enhance, Chest, Admin, ClassChange];
+    public static readonly IReadOnlyList<string> All = [Purchase, Sale, Enhance, Chest, Admin, ClassChange, Guild];
 }
 
 /// <summary>

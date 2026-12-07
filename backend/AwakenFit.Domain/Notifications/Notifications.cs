@@ -14,13 +14,18 @@ public static class NotificationTypes
     public const string Reminder = "reminder";
     public const string WeeklySummary = "weekly-summary";
     public const string InviteReward = "invite-reward";
-    /// <summary>Stage 10 types, listed now so the settings screen is complete.</summary>
+    /// <summary>Stage 10 types.</summary>
     public const string Challenge = "challenge";
     public const string Raid = "raid";
+    public const string Guild = "guild";
+    public const string WorldBoss = "world-boss";
+    public const string Pvp = "pvp";
+    public const string Tag = "tag";
+    public const string Partner = "partner";
     public const string System = "system";
 
     public static readonly IReadOnlyList<string> All =
-        [StreakDanger, Penalty, NewBoss, FriendRequest, FriendAccepted, Message, Reaction, Event, Reminder, WeeklySummary, InviteReward, Challenge, Raid, System];
+        [StreakDanger, Penalty, NewBoss, FriendRequest, FriendAccepted, Message, Reaction, Event, Reminder, WeeklySummary, InviteReward, Challenge, Raid, Guild, WorldBoss, Pvp, Tag, Partner, System];
 
     /// <summary>N2 — time-critical types still go out during quiet hours.</summary>
     public static bool IsUrgent(string type) => type is StreakDanger;

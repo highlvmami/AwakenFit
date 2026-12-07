@@ -9,7 +9,9 @@ public enum GroupType { None, Superset, Circuit }
 /// <summary>Input for one set. Values are always metric (I10: conversion happens only in the UI).</summary>
 public sealed record SetInput(int? Reps, double? WeightKg, int? DurationSeconds, double? DistanceMeters, int? Rpe, bool IsWarmup);
 
-public sealed record ExerciseInput(Guid ExerciseId, string? GroupKey, GroupType GroupType, string? Notes, IReadOnlyList<SetInput> Sets);
+/// <param name="CameraReps">B2 — reps the in-browser camera counter saw for this exercise (null when not used).</param>
+public sealed record ExerciseInput(Guid ExerciseId, string? GroupKey, GroupType GroupType, string? Notes, IReadOnlyList<SetInput> Sets,
+    int? CameraReps = null);
 
 public sealed record WorkoutInput(
     Guid SportId,
@@ -50,6 +52,17 @@ public class Workout
     public Guid? TemplateId { get; private set; }
     public Guid? PhotoId { get; private set; }
     public string? TimeZoneId { get; private set; }
+    /// <summary>Stage 10 — set on a halı saha match added from a friend's tag; it shares that match's photo and is read-only.</summary>
+    public Guid? TaggedFromWorkoutId { get; private set; }
+    /// <summary>I11 — the weather when and where it happened (outdoor sports); the location itself is not kept.</summary>
+    public WeatherSnapshot? Weather { get; private set; }
+    /// <summary>I11 — the weather bonus it qualified for when saved (amounts come from the current settings).</summary>
+    public string? WeatherBonusKey { get; private set; }
+    /// <summary>B1 — distance comes from a recorded GPS route (see <see cref="WorkoutRoute"/>).</summary>
+    public bool HasRoute { get; private set; }
+
+    /// <summary>B2 — at least one exercise's reps were counted by the camera.</summary>
+    public bool CameraVerified => Exercises.Any(e => e.CameraVerified);
     public ReviewStatus ReviewStatus { get; private set; } = ReviewStatus.Approved;
     public string? ReviewReason { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
@@ -72,9 +85,28 @@ public class Workout
         return w;
     }
 
+    /// <summary>
+    /// The tagged friend's copy of a session workout: same time, length, intensity and photo. The original already passed
+    /// validation; the copy inherits its review state so a suspicious match does not count twice.
+    /// </summary>
+    public static Workout CopyForTag(Workout source, Guid userId, string clientId, DateTimeOffset now)
+    {
+        if (source.Exercises.Count > 0) throw new DomainException("Only session workouts can be shared", "TAG_INVALID");
+        if (source.UserId == userId) throw new DomainException("You cannot tag yourself", "TAG_SELF");
+        var w = new Workout
+        {
+            UserId = userId, ClientId = clientId, SportId = source.SportId, StartedAt = source.StartedAt, DurationSeconds = source.DurationSeconds,
+            Intensity = source.Intensity, DistanceMeters = source.DistanceMeters, PhotoId = source.PhotoId, TimeZoneId = source.TimeZoneId,
+            TaggedFromWorkoutId = source.Id, Weather = source.Weather, WeatherBonusKey = source.WeatherBonusKey, CreatedAt = now, UpdatedAt = now,
+        };
+        if (source.ReviewStatus != ReviewStatus.Approved) w.FlagForReview("tagged-match-in-review");
+        return w;
+    }
+
     public void Update(WorkoutInput input, Sport sport, IReadOnlyDictionary<Guid, Exercise> exercises, WorkoutRules rules, DateTimeOffset now)
     {
         if (DeletedAt is not null) throw new DomainException("Deleted workouts cannot be edited");
+        if (TaggedFromWorkoutId is not null) throw new DomainException("A match you were tagged in cannot be edited", "TAG_COPY_READONLY");
         Apply(input, sport, exercises, rules, now);
     }
 
@@ -153,6 +185,19 @@ public class Workout
         UpdatedAt = now;
     }
 
+    public void SetWeather(WeatherSnapshot? weather, string? bonusKey)
+    {
+        Weather = weather;
+        WeatherBonusKey = weather is null ? null : bonusKey;
+    }
+
+    /// <summary>B1 — the GPS route replaces the typed distance.</summary>
+    public void SetRoute(double? distanceMeters)
+    {
+        HasRoute = distanceMeters is not null;
+        if (distanceMeters is { } d) DistanceMeters = Math.Round(d, 1);
+    }
+
     public void FlagForReview(string reason)
     {
         ReviewStatus = ReviewStatus.PendingReview;
@@ -187,6 +232,11 @@ public class WorkoutExercise
     /// <summary>I9 — shown again next time this exercise is opened.</summary>
     public string? Notes { get; private set; }
     public List<WorkoutSet> Sets { get; private set; } = new();
+    /// <summary>B2 — reps counted by the camera (on the device; no video leaves it).</summary>
+    public int? CameraReps { get; private set; }
+
+    /// <summary>B2 — "Doğrulanmış": the camera saw at least as many reps as the working sets claim.</summary>
+    public bool CameraVerified => CameraReps is { } c && Sets.Where(s => !s.IsWarmup).Sum(s => s.Reps ?? 0) is var claimed && claimed > 0 && c >= claimed;
 
     private WorkoutExercise() { }
 
@@ -195,6 +245,7 @@ public class WorkoutExercise
         if (input.Sets.Count == 0) throw new DomainException("Each exercise needs at least one set");
         if (input.Sets.Count > rules.MaxSetsPerExercise) throw new DomainException($"At most {rules.MaxSetsPerExercise} sets per exercise");
         if (input.Notes is { Length: > 500 }) throw new DomainException("Exercise notes must be at most 500 characters");
+        if (input.CameraReps is < 0 or > 10_000) throw new DomainException("Camera reps must be 0-10000", "CAMERA_INVALID");
 
         var hasGroup = !string.IsNullOrWhiteSpace(input.GroupKey);
         return new WorkoutExercise
@@ -205,6 +256,7 @@ public class WorkoutExercise
             GroupType = hasGroup ? input.GroupType : GroupType.None,
             Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim(),
             Sets = input.Sets.Select((s, i) => WorkoutSet.Create(definition.Tracking, i, s, rules)).ToList(),
+            CameraReps = input.CameraReps,
         };
     }
 }

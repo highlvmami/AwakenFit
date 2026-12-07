@@ -21,6 +21,8 @@ services:
           property: connectionString
       - key: Jwt__SigningKey
         generateValue: true
+      - key: Privacy__Keys__1
+        generateValue: true
       - key: Seed__AdminEmail
         value: admin@awakenfit.app
       - key: Seed__AdminUserName

@@ -79,6 +79,8 @@ public static class BattleKinds
     public const string Gate = "gate";
     public const string Boss = "boss";
     public const string Exam = "exam";
+    /// <summary>D4 — a duel; the source key is the defender's id.</summary>
+    public const string Pvp = "pvp";
 }
 
 /// <summary>A fought battle with its seed and log, so it can be replayed.</summary>

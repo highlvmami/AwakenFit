@@ -69,6 +69,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AwakenFit.Domain.Social.FeedReaction> FeedReactions => Set<AwakenFit.Domain.Social.FeedReaction>();
     public DbSet<AwakenFit.Domain.Notifications.Notification> Notifications => Set<AwakenFit.Domain.Notifications.Notification>();
     public DbSet<AwakenFit.Domain.Notifications.PushSubscription> PushSubscriptions => Set<AwakenFit.Domain.Notifications.PushSubscription>();
+    public DbSet<AwakenFit.Domain.Workouts.WorkoutRoute> WorkoutRoutes => Set<AwakenFit.Domain.Workouts.WorkoutRoute>();
+    public DbSet<AwakenFit.Domain.Body.BodyMeasurement> BodyMeasurements => Set<AwakenFit.Domain.Body.BodyMeasurement>();
+    public DbSet<AwakenFit.Domain.Body.ProgressPhoto> ProgressPhotos => Set<AwakenFit.Domain.Body.ProgressPhoto>();
+    public DbSet<AwakenFit.Domain.Competition.Guild> Guilds => Set<AwakenFit.Domain.Competition.Guild>();
+    public DbSet<AwakenFit.Domain.Competition.GuildMember> GuildMembers => Set<AwakenFit.Domain.Competition.GuildMember>();
+    public DbSet<AwakenFit.Domain.Competition.GuildJoinRequest> GuildJoinRequests => Set<AwakenFit.Domain.Competition.GuildJoinRequest>();
+    public DbSet<AwakenFit.Domain.Competition.GuildRaid> GuildRaids => Set<AwakenFit.Domain.Competition.GuildRaid>();
+    public DbSet<AwakenFit.Domain.Competition.RaidContribution> RaidContributions => Set<AwakenFit.Domain.Competition.RaidContribution>();
+    public DbSet<AwakenFit.Domain.Competition.WorldBoss> WorldBosses => Set<AwakenFit.Domain.Competition.WorldBoss>();
+    public DbSet<AwakenFit.Domain.Competition.WorldBossContribution> WorldBossContributions => Set<AwakenFit.Domain.Competition.WorldBossContribution>();
+    public DbSet<AwakenFit.Domain.Competition.PvpProfile> PvpProfiles => Set<AwakenFit.Domain.Competition.PvpProfile>();
+    public DbSet<AwakenFit.Domain.Competition.PvpMatch> PvpMatches => Set<AwakenFit.Domain.Competition.PvpMatch>();
+    public DbSet<AwakenFit.Domain.Competition.Challenge> Challenges => Set<AwakenFit.Domain.Competition.Challenge>();
+    public DbSet<AwakenFit.Domain.Competition.WorkoutTag> WorkoutTags => Set<AwakenFit.Domain.Competition.WorkoutTag>();
+    public DbSet<AwakenFit.Domain.Competition.League> Leagues => Set<AwakenFit.Domain.Competition.League>();
+    public DbSet<AwakenFit.Domain.Competition.UserAffiliation> UserAffiliations => Set<AwakenFit.Domain.Competition.UserAffiliation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

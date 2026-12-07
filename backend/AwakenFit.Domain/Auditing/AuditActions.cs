@@ -37,10 +37,18 @@ public static class AuditActions
     public const string CombatUpdated = "combat.balance-updated";
     public const string CombatAdjusted = "combat.user-adjusted";
     public const string ChatViewed = "moderation.chat-viewed";
+    /// <summary>B1 — staff opened the GPS route of a workout in the review queue.</summary>
+    public const string RouteViewed = "moderation.route-viewed";
     public const string MessageRemoved = "moderation.message-removed";
     public const string ReportResolved = "moderation.report-resolved";
     public const string ProfanityUpdated = "moderation.profanity-updated";
     public const string SocialUpdated = "social.settings-updated";
     public const string NotificationsUpdated = "notifications.settings-updated";
     public const string NotificationSent = "notifications.sent";
+    public const string GuildAdminUpdated = "competition.guild-updated";
+    public const string GuildAdminDisbanded = "competition.guild-disbanded";
+    public const string WorldBossCreated = "competition.world-boss-created";
+    public const string WorldBossCancelled = "competition.world-boss-cancelled";
+    public const string LeagueSaved = "competition.league-saved";
+    public const string PvpAdjusted = "competition.pvp-adjusted";
 }

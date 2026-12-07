@@ -65,4 +65,10 @@ public static class NotificationTexts
     }
 
     public static IReadOnlyList<string> Types => NotificationTypes.All;
+
+    /// <summary>
+    /// Every text key: the types plus their variants (e.g. "raid-won" is sent with the type "raid", so muting "raid" mutes it too).
+    /// Admins can override each of them.
+    /// </summary>
+    public static IReadOnlyList<string> Keys => Texts["tr"].Keys.OrderBy(k => NotificationTypes.All.Contains(k) ? 0 : 1).ToList();
 }

@@ -453,6 +453,70 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * `/api/notifications`, `.../unread`, `.../read`, `.../preferences`, `.../push`, `.../local-schedule`
 * Yönetim: `/api/admin/moderation/*` (moderatör de görür), `/api/admin/social/*` (sadece yönetici)
 
+## 16b. Rekabet (Aşama 10)
+
+### Veri modeli
+
+* `Guilds` (tekil `NormalizedName`), `GuildMembers` (anahtar `UserId`: bir kişi tek loncada), `GuildJoinRequests`,
+  `GuildRaids` + `RaidContributions`, `WorldBosses` + `WorldBossContributions`, `PvpProfiles` + `PvpMatches`, `Challenges`,
+  `WorkoutTags` (`WorkoutId` + `TaggedUserId` tekil), `Leagues` (okul/şehir) ve `UserAffiliations` (seçilen okul ve şehir,
+  son lonca ayrılışı).
+* `Conversations` iki alan aldı: `GuildId` ve `PinnedMessageId`. Lonca odası özel sohbetle aynı tablo ve aynı şifreleme;
+  `ChatService.SendAsync` lonca odasında arkadaşlık şartı aramaz ve mesaj başına bildirim göndermez.
+* `Workouts.TaggedFromWorkoutId`: etiketle eklenen maç kopyası. Kopya düzenlenemez.
+* Ödüller yeni bir tablo istemedi: hepsi `RewardGrants` defterine yapışkan kayıt olarak yazılır
+  (`guild-quest`, `raid`, `world-boss`, `pvp`, `challenge`, `partner`, `team`). Tekil indeks aynı ödülün iki kez
+  yazılmasını engeller; yarışan iki istekten ikincisi sessizce geri çekilir.
+
+### Puanların akışı
+
+* `CompetitionTracker.RefreshAsync(userId)` antrenman kaydedilince, düzenlenince, silinince, geri alınınca ve yönetici
+  inceleme kararından sonra çağrılır (`WorkoutService`, `ReviewService`, `TagService`). Lonca katkısını, haftalık lonca
+  görevlerini, raid ve dünya bossu hasarını, meydan okuma skorlarını ve antrenman ortağı eşleşmelerini defterden yeniden
+  hesaplar. Böylece silinen ya da reddedilen antrenman puanı da geri alır.
+* `CompetitionTracker.RunDueAsync` bildirim işçisinde 5 dakikada bir çalışır: dünya bossunu duyurur, süresi biten raid,
+  boss ve meydan okumaları kapatır ve ödüllerini dağıtır, eski etiketleri düşürür.
+* PvP `CombatService` içinde (`CombatService.Pvp.cs`): Aşama 8'deki motor ve kahraman hesabı aynen kullanılır.
+  Savunanın da savaşı izleyebilmesi için `GET /api/combat/battles/{id}` düello kaydını savunana da açar.
+
+### Gerçek zamanlı
+
+* Yeni olaylar: `guild` (üye ve sabitleme değişti), `raid` (can barı), `world-boss` (herkese yayın, `Clients.All`),
+  `challenge` (skor). `IRealtime.ToAllAsync` eklendi.
+* Bildirim türleri: `guild`, `world-boss`, `pvp`, `tag`, `partner` (ve var olan `raid`, `challenge`). Bir tür birden fazla
+  metin taşıyabilir (`raid-won`, `raid-lost`, `challenge-won` ...): `INotifier.NotifyAsync(user, type, textKey, ...)`.
+  Kullanıcı türü kapatınca varyantları da kapanır; yönetici her metni ayrı ayrı değiştirebilir.
+
+### API
+
+* `/api/guilds`: `mine`, `?q=`, `{id}`, `POST` (kur), `PUT {id}`, `DELETE {id}` (dağıt), `{id}/join`, `DELETE {id}/request`,
+  `{id}/requests/{rid}/accept|decline`, `leave`, `DELETE {id}/members/{userId}`, `PUT {id}/members/{userId}/role`,
+  `{id}/raids`, `{id}/chat` (GET/POST), `PUT {id}/chat/pin`
+* `/api/leaderboards?category=&period=&scope=&leagueId=`, `/api/leaderboards/guilds`, `/api/leagues`, `PUT /api/leagues/mine`
+* `/api/pvp`, `POST /api/pvp/duel`
+* `/api/challenges`, `POST /api/challenges`, `{id}/accept`, `{id}/decline`
+* `/api/world-boss`
+* `/api/workouts/{id}/tags` (GET/POST), `/api/tags/incoming`, `/api/tags/{id}/accept|decline`
+* Yönetim `/api/admin/competition`: `dashboard`, `settings`, `settings/defaults`, `leagues`, `world-bosses`,
+  `world-bosses/{id}/cancel`, `pvp/{userId}` (yönetici); `guilds`, `PUT/DELETE guilds/{id}` (moderatör de)
+
+## 16c. Gelişmiş antrenman (Aşama 11)
+
+* `WorkoutExtras` (Application) antrenman kaydının etrafındaki üç adımı yapar: rota temizleme/analiz (`GpsRoutes`, saf Domain
+  kodu), kamera sayılarının kontrolü ve hava sorgusu. `WorkoutService` sadece bu servisi çağırır.
+* Tablolar: `WorkoutRoutes` (antrenman başına bir satır, noktalar JSON), `BodyMeasurements` (`UserId` + gün tekil),
+  `ProgressPhotos` (dosya yolu, nonce, etiket, anahtar sürümü). `Workouts` yeni alanlar: `Weather` (JSON, konumsuz),
+  `WeatherBonusKey`, `HasRoute`; `WorkoutExercises.CameraReps`.
+* Ödül hesabı (`RewardCalculator`) iki yeni girdi aldı: hava bonusu ve kamerayla doğrulanmış hareketler. Bonus miktarları her
+  yeniden hesaplamada güncel ayarlardan okunur; antrenmanda sadece hangi bonusa hak kazandığı saklanır.
+* Hava: `OpenMeteoWeatherService` (5 sn zaman aşımı, hata olursa bonussuz devam). `Weather:Enabled=false` kapatır; testler
+  sahte servis kullanır.
+* İlerleme fotoğrafları: `AesGcmBlobCipher`, anahtarlar `Privacy:Keys:{n}` + `Privacy:ActiveKeyVersion` (yoksa geliştirme
+  için JWT anahtarından türetilir). Fotoğraf kimliği ek doğrulama verisine bağlıdır, dosyalar birbirinin yerine konamaz.
+* API: `GET /api/workouts/{id}/route`, `GET /api/training/advanced`, `POST /api/training/voice`, `/api/body/measurements`
+  (`PUT/DELETE {yyyy-MM-dd}`), `/api/body/photos` (çok parçalı yükleme, `GET/DELETE {id}`); yönetim:
+  `/api/admin/settings/advanced-training`, `GET /api/admin/reviews/{workoutId}/route`.
+
 ## 17. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).

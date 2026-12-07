@@ -2,13 +2,17 @@ namespace AwakenFit.Domain.Social;
 
 public enum ConversationKind { Direct, Guild }
 
-/// <summary>A private chat between two friends (guild rooms reuse it in Stage 10, L4).</summary>
+/// <summary>A private chat between two friends, or a guild's chat room (L4).</summary>
 public class Conversation
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
     public ConversationKind Kind { get; private set; }
     /// <summary>"low:high" user ids for direct chats, so a pair has one conversation (unique index).</summary>
     public string? DirectKey { get; private set; }
+    /// <summary>L4 — the guild of a guild room.</summary>
+    public Guid? GuildId { get; private set; }
+    /// <summary>L4 — the guild leader (or an officer) can pin one message.</summary>
+    public Guid? PinnedMessageId { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset LastMessageAt { get; private set; }
     public List<ConversationMember> Members { get; private set; } = new();
@@ -22,6 +26,15 @@ public class Conversation
         c.Members.Add(ConversationMember.Create(c.Id, b, now));
         return c;
     }
+
+    public static Conversation ForGuild(Guid guildId, Guid founder, DateTimeOffset now)
+    {
+        var c = new Conversation { Kind = ConversationKind.Guild, GuildId = guildId, CreatedAt = now, LastMessageAt = now };
+        c.Members.Add(ConversationMember.Create(c.Id, founder, now));
+        return c;
+    }
+
+    public void Pin(Guid? messageId) => PinnedMessageId = messageId;
 
     public static string DirectKeyOf(Guid a, Guid b)
     {

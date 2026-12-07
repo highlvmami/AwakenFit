@@ -34,6 +34,10 @@ public sealed class AwakenFactory : WebApplicationFactory<Program>
             var existing = services.Where(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>)).ToList();
             foreach (var d in existing) services.Remove(d);
             services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(_dbName));
+            // I11 — no internet in tests: a fixed storm at latitude 41, nothing elsewhere.
+            var weather = services.Where(d => d.ServiceType == typeof(AwakenFit.Application.Workouts.IWeatherService)).ToList();
+            foreach (var d in weather) services.Remove(d);
+            services.AddSingleton<AwakenFit.Application.Workouts.IWeatherService, FakeWeatherService>();
         });
     }
 
@@ -62,3 +66,11 @@ public sealed class AwakenFactory : WebApplicationFactory<Program>
 public sealed record UserBody(Guid Id, string UserName, string Email, List<string> Roles);
 public sealed record AuthBody(string AccessToken, string RefreshToken, Guid SessionId, UserBody User);
 public sealed record ErrorBody(string Code, string Message);
+
+public sealed class FakeWeatherService : AwakenFit.Application.Workouts.IWeatherService
+{
+    public Task<AwakenFit.Domain.Workouts.WeatherSnapshot?> GetAsync(double lat, double lng, DateTimeOffset at, CancellationToken ct = default) =>
+        Task.FromResult(Math.Round(lat) == 41
+            ? new AwakenFit.Domain.Workouts.WeatherSnapshot(95, 18, 6, 30, at)
+            : (AwakenFit.Domain.Workouts.WeatherSnapshot?)null);
+}

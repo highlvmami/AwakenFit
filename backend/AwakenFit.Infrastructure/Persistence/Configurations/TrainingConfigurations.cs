@@ -85,6 +85,10 @@ internal sealed class WorkoutConfiguration : IEntityTypeConfiguration<Workout>
         b.HasIndex(w => new { w.UserId, w.ClientId }).IsUnique();
         b.HasIndex(w => new { w.UserId, w.StartedAt });
         b.HasIndex(w => w.ReviewStatus);
+        b.HasIndex(w => w.TaggedFromWorkoutId);
+        // Stage 11 — I11 weather snapshot (no location) and its bonus key.
+        b.Property(w => w.Weather).AsJson().HasMaxLength(400);
+        b.Property(w => w.WeatherBonusKey).HasMaxLength(40);
         b.HasOne<ApplicationUser>().WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne<Sport>().WithMany().HasForeignKey(w => w.SportId).OnDelete(DeleteBehavior.Restrict);
         b.Property(w => w.Intensity).HasConversion<string>().HasMaxLength(20);
@@ -271,5 +275,47 @@ internal sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserPr
         b.HasIndex(p => p.InviteCode).IsUnique();
         b.HasIndex(p => p.InvitedById);
         b.Property(p => p.Sharing).AsJson().HasMaxLength(400);
+    }
+}
+
+// Stage 11 — B1 routes and F2 body data.
+
+internal sealed class WorkoutRouteConfiguration : IEntityTypeConfiguration<WorkoutRoute>
+{
+    public void Configure(EntityTypeBuilder<WorkoutRoute> b)
+    {
+        b.ToTable("WorkoutRoutes");
+        b.HasKey(x => x.WorkoutId);
+        b.HasIndex(x => x.UserId);
+        b.Property(x => x.Points).AsJson();
+        b.HasOne<Workout>().WithOne().HasForeignKey<WorkoutRoute>(x => x.WorkoutId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class BodyMeasurementConfiguration : IEntityTypeConfiguration<AwakenFit.Domain.Body.BodyMeasurement>
+{
+    public void Configure(EntityTypeBuilder<AwakenFit.Domain.Body.BodyMeasurement> b)
+    {
+        b.ToTable("BodyMeasurements");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.HasIndex(x => new { x.UserId, x.MeasuredOn }).IsUnique();
+        b.Property(x => x.Note).HasMaxLength(AwakenFit.Domain.Body.BodyMeasurement.NoteMax);
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class ProgressPhotoConfiguration : IEntityTypeConfiguration<AwakenFit.Domain.Body.ProgressPhoto>
+{
+    public void Configure(EntityTypeBuilder<AwakenFit.Domain.Body.ProgressPhoto> b)
+    {
+        b.ToTable("ProgressPhotos");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.HasIndex(x => new { x.UserId, x.TakenOn });
+        b.Property(x => x.Pose).HasConversion<string>().HasMaxLength(8);
+        b.Property(x => x.Note).HasMaxLength(AwakenFit.Domain.Body.ProgressPhoto.NoteMax);
+        b.Property(x => x.Path).HasMaxLength(200);
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -44,6 +44,7 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
         b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(10);
         b.Property(x => x.DirectKey).HasMaxLength(70);
         b.HasIndex(x => x.DirectKey).IsUnique();
+        b.HasIndex(x => x.GuildId);
         b.HasMany(x => x.Members).WithOne().HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
     }
 }

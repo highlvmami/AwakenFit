@@ -46,6 +46,10 @@ public interface ICombatService
     Task<AdminCombatDto> AdminGetAsync(Guid userId, CancellationToken ct = default);
     Task<AdminCombatDto> AdminUpdateAsync(Guid userId, AdminCombatUpdate request, CancellationToken ct = default);
     Task<SimulationDto> SimulateAsync(SimulateRequest request, CancellationToken ct = default);
+
+    /// <summary>D4 — the PvP screen: rating, tier, suggested opponents and recent duels.</summary>
+    Task<AwakenFit.Application.Competition.PvpOverviewDto> GetPvpAsync(CancellationToken ct = default);
+    Task<AwakenFit.Application.Competition.DuelResultDto> DuelAsync(AwakenFit.Application.Competition.DuelRequest request, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -53,7 +57,7 @@ public interface ICombatService
 /// and classes (A6), the skill tree (A7), titles (A9), the codex (J6) and random events (J2). Battles are computed on the
 /// server from the hunter's real stats; rewards join the progression ledger as sticky grants.
 /// </summary>
-public sealed class CombatService(
+public sealed partial class CombatService(
     IAppDbContext db,
     ICurrentUser user,
     IClock clock,
@@ -63,7 +67,11 @@ public sealed class CombatService(
     IGearService gear,
     ICombatBonusService bonuses,
     IAuditService audit,
-    AwakenFit.Application.Feed.IFeedPublisher feed) : ICombatService
+    AwakenFit.Application.Feed.IFeedPublisher feed,
+    IUserDirectory users,
+    AwakenFit.Application.Social.ISocialService social,
+    AwakenFit.Application.Social.IFriendGraph friendGraph,
+    AwakenFit.Application.Notifications.INotifier notifier) : ICombatService
 {
     private const string HeroId = "hero";
     private const int ChanceRuns = 40;
@@ -466,6 +474,7 @@ public sealed class CombatService(
             BattleKinds.Gate when cat.Gates.TryGetValue(b.SourceKey, out var g) => (g.Name, g.Icon),
             BattleKinds.Boss when cat.Bosses.TryGetValue(b.SourceKey, out var x) => (x.Name, x.Icon),
             BattleKinds.Exam => (new LocalizedText($"{b.SourceKey} rütbe sınavı", $"{b.SourceKey}-rank exam"), "🎖️"),
+            BattleKinds.Pvp => (new LocalizedText("Düello", "Duel"), "⚔️"),
             _ => (new LocalizedText(b.SourceKey), "⚔️"),
         };
         return new BattleSummaryDto(b.Id, b.Kind, b.SourceKey, name, icon, b.Won, b.Turns, b.CreatedAt, b.Rewarded);
@@ -474,7 +483,10 @@ public sealed class CombatService(
     public async Task<BattleDto> GetBattleAsync(Guid id, CancellationToken ct = default)
     {
         var uid = user.RequireUserId();
-        var b = await db.Battles.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && x.UserId == uid, ct) ?? throw new NotFoundException("Battle not found");
+        // D4 — the defender of a duel may watch it too.
+        var b = await db.Battles.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && (x.UserId == uid
+            || (x.Kind == BattleKinds.Pvp && db.PvpMatches.Any(m => m.BattleId == x.Id && m.DefenderId == uid))), ct)
+            ?? throw new NotFoundException("Battle not found");
         var r = Read(b) ?? throw new NotFoundException("Battle replay is not available");
         return ToDto(b, r);
     }

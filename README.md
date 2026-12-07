@@ -435,8 +435,8 @@ Proje 14 aşamada geliştiriliyor.
 | 7 | Ekipman ve ekonomi: eşyalar, setler, sandıklar, güçlendirme, yoldaşlar, iksirler, market | Tamamlandı |
 | 8 | Savaş: kapılar, haftalık boss, rütbe sınavı, uyanış ve sınıflar, yetenekler, unvanlar, kodeks, rastgele olaylar | Tamamlandı |
 | 9 | Sosyal: arkadaşlar, davet kodu, QR, karşılaştırma, sohbet, akış, paylaşım kartı, bildirimler | Tamamlandı |
-| 10 | Rekabet: lonca, liderlik tablosu, raid | Sırada |
-| 11 | Gelişmiş antrenman: GPS, kamerayla tekrar sayma, vücut ölçüleri | |
+| 10 | Rekabet: lonca ve lonca sohbeti, liderlik tabloları, okul/şehir ligleri, PvP, raid, dünya bossu, meydan okuma, antrenman ortağı, halı saha etiketleme | Sunucu tarafı yazıldı, arayüz sırada |
+| 11 | Gelişmiş antrenman: GPS rotası, hava bonusu, kamerayla doğrulama, sesli komut, vücut ölçüleri ve ilerleme fotoğrafları | Sunucu tarafı yazıldı, arayüz sırada |
 | 12 | Sezonlar ve etkinlikler | |
 | 13 | Yönetim ve operasyon: duyurular, destek, yedekleme | |
 | 14 | Son cila: widget, veri dışa aktarma, demo modu | |
@@ -523,6 +523,8 @@ docs/                        mimari, oyun tasarımı, ekran görüntüleri
 - Sohbet mesajları AES-256-GCM ile şifrelenip saklanır. Anahtar ortam değişkeninden gelir (`Chat__Keys__1`) ve sürümlüdür,
   yani yeni anahtara geçince eski mesajlar okunmaya devam eder. Yöneticiler mesajları görebilir; her açılış gerekçesiyle
   kayda geçer.
+- İlerleme fotoğrafları (F2) diske AES-256-GCM ile şifreli yazılır (`Privacy__Keys__1`), EXIF/konum silinir ve sadece sahibi
+  görebilir; yönetici paneli bunları açamaz. Hava durumu sorgusu için gönderilen konum saklanmaz.
 - Küfür filtresi mesajlarda, biyografide ve kullanıcı adında çalışır. Kelime listesi yönetim panelinden düzenlenir.
 
 AwakenFit tıbbi tavsiye vermez. Ağrı veya rahatsızlık hissedersen antrenmanı bırak.

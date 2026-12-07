@@ -66,6 +66,24 @@ public interface IAppDbContext
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }
     DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters { get; }
+    // Stage 11 — GPS routes (B1), body measurements and progress photos (F2)
+    DbSet<AwakenFit.Domain.Workouts.WorkoutRoute> WorkoutRoutes { get; }
+    DbSet<AwakenFit.Domain.Body.BodyMeasurement> BodyMeasurements { get; }
+    DbSet<AwakenFit.Domain.Body.ProgressPhoto> ProgressPhotos { get; }
+    // Stage 10 — competition
+    DbSet<AwakenFit.Domain.Competition.Guild> Guilds { get; }
+    DbSet<AwakenFit.Domain.Competition.GuildMember> GuildMembers { get; }
+    DbSet<AwakenFit.Domain.Competition.GuildJoinRequest> GuildJoinRequests { get; }
+    DbSet<AwakenFit.Domain.Competition.GuildRaid> GuildRaids { get; }
+    DbSet<AwakenFit.Domain.Competition.RaidContribution> RaidContributions { get; }
+    DbSet<AwakenFit.Domain.Competition.WorldBoss> WorldBosses { get; }
+    DbSet<AwakenFit.Domain.Competition.WorldBossContribution> WorldBossContributions { get; }
+    DbSet<AwakenFit.Domain.Competition.PvpProfile> PvpProfiles { get; }
+    DbSet<AwakenFit.Domain.Competition.PvpMatch> PvpMatches { get; }
+    DbSet<AwakenFit.Domain.Competition.Challenge> Challenges { get; }
+    DbSet<AwakenFit.Domain.Competition.WorkoutTag> WorkoutTags { get; }
+    DbSet<AwakenFit.Domain.Competition.League> Leagues { get; }
+    DbSet<AwakenFit.Domain.Competition.UserAffiliation> UserAffiliations { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

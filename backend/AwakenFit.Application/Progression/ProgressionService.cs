@@ -221,6 +221,8 @@ public sealed class ProgressionService(
 
         var mctx = await motivation.LoadContextAsync(userId, ct);
         var mb = mctx.Balance;
+        // Stage 11 — weather (I11) and camera (B2) bonuses.
+        var adv = await settings.GetAdvancedTrainingAsync(ct);
         string? Held(Workout w) => w.ReviewStatus switch
         {
             ReviewStatus.PendingReview => HeldPending,
@@ -268,6 +270,9 @@ public sealed class ProgressionService(
                 var streakLength = streak.LengthOn.TryGetValue(day, out var len) ? len : 1;
                 var sleep = StatusEffects.FromSleep(mctx.Sleep.TryGetValue(day, out var h) ? h : null, now, mb.Effects);
                 var timeOfDay = local.Hour < mb.TimeOfDay.DawnHour || local.Hour >= mb.TimeOfDay.NightHour;
+                var weather = w.WeatherBonusKey is { } wk && sport.IsOutdoor ? adv.Weather.Bonuses.FirstOrDefault(x => x.Key == wk) : null;
+                var verified = w.Exercises.Where(e => e.CameraVerified && exercises.TryGetValue(e.ExerciseId, out var exDef)
+                    && adv.Camera.Exercises.Contains(exDef.Key)).Select(e => e.ExerciseId).ToHashSet();
                 var ctx = new RewardContext(FatigueModel.At(w.StartedAt, loadHistory, b.Fatigue, effects.Reliefs), earlierToday, afterRest, hits.Count)
                 {
                     StreakMultiplier = StreakCalculator.XpMultiplier(streakLength, mb.Streak),
@@ -276,6 +281,11 @@ public sealed class ProgressionService(
                     TimeOfDayXp = timeOfDay ? mb.TimeOfDay.BonusXp : 0,
                     TimeOfDayWil = timeOfDay ? mb.TimeOfDay.WilProgress : 0,
                     StreakWil = counted && firstToday && streakLength >= 2 ? mb.Streak.WilPerDay : 0,
+                    WeatherXp = weather?.BonusXp ?? 0,
+                    WeatherStats = weather?.Stats,
+                    VerifiedExercises = verified,
+                    VerifiedBonus = adv.Camera.VerifiedBonus,
+                    VerifiedWil = adv.Camera.VerifiedWil,
                 };
                 var result = RewardCalculator.Calculate(load, w.WarmupDone, w.CooldownDone, ctx, b);
                 if (reward is null)
@@ -486,6 +496,10 @@ public sealed class ProgressionService(
         var feedIds = await db.FeedEvents.Where(e => e.UserId == userId).Select(e => e.Id).ToListAsync(ct);
         db.FeedReactions.RemoveRange(await db.FeedReactions.Where(r => feedIds.Contains(r.EventId)).ToListAsync(ct));
         db.FeedEvents.RemoveRange(await db.FeedEvents.Where(e => e.UserId == userId).ToListAsync(ct));
+        // Stage 10 — the PvP rating and the user's own duels (their replays were removed with the battles). Guild membership
+        // stays (it is social, like friends); guild and raid contributions follow the ledger again from now on.
+        db.PvpProfiles.RemoveRange(await db.PvpProfiles.Where(p => p.UserId == userId).ToListAsync(ct));
+        db.PvpMatches.RemoveRange(await db.PvpMatches.Where(m => m.AttackerId == userId).ToListAsync(ct));
         if (mode == ResetMode.Everything)
         {
             // "Everything" also drops friends, blocks and notifications (the account itself stays). Conversations stay: they

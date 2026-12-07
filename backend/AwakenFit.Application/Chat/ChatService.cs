@@ -119,7 +119,9 @@ public sealed class ChatService(
         var conv = await db.Conversations.Include(c => c.Members).FirstOrDefaultAsync(c => c.Id == conversationId && c.Members.Any(m => m.UserId == me), ct)
             ?? throw new NotFoundException("Conversation not found");
         var others = conv.Members.Where(m => m.UserId != me).Select(m => m.UserId).ToList();
-        foreach (var o in others) await EnsureCanSendAsync(me, o, ct);
+        // L4 — a guild room is open to its members (kept in step with the guild); a direct chat needs a friendship.
+        if (conv.Kind == ConversationKind.Direct)
+            foreach (var o in others) await EnsureCanSendAsync(me, o, ct);
 
         var s = await settings.GetSocialAsync(ct);
         var clean = (text ?? "").Trim();
@@ -139,7 +141,8 @@ public sealed class ChatService(
 
         var dto = new MessageDto(message.Id, conv.Id, me, clean, now, false);
         await realtime.ToUsersAsync(conv.Members.Select(m => m.UserId), RealtimeEvents.Message, dto, ct);
-        foreach (var o in others.Where(o => !presence.IsOnline(o)))
+        // Guild rooms do not send a notice per message (too noisy); members see the unread count in the app.
+        foreach (var o in others.Where(o => conv.Kind == ConversationKind.Direct && !presence.IsOnline(o)))
         {
             // One "new message" notice per unread conversation, not one per message.
             var link = $"/chat/{conv.Id}";
