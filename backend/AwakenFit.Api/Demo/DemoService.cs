@@ -145,6 +145,12 @@ public sealed class DemoService(
         var random = new Random(seed);
         var now = DateTimeOffset.UtcNow;
         var count = 0;
+        var attempt = 0;
+        Sport? Session(string key) => sports.TryGetValue(key, out var x) && x.IsActive && !x.RequiresPhoto && x.LoggingMode == LoggingMode.Session ? x : null;
+        WorkoutInput SessionInput(Sport sport, DateTimeOffset start, string key) => new(sport.Id, start, 1800 + random.Next(0, 2400),
+            key == "yoga" ? Intensity.Easy : Intensity.Moderate,
+            key switch { "running" => 4000 + random.Next(0, 4000), "cycling" => 12000 + random.Next(0, 15000), _ => null }, 6, null, true, false, null,
+            null, "Europe/Istanbul", []);
 
         for (var day = 7 * weeks; day >= 1; day--)
         {
@@ -152,38 +158,31 @@ public sealed class DemoService(
             var chance = sessionsPerWeek / 7.0 + (7 * weeks - day) / (7.0 * weeks) * 0.15;
             if (random.NextDouble() > chance && day > 2) continue;
             var start = new DateTimeOffset(now.UtcDateTime.Date.AddDays(-day).AddHours(15 + random.Next(0, 4)), TimeSpan.Zero);
-            var kind = count % 5;
-            WorkoutInput input;
-            Sport sport;
-            if (kind is 0 or 2 && sports.TryGetValue("fitness", out var fitness))
+            var kind = attempt++ % 5;
+            Workout? workout = null;
+            if (kind is 0 or 2 && sports.TryGetValue("fitness", out var fitness) && fitness.IsActive && !fitness.RequiresPhoto)
             {
-                sport = fitness;
                 var strength = kind == 0
-                    ? new[] { ("bench-press", 40.0 + count), ("barbell-row", 35.0 + count), ("overhead-press", 25.0 + count / 2.0), ("push-up", 0.0) }
-                    : new[] { ("back-squat", 50.0 + count * 1.5), ("deadlift", 60.0 + count * 2), ("lunge", 12.0), ("pull-up", 0.0) };
+                    ? new[] { ("bench-press", 40.0 + count), ("barbell-row", 35.0 + count), ("overhead-press", 25.0 + count / 2.0) }
+                    : new[] { ("back-squat", 50.0 + count * 1.5), ("deadlift", 60.0 + count * 2), ("romanian-deadlift", 40.0 + count) };
                 var list = strength.Where(x => exercises.ContainsKey(x.Item1)).Select(x => new ExerciseInput(exercises[x.Item1].Id, null, GroupType.None, null,
-                    Enumerable.Range(0, 3).Select(i => new SetInput(x.Item2 > 0 ? 8 + random.Next(0, 3) : 10 + random.Next(0, 6),
-                        x.Item2 > 0 ? Math.Round(x.Item2) : null, null, null, 7 + random.Next(0, 2), false)).ToList())).ToList();
-                input = new WorkoutInput(sport.Id, start, 3000 + random.Next(0, 900), Intensity.Hard, null, 8, null, true, true, null, null, "Europe/Istanbul",
-                    list);
+                    Enumerable.Range(0, 3).Select(_ => new SetInput(8 + random.Next(0, 3), Math.Round(x.Item2), null, null, 7 + random.Next(0, 2), false))
+                        .ToList())).ToList();
+                var input = new WorkoutInput(fitness.Id, start, 3000 + random.Next(0, 900), Intensity.Hard, null, 8, null, true, true, null, null,
+                    "Europe/Istanbul", list);
+                try { workout = Workout.Create(uid, $"demo-{seed}-{day}", input, fitness, byId, rules, now); }
+                catch (AwakenFit.Domain.DomainException e) { log.LogWarning("Demo strength workout skipped: {Reason}", e.Message); }
             }
-            else
+            if (workout is null)
             {
-                var key = kind switch { 1 => "running", 3 => "cycling", _ => count % 2 == 0 ? "hali-saha" : "yoga" };
-                if (!sports.TryGetValue(key, out sport!)) sport = sports.Values.First(s => s.LoggingMode != LoggingMode.ExerciseSets);
-                double? distance = key switch { "running" => 4000 + random.Next(0, 4000), "cycling" => 12000 + random.Next(0, 15000), _ => null };
-                input = new WorkoutInput(sport.Id, start, 1800 + random.Next(0, 2400), key == "yoga" ? Intensity.Easy : Intensity.Moderate,
-                    sport.LoggingMode == LoggingMode.ExerciseSets ? null : distance, 6, null, true, false, null, null, "Europe/Istanbul", []);
+                var key = kind switch { 3 => "cycling", 4 => count % 2 == 0 ? "football" : "yoga", _ => "running" };
+                var sport = Session(key) ?? Session("running") ?? sports.Values.FirstOrDefault(x => x.IsActive && !x.RequiresPhoto && x.LoggingMode == LoggingMode.Session);
+                if (sport is null) break;
+                try { workout = Workout.Create(uid, $"demo-{seed}-{day}", SessionInput(sport, start, sport.Key), sport, byId, rules, now); }
+                catch (AwakenFit.Domain.DomainException e) { log.LogWarning("Demo workout skipped: {Reason}", e.Message); continue; }
             }
-            try
-            {
-                db.Workouts.Add(Workout.Create(uid, $"demo-{seed}-{day}", input, sport, byId, rules, now));
-                count++;
-            }
-            catch (Exception e) when (e is AwakenFit.Domain.DomainException)
-            {
-                log.LogDebug(e, "Demo workout skipped");
-            }
+            db.Workouts.Add(workout);
+            count++;
         }
         // Wallet top-up so the market, enhancing and guilds can be shown.
         db.WalletTransactions.Add(WalletTransaction.Create(uid, 6000, 150, WalletReasons.Admin, "demo", 1, DateOnly.FromDateTime(now.UtcDateTime), now));
