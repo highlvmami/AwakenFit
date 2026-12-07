@@ -71,7 +71,6 @@ function GuildForm({ initial, onSave, busy, error, submit }: { initial: SaveGuil
 }
 
 export function GuildPage() {
-  const { t } = useTranslation()
   const qc = useQueryClient()
   const mine = useQuery({ queryKey: ['guild', 'mine'], queryFn: competitionApi.myGuild })
   const set = () => qc.invalidateQueries({ queryKey: ['guild'] })
