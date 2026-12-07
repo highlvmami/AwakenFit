@@ -57,4 +57,15 @@ public static class AuditActions
     public const string EventCreated = "seasons.event-created";
     public const string EventUpdated = "seasons.event-updated";
     public const string EventDeleted = "seasons.event-deleted";
+    // Stage 13 — admin and operations
+    public const string AnnouncementCreated = "announcements.created";
+    public const string AnnouncementUpdated = "announcements.updated";
+    public const string AnnouncementCancelled = "announcements.cancelled";
+    public const string BulkGrantCreated = "bulk-grants.created";
+    public const string BulkGrantCancelled = "bulk-grants.cancelled";
+    public const string UserSanctioned = "user.sanctioned";
+    public const string UserSanctionLifted = "user.sanction-lifted";
+    public const string UserViewedAs = "user.viewed-as";
+    public const string TicketReplied = "support.replied";
+    public const string TicketStatusChanged = "support.status-changed";
 }

@@ -4,6 +4,8 @@ namespace AwakenFit.Application.Common;
 public abstract class AppException(string code, string message) : Exception(message)
 {
     public string Code { get; } = code;
+    /// <summary>Extra machine-readable values for the client (e.g. a suspension's end and reason).</summary>
+    public object? Details { get; init; }
 }
 
 public sealed class NotFoundException(string message = "Not found") : AppException("NOT_FOUND", message);

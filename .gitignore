@@ -39,3 +39,4 @@ appsettings.*.local.json
 backend/AwakenFit.Api/wwwroot/
 backend/AwakenFit.Api/data/
 data/
+/backups/

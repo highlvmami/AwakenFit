@@ -22,7 +22,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             var traceId = context.TraceIdentifier;
             var (status, error) = ex switch
             {
-                AppException app => (StatusFor(app), new ApiError(app.Code, app.Message, traceId)),
+                AppException app => (StatusFor(app), new ApiError(app.Code, app.Message, traceId, app.Details)),
                 DomainException d => (StatusCodes.Status400BadRequest, new ApiError(d.Code, d.Message, traceId)),
                 OperationCanceledException when context.RequestAborted.IsCancellationRequested =>
                     (499, new ApiError("CANCELLED", "Request cancelled", traceId)),

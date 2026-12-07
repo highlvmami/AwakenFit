@@ -3,7 +3,7 @@ using AwakenFit.Application.Notifications;
 namespace AwakenFit.Api.Hubs;
 
 /// <summary>
-/// Runs scheduled notifications and the Stage 10 competition jobs every few minutes and delivers waiting push copies every 30 seconds. On the free hosting plan
+/// Runs scheduled notifications, the Stage 10 competition jobs, Stage 13 admin jobs (announcements, bulk grants) every few minutes and delivers waiting push copies every 30 seconds. On the free hosting plan
 /// the server sleeps when idle; jobs catch up (within their window) when it wakes.
 /// </summary>
 public sealed class NotificationWorker(IServiceScopeFactory scopes, IConfiguration config, ILogger<NotificationWorker> log) : BackgroundService
@@ -31,6 +31,10 @@ public sealed class NotificationWorker(IServiceScopeFactory scopes, IConfigurati
                     var closed = await competition.RunDueAsync(stoppingToken);
                     if (closed > 0) log.LogInformation("Competition jobs done: {Count}", closed);
                 }
+                // Stage 13 — announcements (P1) and bulk grants walk their users in batches, every loop so big audiences finish quickly.
+                var adminJobs = scope.ServiceProvider.GetRequiredService<AwakenFit.Application.Admin.IAdminJobs>();
+                var handled = await adminJobs.RunDueAsync(stoppingToken);
+                if (handled > 0) log.LogInformation("Admin jobs handled {Count} users", handled);
                 await jobs.DispatchPushAsync(stoppingToken);
             }
             catch (Exception e) when (e is not OperationCanceledException)

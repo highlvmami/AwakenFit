@@ -533,6 +533,41 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * API: `GET /api/seasons`, `POST /api/seasons/{id}/claim`, `GET /api/seasons/events/{key}`, `.../leaderboard`,
   `GET/POST /api/seasons/prestige`; yönetim `/api/admin/seasons` (sezonlar, `events`, `settings`).
 
+## 16e. Yönetim ve operasyon (Aşama 13)
+
+* Tablolar: `Announcements`, `BulkGrants` (hedef kitle JSON), `AdminJobReceipts` (iş + kullanıcı anahtarlı),
+  `UserSanctions`, `SupportTickets` ve `SupportMessages`.
+* **Toplu işler**: duyurular ve toplu gönderimler `AdminJob` yaşam döngüsünü paylaşır (Scheduled → Running → Done /
+  Cancelled). `AdminJobs.RunDueAsync` işçi döngüsünde (30 sn) ve "hemen gönder"de çalışır. Kullanıcılar
+  `IUserDirectory.NextForJobAsync` ile makbuzu olmayanlardan sırayla, `BatchSize`'lık partilerle alınır; hedef kitle
+  `AudienceResolver` ile partide bellekte uygulanır. Eşleşmeyenler de makbuz alır, böylece aynı kişiye tekrar bakılmaz.
+  Toplu ödemede cüzdan, eşya, makbuz ve iş sayacı `EconomyService.GrantFromJobAsync` içinde kullanıcının cüzdan kilidi
+  altında tek `SaveChanges` ile yazılır. Tek sunucuda `AdminJobGate` aynı anda tek geçişe izin verir; birden fazla sunucuda
+  makbuzun birincil anahtarı çift ödemeyi engeller.
+* **Yaptırımlar**: Identity kilidi (`LockoutEnd`, yasakta 9000 yılı) + `UserSanctions` kaydı + bütün oturumların
+  kapatılması. `AuthService` kilitli hesapta yaptırımı bulur ve `ACCOUNT_SUSPENDED` / `ACCOUNT_BANNED` kodunu
+  `details` (tür, gerekçe, bitiş) ile döner; `ApiError` bu yüzden isteğe bağlı `Details` alanı kazandı.
+* **View-as (P2)**: `TokenService.CreateViewAsToken` hedef kullanıcının `sub`'ı, yalnız `User` rolü, admin'in `sid`'i ve
+  `vas`/`vasn` claim'leriyle kısa ömürlü bir JWT üretir (refresh yok). `ViewAsMiddleware` bu claim'i görünce GET/HEAD
+  dışını `VIEW_AS_READ_ONLY`, kapalı alanları (`/api/body/photos`, `/api/chat`, `/api/sessions`, `/api/admin`, `/hubs`)
+  `VIEW_AS_PRIVATE` ile reddeder, her isteği admin kimliğiyle loglar ve `X-View-As` başlığı ekler. Admin çıkış yaparsa
+  `sid` geçersizleştiği için anahtar da ölür.
+* **Destek (P4)**: ekran görüntüsü `IImageProcessor` ile yeniden kodlanır ve F2 fotoğrafları gibi `IBlobCipher`
+  (AES-GCM, bağlam `support-screenshot:{id}`) ile şifreli saklanır.
+* **Bildirimler**: yeni türler `announcement` ve `support`; metin anahtarları `announcement`, `bulk-gift`, `support`,
+  `support-status`. `INotifier.NotifyAsync` duyuruda push'u kapatmak için `push` parametresi aldı. Metin dosyalarındaki
+  `_` ile başlayan gruplar (`_reactions`, `_ticketStatus`, `_currency`) etiket olarak okunur.
+* **Yedekler (O3)**: `docker-compose` içindeki `backup` servisi `scripts/backup.sh --loop` ile günlük `pg_dump`
+  (custom format) alır, okunabilirliğini `pg_restore --list` ile sınar ve 14 günden eskileri siler. Barındırılan
+  veritabanları için `.github/workflows/db-backup.yml` aynı betiği çalıştırıp dökümü GPG (AES-256) ile şifreleyerek
+  14 günlük artifact olarak saklar. API, `Backups:Directory` salt okunur bağlıysa dosyaları listeler
+  (`GET /api/admin/backups`; 26 saatten eski son yedek "sağlıksız").
+* API: kullanıcı `GET /api/announcements`, `POST /api/announcements/{id}/dismiss`, `/api/support/tickets`,
+  `GET /api/view-as`; yönetim `/api/admin/stats`, `/api/admin/announcements`, `/api/admin/audience/preview`,
+  `/api/admin/bulk-grants`, `/api/admin/users/{id}/sanctions`, `/api/admin/users/{id}/view-as`, `/api/admin/support`,
+  `/api/admin/backups`, `/api/admin/settings/admin-ops`. Feature flag yönetimi (O6) Aşama 1'den beri
+  `/api/admin/feature-flags`'te.
+
 ## 17. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).

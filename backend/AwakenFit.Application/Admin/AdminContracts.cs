@@ -2,8 +2,9 @@ using AwakenFit.Application.Common;
 
 namespace AwakenFit.Application.Admin;
 
+/// <param name="Sanction">Stage 13 — "Suspend" or "Ban" while one is in force.</param>
 public sealed record AdminUserListItem(Guid Id, string UserName, string Email, IReadOnlyList<string> Roles,
-    DateTimeOffset CreatedAt, DateTimeOffset? LockoutEnd, int ActiveSessions);
+    DateTimeOffset CreatedAt, DateTimeOffset? LockoutEnd, int ActiveSessions, string? Sanction = null, DateTimeOffset? SanctionUntil = null);
 
 public sealed record AdminUserQuery(string? Search = null, string? Role = null, int Page = 1, int PageSize = 25);
 

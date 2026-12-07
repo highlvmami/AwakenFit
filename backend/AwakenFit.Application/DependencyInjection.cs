@@ -59,6 +59,17 @@ public static class DependencyInjection
         services.AddScoped<Notifications.INotificationService>(sp => sp.GetRequiredService<Notifications.NotificationService>());
         services.AddScoped<Notifications.INotificationJobs, Notifications.NotificationJobs>();
 
+        // Stage 13 — announcements (P1), bulk grants, support tickets (P4)
+        services.AddScoped<Admin.IAudienceResolver, Admin.AudienceResolver>();
+        services.AddSingleton<Admin.AdminJobGate>();
+        services.AddScoped<Admin.IAdminJobs, Admin.AdminJobs>();
+        services.AddScoped<Admin.IAnnouncementService, Admin.AnnouncementService>();
+        services.AddScoped<Admin.IAdminAnnouncementService, Admin.AdminAnnouncementService>();
+        services.AddScoped<Admin.IAdminBulkGrantService, Admin.AdminBulkGrantService>();
+        services.AddScoped<Support.SupportService>();
+        services.AddScoped<Support.ISupportService>(sp => sp.GetRequiredService<Support.SupportService>());
+        services.AddScoped<Support.IAdminSupportService>(sp => sp.GetRequiredService<Support.SupportService>());
+
         // Stage 12 — seasons, free season pass, events and prestige
         services.AddScoped<Seasons.ISeasonTracker, Seasons.SeasonTracker>();
         services.AddScoped<Seasons.ISeasonService, Seasons.SeasonService>();

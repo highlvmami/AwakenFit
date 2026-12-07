@@ -90,7 +90,7 @@ public sealed partial class AuthService(
             throw new UnauthorizedAppException("INVALID_CREDENTIALS", "Invalid username/e-mail or password");
 
         if (await users.IsLockedOutAsync(user))
-            throw new UnauthorizedAppException("ACCOUNT_LOCKED", "Too many failed attempts. Try again later.");
+            throw await LockedAsync(user, "Too many failed attempts. Try again later.", ct);
 
         if (!await users.CheckPasswordAsync(user, request.Password ?? string.Empty))
         {
@@ -141,7 +141,7 @@ public sealed partial class AuthService(
         }
 
         if (await users.IsLockedOutAsync(user))
-            throw new UnauthorizedAppException("ACCOUNT_LOCKED", "Account is locked");
+            throw await LockedAsync(user, "Account is locked", ct);
 
         return await StartSessionAsync(user, client, ct);
     }
@@ -179,7 +179,7 @@ public sealed partial class AuthService(
             session.Revoke(now, "locked");
             await db.SaveChangesAsync(ct);
             sessions.Forget(session.Id);
-            throw new UnauthorizedAppException("ACCOUNT_LOCKED", "Account is locked");
+            throw await LockedAsync(user, "Account is locked", ct);
         }
 
         var newRefresh = TokenService.GenerateRefreshToken();
@@ -251,5 +251,19 @@ public sealed partial class AuthService(
     {
         var first = result.Errors.FirstOrDefault();
         return new ValidationAppException(first?.Code ?? "INVALID", string.Join(" ", result.Errors.Select(e => e.Description)));
+    }
+
+    /// <summary>Stage 13 — a suspended or banned account says so (with the reason and end) instead of the generic lockout.</summary>
+    private async Task<UnauthorizedAppException> LockedAsync(ApplicationUser user, string fallback, CancellationToken ct)
+    {
+        var now = clock.UtcNow;
+        var s = await db.UserSanctions.AsNoTracking()
+            .Where(x => x.UserId == user.Id && x.LiftedAt == null && (x.Until == null || x.Until > now))
+            .OrderByDescending(x => x.CreatedAt).FirstOrDefaultAsync(ct);
+        if (s is null) return new UnauthorizedAppException("ACCOUNT_LOCKED", fallback);
+        var details = new { kind = s.Kind.ToString(), reason = s.Reason, until = s.Until };
+        return s.Kind == AwakenFit.Domain.Operations.SanctionKind.Ban
+            ? new UnauthorizedAppException("ACCOUNT_BANNED", "This account is banned") { Details = details }
+            : new UnauthorizedAppException("ACCOUNT_SUSPENDED", "This account is suspended") { Details = details };
     }
 }

@@ -18,7 +18,7 @@ public interface INotifier
 
     /// <summary>Same, with a text variant of the type (texts.*.json key, e.g. "raid-won" for the type "raid").</summary>
     Task<bool> NotifyAsync(Guid userId, string type, string textKey, IReadOnlyDictionary<string, string> args, string? link, string? dedupKey,
-        CancellationToken ct = default);
+        CancellationToken ct = default, bool push = true);
 }
 
 public interface INotificationService
@@ -50,7 +50,7 @@ public sealed class NotificationService(
         CancellationToken ct = default) => NotifyAsync(userId, type, type, args, link, dedupKey, ct);
 
     public async Task<bool> NotifyAsync(Guid userId, string type, string textKey, IReadOnlyDictionary<string, string> args, string? link,
-        string? dedupKey, CancellationToken ct = default)
+        string? dedupKey, CancellationToken ct = default, bool push = true)
     {
         var row = await db.UserSettings.AsNoTracking().Where(s => s.UserId == userId).Select(s => new { s.Notifications, s.TimeZoneId })
             .FirstOrDefaultAsync(ct);
@@ -73,7 +73,7 @@ public sealed class NotificationService(
         }
         var n = Notification.Create(userId, type, title, body, link, dedupKey, now, deliverAfter);
         // Someone with the app open sees it live; a phone push on top would be noise.
-        if (!prefs.Push || presence.IsOnline(userId)) n.SkipPush();
+        if (!push || !prefs.Push || presence.IsOnline(userId)) n.SkipPush();
         db.Notifications.Add(n);
         try
         {

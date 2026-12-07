@@ -92,7 +92,7 @@ public sealed class ImageSharpProcessor : IImageProcessor
     }
 }
 
-public sealed class UserDirectory(UserManager<ApplicationUser> users) : IUserDirectory
+public sealed class UserDirectory(UserManager<ApplicationUser> users, AwakenFit.Infrastructure.Persistence.AppDbContext db) : IUserDirectory
 {
     public async Task<IReadOnlyDictionary<Guid, string>> GetUserNamesAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
     {
@@ -134,5 +134,26 @@ public sealed class UserDirectory(UserManager<ApplicationUser> users) : IUserDir
         var now = DateTimeOffset.UtcNow;
         return await users.Users.AsNoTracking().Where(u => u.LockoutEnd == null || u.LockoutEnd < now)
             .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<UserSummary>> NextForJobAsync(Guid jobId, DateTimeOffset createdBefore, IReadOnlyCollection<Guid>? only, int take,
+        CancellationToken ct = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var q = db.Users.AsNoTracking().Where(u => u.CreatedAt <= createdBefore && (u.LockoutEnd == null || u.LockoutEnd < now)
+                                                   && !db.AdminJobReceipts.Any(r => r.JobId == jobId && r.UserId == u.Id));
+        if (only is { Count: > 0 })
+        {
+            var ids = only.ToList();
+            q = q.Where(u => ids.Contains(u.Id));
+        }
+        return await q.OrderBy(u => u.CreatedAt).ThenBy(u => u.UserName).Take(take)
+            .Select(u => new UserSummary(u.Id, u.UserName ?? "?", u.CreatedAt, u.PreferredLanguage)).ToListAsync(ct);
+    }
+
+    public Task<int> CountActiveAsync(CancellationToken ct = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        return users.Users.CountAsync(u => u.LockoutEnd == null || u.LockoutEnd < now, ct);
     }
 }

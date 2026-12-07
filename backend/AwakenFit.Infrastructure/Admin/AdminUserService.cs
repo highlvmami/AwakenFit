@@ -97,8 +97,16 @@ public sealed class AdminUserService(
         var sessions = await db.UserSessions.Where(s => ids.Contains(s.UserId) && s.RevokedAt == null && s.ExpiresAt > now)
             .GroupBy(s => s.UserId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct);
 
-        return list.Select(u => new AdminUserListItem(u.Id, u.UserName ?? "", u.Email ?? "",
-            roles.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(),
-            u.CreatedAt, u.LockoutEnd, sessions.FirstOrDefault(s => s.Key == u.Id)?.Count ?? 0)).ToList();
+        var sanctions = (await db.UserSanctions.AsNoTracking()
+                .Where(s => ids.Contains(s.UserId) && s.LiftedAt == null && (s.Until == null || s.Until > now)).ToListAsync(ct))
+            .GroupBy(s => s.UserId).ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.CreatedAt).First());
+
+        return list.Select(u =>
+        {
+            var sanction = sanctions.GetValueOrDefault(u.Id);
+            return new AdminUserListItem(u.Id, u.UserName ?? "", u.Email ?? "",
+                roles.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(),
+                u.CreatedAt, u.LockoutEnd, sessions.FirstOrDefault(s => s.Key == u.Id)?.Count ?? 0, sanction?.Kind.ToString(), sanction?.Until);
+        }).ToList();
     }
 }

@@ -23,9 +23,12 @@ public static class NotificationTypes
     public const string Tag = "tag";
     public const string Partner = "partner";
     public const string System = "system";
+    /// <summary>Stage 13 — admin announcements (P1) and support ticket updates (P4).</summary>
+    public const string Announcement = "announcement";
+    public const string Support = "support";
 
     public static readonly IReadOnlyList<string> All =
-        [StreakDanger, Penalty, NewBoss, FriendRequest, FriendAccepted, Message, Reaction, Event, Reminder, WeeklySummary, InviteReward, Challenge, Raid, Guild, WorldBoss, Pvp, Tag, Partner, System];
+        [StreakDanger, Penalty, NewBoss, FriendRequest, FriendAccepted, Message, Reaction, Event, Reminder, WeeklySummary, InviteReward, Challenge, Raid, Guild, WorldBoss, Pvp, Tag, Partner, System, Announcement, Support];
 
     /// <summary>N2 — time-critical types still go out during quiet hours.</summary>
     public static bool IsUrgent(string type) => type is StreakDanger;

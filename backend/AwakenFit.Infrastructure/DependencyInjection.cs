@@ -58,6 +58,11 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
+        // Stage 13 — sanctions, view-as-user (P2), statistics, backup status (O3)
+        services.AddScoped<ISanctionService, SanctionService>();
+        services.AddScoped<IViewAsService, ViewAsService>();
+        services.AddScoped<IAdminStatsService, AdminStatsService>();
+        services.AddSingleton<IBackupStatusService, BackupStatusService>();
         services.AddScoped<IUserDirectory, UserDirectory>();
 
         // Stage 9 — chat encryption at rest and Web Push.

@@ -33,6 +33,11 @@ public interface IEconomyService
     Task<InventoryDto> AdminGiveAsync(Guid userId, AdminGiveItemRequest request, CancellationToken ct = default);
     Task<InventoryDto> AdminRemoveAsync(Guid userId, Guid itemId, CancellationToken ct = default);
     Task<InventoryDto> AdminWalletAsync(Guid userId, AdminWalletRequest request, CancellationToken ct = default);
+    /// <summary>
+    /// Stage 13 — one user of a bulk grant: wallet and item are added, <paramref name="beforeSave"/> runs (the job writes its receipt)
+    /// and everything is saved together, under the user's wallet lock, so a repeated batch never pays twice.
+    /// </summary>
+    Task GrantFromJobAsync(Guid userId, Domain.Operations.BulkGrant job, Action beforeSave, CancellationToken ct = default);
     Task<EconomyDashboardDto> GetDashboardAsync(CancellationToken ct = default);
     Task<EconomyBalance> GetBalanceAsync(CancellationToken ct = default);
     Task<EconomyBalance> SaveBalanceAsync(EconomyBalance balance, CancellationToken ct = default);
@@ -434,6 +439,23 @@ public sealed class EconomyService(
             return await BuildAsync(userId, ct);
         }, ct);
     }
+
+    public Task GrantFromJobAsync(Guid userId, Domain.Operations.BulkGrant job, Action beforeSave, CancellationToken ct = default) =>
+        Locked(userId, async () =>
+        {
+            var p = await db.UserProgress.FirstOrDefaultAsync(x => x.UserId == userId, ct);
+            if (p is null)
+            {
+                await progression.GetForUserAsync(userId, ct); // creates the progress row
+                p = await db.UserProgress.FirstAsync(x => x.UserId == userId, ct);
+            }
+            if (job.Gold != 0 || job.Diamonds != 0)
+                await ChangeWalletAsync(userId, job.Gold, job.Diamonds, WalletReasons.Admin, job.Reference, 1, ct);
+            if (job.ItemKey is { } key) await gear.AddAsync(userId, key, job.ItemQuantity, "admin", p.TotalXp, ct);
+            beforeSave();
+            await db.SaveChangesAsync(ct);
+            return true;
+        }, ct);
 
     public Task<EconomyBalance> GetBalanceAsync(CancellationToken ct = default) => settings.GetEconomyAsync(ct);
 

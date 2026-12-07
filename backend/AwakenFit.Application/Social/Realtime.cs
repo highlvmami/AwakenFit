@@ -20,6 +20,9 @@ public static class RealtimeEvents
     public const string Typing = "typing";
     public const string Presence = "presence";
     public const string Notification = "notification";
+    /// <summary>Stage 13 — a new announcement banner (P1) and support ticket updates (P4).</summary>
+    public const string Announcement = "announcement";
+    public const string Support = "support";
     public const string Friends = "friends";
     /// <summary>Stage 10 — guild changes and live raid / world boss HP.</summary>
     public const string Guild = "guild";

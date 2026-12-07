@@ -10,7 +10,8 @@ namespace AwakenFit.Application.Notifications;
 public static class NotificationTexts
 {
     private static readonly Dictionary<string, Dictionary<string, (string Title, string Body)>> Texts = new();
-    private static readonly Dictionary<string, Dictionary<string, string>> Reactions = new();
+    /// <summary>Label groups ("_reactions", "_ticketStatus", …) per language.</summary>
+    private static readonly Dictionary<string, Dictionary<string, Dictionary<string, string>>> Labels = new();
 
     public static readonly IReadOnlyList<string> Languages = ["tr", "en"];
 
@@ -22,11 +23,12 @@ public static class NotificationTexts
                 ?? throw new InvalidOperationException($"Missing notification texts for {lang}");
             using var doc = JsonDocument.Parse(stream);
             var map = new Dictionary<string, (string, string)>();
+            var labels = Labels[lang] = new Dictionary<string, Dictionary<string, string>>();
             foreach (var p in doc.RootElement.EnumerateObject())
             {
-                if (p.Name == "_reactions")
+                if (p.Name.StartsWith('_'))
                 {
-                    Reactions[lang] = p.Value.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString() ?? x.Name);
+                    labels[p.Name] = p.Value.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString() ?? x.Name);
                     continue;
                 }
                 map[p.Name] = (p.Value.GetProperty("title").GetString() ?? "", p.Value.GetProperty("body").GetString() ?? "");
@@ -41,8 +43,10 @@ public static class NotificationTexts
     public static (string Title, string Body) Default(string lang, string type) =>
         Texts[Lang(lang)].TryGetValue(type, out var t) ? t : ("[SİSTEM]", "");
 
-    public static string Reaction(string lang, string key) =>
-        Reactions.TryGetValue(Lang(lang), out var r) && r.TryGetValue(key, out var v) ? v : key;
+    public static string Reaction(string lang, string key) => Label(lang, "_reactions", key);
+
+    public static string Label(string? lang, string group, string key) =>
+        Labels.TryGetValue(Lang(lang), out var g) && g.TryGetValue(group, out var r) && r.TryGetValue(key, out var v) ? v : key;
 
     public static (string Title, string Body) Render(string? language, string type, IReadOnlyDictionary<string, string> args,
         IReadOnlyDictionary<string, string>? overrides = null)

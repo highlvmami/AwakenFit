@@ -171,6 +171,7 @@ app.UseAuthentication();
 app.UseRateLimiter();
 app.UseMiddleware<MaintenanceMiddleware>();
 app.UseMiddleware<PasswordChangeMiddleware>();
+app.UseMiddleware<ViewAsMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -438,7 +438,7 @@ Proje 14 aşamada geliştiriliyor.
 | 10 | Rekabet: lonca ve lonca sohbeti, liderlik tabloları, okul/şehir ligleri, PvP, raid, dünya bossu, meydan okuma, antrenman ortağı, halı saha etiketleme | Sunucu tarafı yazıldı, arayüz sırada |
 | 11 | Gelişmiş antrenman: GPS rotası, hava bonusu, kamerayla doğrulama, sesli komut, vücut ölçüleri ve ilerleme fotoğrafları | Sunucu tarafı yazıldı, arayüz sırada |
 | 12 | Sezonlar, ücretsiz sezon kartı, etkinlikler ve prestij | Sunucu tarafı yazıldı, arayüz sırada |
-| 13 | Yönetim ve operasyon: duyurular, destek, yedekleme | |
+| 13 | Yönetim ve operasyon: hedefli ve zamanlanmış duyurular, toplu altın/elmas/eşya gönderimi, askıya alma ve yasaklama, istatistikler, kullanıcı gözünden salt okunur bakış, destek talepleri, günlük yedekleme | Sunucu tarafı yazıldı, arayüz sırada |
 | 14 | Son cila: widget, veri dışa aktarma, demo modu | |
 
 ---
@@ -484,6 +484,40 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 dotnet test                      # backend: 285 test
 cd frontend && npm test          # frontend: 121 test
 ```
+
+### Yedekler
+
+Veritabanı her gün yedeklenir ve son 14 gün saklanır (O3). Yönetim panelindeki "Yedekler" ekranı son yedeğin
+zamanını gösterir (`GET /api/admin/backups`).
+
+**Docker ile:** `docker compose up` ile gelen `backup` servisi her gün `BACKUP_TIME` saatinde (varsayılan 03:00)
+`./backups` klasörüne `awakenfit-<tarih>.dump` yazar. 14 günden eski dosyaları kendisi siler (`BACKUP_KEEP_DAYS`).
+Elle yedek almak için:
+
+```bash
+docker compose run --rm backup /usr/local/bin/backup.sh
+```
+
+**Render gibi barındırılan veritabanlarında:** [Database backup](.github/workflows/db-backup.yml) iş akışı her gece
+çalışır. Repo ayarlarında iki sır gerekir: `DATABASE_URL` (veritabanının dış bağlantı adresi) ve `BACKUP_PASSPHRASE`
+(en az 20 karakter). Yedek bu parolayla şifrelenip 14 gün saklanan bir artifact olarak yüklenir.
+
+**Geri yükleme** (mevcut verinin yerine geçer):
+
+```bash
+# Docker
+docker compose stop api
+docker compose run --rm -v "$PWD/scripts:/scripts" --entrypoint bash backup \
+  /scripts/restore.sh /backups/awakenfit-2026-12-07T03-00-00Z.dump
+docker compose start api
+
+# GitHub Actions yedeği: artifact'ı indir, aç, şifreyi çöz, sonra hedef veritabanına yükle
+gpg --decrypt awakenfit-….dump.gpg > yedek.dump
+DATABASE_URL="postgres://…" scripts/restore.sh yedek.dump
+```
+
+Geri yüklemeden sonra API açılışta eksik migration'ları kendisi uygular. Geri yüklemeyi ara sıra boş bir
+veritabanında denemek, yedeğin gerçekten işe yaradığını görmenin tek yolu.
 
 ### Android APK
 

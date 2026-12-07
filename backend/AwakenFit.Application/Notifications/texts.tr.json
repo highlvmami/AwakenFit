@@ -160,5 +160,30 @@
     "fire": "Ateş",
     "strong": "Güçlü",
     "clap": "Alkış"
+  },
+  "announcement": {
+    "title": "[DUYURU] {title}",
+    "body": "{body}"
+  },
+  "bulk-gift": {
+    "title": "[HEDİYE] Hesabına ödül eklendi",
+    "body": "{gift}. {message}"
+  },
+  "support": {
+    "title": "[DESTEK] {subject}",
+    "body": "Destek ekibi talebine yanıt verdi."
+  },
+  "support-status": {
+    "title": "[DESTEK] {subject}",
+    "body": "Talebinin durumu güncellendi: {status}."
+  },
+  "_ticketStatus": {
+    "Open": "Açık",
+    "InReview": "İnceleniyor",
+    "Solved": "Çözüldü"
+  },
+  "_currency": {
+    "gold": "altın",
+    "diamonds": "elmas"
   }
 }

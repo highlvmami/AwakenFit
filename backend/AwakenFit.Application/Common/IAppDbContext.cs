@@ -66,6 +66,13 @@ public interface IAppDbContext
     DbSet<RestDay> RestDays { get; }
     DbSet<SleepLog> SleepLogs { get; }
     DbSet<AwakenFit.Domain.Character.UserCharacter> UserCharacters { get; }
+    // Stage 13 — admin and operations
+    DbSet<AwakenFit.Domain.Operations.Announcement> Announcements { get; }
+    DbSet<AwakenFit.Domain.Operations.BulkGrant> BulkGrants { get; }
+    DbSet<AwakenFit.Domain.Operations.AdminJobReceipt> AdminJobReceipts { get; }
+    DbSet<AwakenFit.Domain.Operations.UserSanction> UserSanctions { get; }
+    DbSet<AwakenFit.Domain.Support.SupportTicket> SupportTickets { get; }
+    DbSet<AwakenFit.Domain.Support.SupportMessage> SupportMessages { get; }
     // Stage 12 — seasons, season pass and events
     DbSet<AwakenFit.Domain.Seasons.Season> Seasons { get; }
     DbSet<AwakenFit.Domain.Seasons.SeasonEvent> SeasonEvents { get; }

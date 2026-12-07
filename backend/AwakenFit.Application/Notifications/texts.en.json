@@ -160,5 +160,30 @@
     "fire": "Fire",
     "strong": "Strong",
     "clap": "Applause"
+  },
+  "announcement": {
+    "title": "[NOTICE] {title}",
+    "body": "{body}"
+  },
+  "bulk-gift": {
+    "title": "[GIFT] A reward was added to your account",
+    "body": "{gift}. {message}"
+  },
+  "support": {
+    "title": "[SUPPORT] {subject}",
+    "body": "The support team replied to your ticket."
+  },
+  "support-status": {
+    "title": "[SUPPORT] {subject}",
+    "body": "Your ticket status changed: {status}."
+  },
+  "_ticketStatus": {
+    "Open": "Open",
+    "InReview": "In review",
+    "Solved": "Solved"
+  },
+  "_currency": {
+    "gold": "gold",
+    "diamonds": "diamonds"
   }
 }

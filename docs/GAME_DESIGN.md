@@ -801,3 +801,66 @@ Sezonlar ve etkinlikler Yönetim → Sezonlar'dan planlanır; prestij ve sezon k
   "Sınırsız" (5) unvanları.
 * Oyun ilerlemesi sıfırlanırsa prestij de sıfırlanır.
 
+
+## 16. Yönetim ve operasyon (Aşama 13)
+
+Sınırlar `admin-ops` ayarındadır (Yönetim → Ayarlar → Yönetim işlemleri).
+
+### Hedef kitle
+
+Duyurular ve toplu gönderimler aynı filtreleri kullanır; boş bırakılan filtre "herkes" demektir: seviye aralığı (prestij
+sonrası normal seviye), okul, şehir, dil (tr/en), son N günde uygulamayı açmış olmak ve elle seçilen kişiler (en fazla
+500). Gönderimden önce "Önizle" eşleşen kişi sayısını ve ilk 10 adı gösterir. Kilitli (askıda veya yasaklı) hesaplar ve
+iş başladıktan sonra açılan hesaplar dahil edilmez.
+
+### Duyurular (P1)
+
+* Başlık ve metin Türkçe zorunlu, İngilizce isteğe bağlı; herkes kendi dilinde görür. İsteğe bağlı uygulama içi bağlantı.
+* Hemen ya da ileri bir tarihte (en fazla bir yıl) gönderilir. Banner, gönderimden sonra `VisibleUntil`'e kadar görünür
+  (varsayılan 7 gün, en fazla 90). Kullanıcı banner'ı kapatabilir; bildirim listede kalır.
+* Bildirim türü `announcement`. "Push" seçiliyse telefona da gider; kullanıcının push ve sessiz saat tercihleri geçerlidir.
+* Zamanlanmış duyuru gönderilmeden önce düzenlenebilir. İptal: zamanlanmışsa hiç gitmez, gönderiliyorsa durur,
+  gönderildiyse banner'lar kalkar.
+
+### Toplu gönderim
+
+* Altın (kişi başı en fazla 1.000.000), elmas (en fazla 10.000) ve/veya bir eşya (1-99 adet). Sadece verir, almaz.
+  Gerekçe zorunlu ve denetim kaydına girer. İsteğe bağlı "Hediye" bildirimi ve kısa mesaj.
+* Kişi başına bir kez ödenir: her kullanıcı için tutulan makbuz ödemeyle aynı kayıtta yazılır; yarıda kalan iş kaldığı
+  yerden devam eder, kimseye iki kez ödenmez. İptal edilen işte ödenmiş olanlar ödülünü korur.
+
+### Askıya alma ve yasaklama
+
+| | Kim | Süre |
+|---|---|---|
+| Askıya alma | Moderatör (en fazla 7 gün) veya Admin (en fazla 365 gün) | bitiş tarihine kadar |
+| Yasaklama | Sadece Admin | kaldırılana kadar |
+
+* Gerekçe zorunludur (500 karakter). Kullanıcı her cihazdan hemen çıkarılır; giriş denemesi "hesabın askıda / yasaklı"
+  yanıtını gerekçe ve bitiş tarihiyle alır. Yeni yaptırım eskisinin yerine geçer. Yasağı sadece Admin kaldırır.
+* Admin ve moderatör hesapları bu yolla cezalandırılamaz (önce rolleri değiştirilir); kimse kendini cezalandıramaz.
+
+### Kullanıcı gözünden bakış (P2)
+
+* Sadece Admin, gerekçe yazarak başlatır; denetim kaydına girer. 15 dakikalık (1-120 ayarlanabilir), yenilenemeyen bir
+  erişim anahtarı verilir. Bu anahtar yalnız "User" rolündedir ve admin'in kendi oturumuna bağlıdır.
+* Tamamen salt okunur: GET dışındaki her istek reddedilir. İlerleme fotoğrafları (F2), özel sohbet, oturumlar, canlı bağlantı
+  ve yönetim API'si okumaya da kapalıdır. Uygulama üstte "… olarak görüntüleniyor" şeridini gösterir (`GET /api/view-as`).
+
+### Destek talepleri (P4)
+
+* Tür: hata, öneri, diğer. Konu (120) ve metin (4.000) zorunlu; isteğe bağlı ekran görüntüsü (8 MB, 1600 px'e küçültülür,
+  meta verisi silinir, diskte şifreli durur). Uygulama sürümü, platform ve bulunulan sayfa otomatik eklenir.
+* Durumlar: Açık → İnceleniyor → Çözüldü. İlk yetkili yanıtı talebi "İnceleniyor"a alır. Yanıt ve durum değişikliği
+  kullanıcıya `support` bildirimi olarak gider. Çözülmüş talebe yazan kullanıcı onu yeniden açar.
+* Sınırlar: aynı anda 5 açık talep, günde 5 talep ve 30 mesaj.
+
+### İstatistikler
+
+Toplam kullanıcı, günlük/haftalık/aylık aktif kullanıcı (son görülme), askıdaki ve yasaklı hesaplar, açık talepler;
+seçilen dönem (7-90 gün) için günlük yeni kullanıcı, antrenman yapan kişi, antrenman sayısı ve dakika; en popüler 10 spor
+(antrenman, kişi, dakika) ve dil dağılımı.
+
+### Yedekleme (O3)
+
+Her gün bir yedek, 14 gün saklanır. Ayrıntılar ve geri yükleme adımları README'de ("Yedekler").
