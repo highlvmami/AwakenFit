@@ -24,6 +24,9 @@ public static class DbInitializer
         if (db.Database.IsRelational()) await db.Database.MigrateAsync(ct);
         else await db.Database.EnsureCreatedAsync(ct);
 
+        // One-time move from another PostgreSQL host (DbCopy__SourceUrl), before anything is seeded.
+        await DatabaseCopier.CopyIfRequestedAsync(db, sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>(), logger, ct);
+
         var roleManager = sp.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
         foreach (var role in Roles.All)
         {
