@@ -407,7 +407,7 @@ flowchart LR
   şey yine REST API'den geçer.
 - **Bildirimler:** uygulama içi bildirim merkezi, tarayıcıda Web Push, telefonda yerel bildirim.
 - **Mobil:** Capacitor ile Android. APK web arayüzünü sunucudan yükler.
-- **Veritabanı:** PostgreSQL 16, Entity Framework Core migration'ları.
+- **Veritabanı:** PostgreSQL 16, Entity Framework Core migration'ları. Model değişip migration eklenmezse CI başarısız olur; commit mesajına `[gen-migration:Ad]` yazılırsa CI migration'ı kendisi üretip dala ekler.
 - **Yayın:** Render üzerinde Docker web servisi ve PostgreSQL (`render.yaml`).
 
 İlerleme sistemi bir kayıt defteri gibi çalışır. Her antrenmanın ödülü ayrı bir satırda saklanır, toplam XP ve statlar
@@ -435,11 +435,11 @@ Proje 14 aşamada geliştiriliyor.
 | 7 | Ekipman ve ekonomi: eşyalar, setler, sandıklar, güçlendirme, yoldaşlar, iksirler, market | Tamamlandı |
 | 8 | Savaş: kapılar, haftalık boss, rütbe sınavı, uyanış ve sınıflar, yetenekler, unvanlar, kodeks, rastgele olaylar | Tamamlandı |
 | 9 | Sosyal: arkadaşlar, davet kodu, QR, karşılaştırma, sohbet, akış, paylaşım kartı, bildirimler | Tamamlandı |
-| 10 | Rekabet: lonca ve lonca sohbeti, liderlik tabloları, okul/şehir ligleri, PvP, raid, dünya bossu, meydan okuma, antrenman ortağı, halı saha etiketleme | Sunucu tarafı yazıldı, arayüz sırada |
-| 11 | Gelişmiş antrenman: GPS rotası, hava bonusu, kamerayla doğrulama, sesli komut, vücut ölçüleri ve ilerleme fotoğrafları | Sunucu tarafı yazıldı, arayüz sırada |
-| 12 | Sezonlar, ücretsiz sezon kartı, etkinlikler ve prestij | Sunucu tarafı yazıldı, arayüz sırada |
-| 13 | Yönetim ve operasyon: hedefli ve zamanlanmış duyurular, toplu altın/elmas/eşya gönderimi, askıya alma ve yasaklama, istatistikler, kullanıcı gözünden salt okunur bakış, destek talepleri, günlük yedekleme | Sunucu tarafı yazıldı, arayüz sırada |
-| 14 | Son cila: Android ana ekran widget'ı, Google girişinin tamamlanması, veri dışa aktarma ve hesap silme, demo modu, çoklu dil, performans | Sunucu tarafı yazıldı, arayüz sırada |
+| 10 | Rekabet: lonca ve lonca sohbeti, liderlik tabloları, okul/şehir ligleri, PvP, raid, dünya bossu, meydan okuma, antrenman ortağı, halı saha etiketleme | Tamamlandı |
+| 11 | Gelişmiş antrenman: GPS rotası, hava bonusu, kamerayla doğrulama, sesli komut, vücut ölçüleri ve ilerleme fotoğrafları | Tamamlandı |
+| 12 | Sezonlar, ücretsiz sezon kartı, etkinlikler ve prestij | Tamamlandı |
+| 13 | Yönetim ve operasyon: hedefli ve zamanlanmış duyurular, toplu altın/elmas/eşya gönderimi, askıya alma ve yasaklama, istatistikler, kullanıcı gözünden salt okunur bakış, destek talepleri, günlük yedekleme | Tamamlandı |
+| 14 | Son cila: Android ana ekran widget'ı, Google girişinin tamamlanması, veri dışa aktarma ve hesap silme, demo modu, çoklu dil, performans | Tamamlandı |
 
 ---
 

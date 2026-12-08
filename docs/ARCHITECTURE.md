@@ -589,6 +589,21 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * API: `POST/DELETE /api/me/google`, `POST /api/me/password/set`, `PUT /api/me/username`, `GET /api/me/export`,
   `GET/POST/DELETE /api/me/deletion`, `GET/POST /api/auth/demo`; yönetim `/api/admin/deletions`, `/api/admin/demo`.
 
+## 16g. Arayüz ve Android widget'ı (Aşama 10-14)
+
+* Web: `features/competition` (lonca, sıralama ve ligler, PvP, meydan okuma, etiketleme, dünya bossu), `features/advanced`
+  (GPS kaydı, hava bonusu, sesli komut, kamerayla tekrar sayma, vücut ölçüleri ve ilerleme fotoğrafları), `features/seasons`
+  (sezon kartı, etkinlikler, prestij), `features/ops` (duyuru banner'ları, destek, Google, veri indirme, hesap silme,
+  view-as şeridi, demo düğmesi). Yönetim: `AdminStages` (Aşama 10-12) ve `AdminOps` (Aşama 13-14). Her ayar nesnesi ortak
+  `SettingsEditor` ile düzenlenir.
+* Kamerayla sayma cihazda yapılır: kareler 64×48'e küçültülür, kareler arası fark bir hareket sinyaline dönüşür ve
+  `countReps` histerezisli eşiklerle tekrarı sayar. Görüntü cihazdan çıkmaz.
+* View-as sekmesi salt okunur anahtarı URL parçasında (`#view-as=`) alır ve sekmeye özel `sessionStorage`'da tutar.
+  O sekmede refresh çerezi hiç kullanılmaz.
+* **M4 widget'ı** (Kotlin, AGP 9'un yerleşik Kotlin desteği): `AwakenWidgetProvider` son kaydedilen seri, seviye ve günlük
+  görev sayılarını çizer, dokununca uygulamayı açar. Uygulama değerleri ve kullanıcının dilindeki etiketleri
+  `AwakenWidget.update()` Capacitor eklentisiyle (`useWidgetSync`) değiştikçe gönderir.
+
 ## 17. Yayın (Render)
 
 * `render.yaml` blueprint: Docker web servisi (`awakenfit`, Frankfurt) + PostgreSQL 16 (`awakenfit-db`).
