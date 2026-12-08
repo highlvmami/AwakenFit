@@ -1,0 +1,44 @@
+# End-to-end smoke test: the production Docker image with a real PostgreSQL, the backup service and the web app,
+# exercised by scripts/smoke-test.sh (the unit/API tests use an in-memory database).
+name: E2E
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: |
+          cat > .env <<ENV
+          POSTGRES_PASSWORD=smoke-$(openssl rand -hex 12)
+          JWT_SIGNING_KEY=$(openssl rand -hex 32)
+          CHAT_KEY=$(openssl rand -hex 32)
+          PRIVACY_KEY=$(openssl rand -hex 32)
+          ADMIN_EMAIL=admin@smoke.test
+          ADMIN_USERNAME=admin
+          ADMIN_PASSWORD=SmokeAdmin123!
+          ENV
+      - name: Start
+        run: docker compose up -d --build --wait --wait-timeout 600 db api || (docker compose logs api | tail -100; exit 1)
+      - name: Smoke test
+        run: ADMIN_PASSWORD='SmokeAdmin123!' BASE=http://localhost:8080 bash scripts/smoke-test.sh
+      - name: Demo reset command (R1)
+        run: docker compose run --rm api --reset-demo
+      - name: Backup and restore (O3)
+        run: |
+          docker compose run --rm --entrypoint bash backup /usr/local/bin/backup.sh
+          ls -la backups
+          f=$(ls backups/*.dump | head -1)
+          docker compose run --rm --entrypoint pg_restore backup --list "/backups/$(basename "$f")" | head -5
+      - name: Server log
+        if: always()
+        run: docker compose logs api | tail -200
+      - if: always()
+        run: docker compose down -v
