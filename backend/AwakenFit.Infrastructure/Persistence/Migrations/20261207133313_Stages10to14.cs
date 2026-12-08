@@ -57,7 +57,7 @@ namespace AwakenFit.Infrastructure.Persistence.Migrations
                 type: "character varying(4000)",
                 maxLength: 4000,
                 nullable: false,
-                defaultValue: "");
+                defaultValue: "[]");
 
             migrationBuilder.AddColumn<Guid>(
                 name: "GuildId",
