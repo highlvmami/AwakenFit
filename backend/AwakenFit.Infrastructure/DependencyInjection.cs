@@ -97,7 +97,9 @@ public static class DependencyInjection
     /// </summary>
     public static string ResolveConnectionString(IConfiguration config)
     {
-        var url = config["DATABASE_URL"];
+        // Database:Url (Database__Url) wins over DATABASE_URL, so a host-linked database can be swapped without unlinking it.
+        var url = config["Database:Url"];
+        if (string.IsNullOrWhiteSpace(url)) url = config["DATABASE_URL"];
         if (!string.IsNullOrWhiteSpace(url)) return FromDatabaseUrl(url);
         return config.GetConnectionString("Default")
                ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured");

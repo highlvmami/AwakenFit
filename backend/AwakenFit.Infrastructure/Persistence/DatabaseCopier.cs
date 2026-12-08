@@ -16,6 +16,8 @@ public static class DatabaseCopier
     public static async Task CopyIfRequestedAsync(AppDbContext db, IConfiguration config, ILogger logger, CancellationToken ct)
     {
         var sourceUrl = config["DbCopy:SourceUrl"];
+        // "DATABASE_URL" means: copy from the host-linked database while Database__Url points at the new one.
+        if (sourceUrl == "DATABASE_URL") sourceUrl = config["DATABASE_URL"];
         if (string.IsNullOrWhiteSpace(sourceUrl) || !db.Database.IsRelational()) return;
         if (await db.Users.AnyAsync(ct))
         {
