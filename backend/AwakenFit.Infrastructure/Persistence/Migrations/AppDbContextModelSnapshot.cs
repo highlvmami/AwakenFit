@@ -3261,6 +3261,27 @@ namespace AwakenFit.Infrastructure.Persistence.Migrations
                     b.ToTable("WorkoutSets", (string)null);
                 });
 
+            modelBuilder.Entity("AwakenFit.Infrastructure.Files.StoredFile", b =>
+                {
+                    b.Property<string>("Path")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Path");
+
+                    b.ToTable("StoredFiles", (string)null);
+                });
+
             modelBuilder.Entity("AwakenFit.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")

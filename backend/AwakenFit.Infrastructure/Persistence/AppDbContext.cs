@@ -94,6 +94,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<AwakenFit.Domain.Competition.WorkoutTag> WorkoutTags => Set<AwakenFit.Domain.Competition.WorkoutTag>();
     public DbSet<AwakenFit.Domain.Competition.League> Leagues => Set<AwakenFit.Domain.Competition.League>();
     public DbSet<AwakenFit.Domain.Competition.UserAffiliation> UserAffiliations => Set<AwakenFit.Domain.Competition.UserAffiliation>();
+    public DbSet<Files.StoredFile> StoredFiles => Set<Files.StoredFile>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

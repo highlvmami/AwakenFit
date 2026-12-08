@@ -150,7 +150,7 @@ sequenceDiagram
    döndürme + yeniden kodlama, **EXIF/IPTC/XMP/ICC silinir** → 8×8 aHash.
 3. Son 180 gündeki fotoğraflarla Hamming mesafesi ≤ eşik ise antrenman `PendingReview` olur ("similar-photo");
    eşikten uzun seans da "long-session" bayrağıyla incelemeye düşer.
-4. Dosyalar `IFileStorage` (yerel klasör, yol kaçışı korumalı) üzerinden yazılır, yalnızca yetkili
+4. Dosyalar `IFileStorage` (yerel klasör ya da `StoredFiles` tablosu, yol kaçışı korumalı) üzerinden yazılır, yalnızca yetkili
    `GET /api/photos/{id}` ile sahibine veya moderatöre sunulur.
 5. Moderatör **İnceleme Kuyruğu**'nda fotoğrafları yan yana görür, onaylar/reddeder (denetim kaydına yazılır).
 
@@ -610,8 +610,9 @@ sistem ayarındadır. İstemci bu değeri sadece çizer, kendisi hesaplamaz.
 * `DATABASE_URL` (`postgres://` URL) `fromDatabase` ile verilir; `Jwt__SigningKey` ve `Seed__AdminPassword` Render tarafından üretilir.
 * `main`'e her push otomatik yayın; sağlık kontrolü `/api/version`.
 * APK, `app.config.json` → `serverUrl` adresini yükler; web güncellemesi APK'ya da yansır.
-* Ücretsiz plan sınırları: veritabanı 30 gün sonra sona erer (Supabase'e taşınacak), `/tmp` fotoğrafları yeniden
-  yayında silinir (kalıcı depolama sonraki aşamada), sunucu boşta uyur.
+* Yüklenen dosyalar `Storage__Provider=database` ile PostgreSQL'deki `StoredFiles` tablosunda durur, yeniden yayında
+  silinmez ve veritabanıyla birlikte taşınır. Yerel kurulumda varsayılan hâlâ `Storage:Root` klasörüdür.
+* Ücretsiz plan sınırları: Render veritabanı 30 gün sonra sona erer (kalıcı bir Postgres'e taşınacak), sunucu boşta uyur.
 
 ## 18. Bağımlılıklar ve nedenleri
 

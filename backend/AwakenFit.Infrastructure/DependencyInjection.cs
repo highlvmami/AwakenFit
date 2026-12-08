@@ -82,7 +82,11 @@ public static class DependencyInjection
         services.AddSingleton<AwakenFit.Application.Body.IBlobCipher, Privacy.AesGcmBlobCipher>();
 
         services.Configure<StorageOptions>(config.GetSection(StorageOptions.Section));
-        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        // "database" keeps uploads in PostgreSQL (hosts without a persistent disk, e.g. Render free); default is the local folder.
+        if (string.Equals(config[$"{StorageOptions.Section}:Provider"], "database", StringComparison.OrdinalIgnoreCase))
+            services.AddSingleton<IFileStorage, DatabaseFileStorage>();
+        else
+            services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         return services;
     }

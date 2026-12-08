@@ -29,7 +29,7 @@ services:
         value: admin
       - key: Seed__AdminPassword
         generateValue: true
-      - key: Storage__Root
-        value: /tmp/awakenfit-data
+      - key: Storage__Provider
+        value: database
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
