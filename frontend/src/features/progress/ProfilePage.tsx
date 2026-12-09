@@ -16,6 +16,7 @@ import { formatDerived, levelPercent, pendingTotal, previewAllocation } from './
 import { progressApi } from './progressApi'
 import type { Progress, Stat, StatCode } from './types'
 import { SkeletonList } from '../../system-ui/states'
+import { questsApi } from '../quests/questsApi'
 
 /**
  * Profile tab (spec §9): the 3D character showcase (C6) on the left, identity, level, XP/HP/MP and the
@@ -123,8 +124,9 @@ export function ProfilePage() {
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Link to="/profile/body" className="system-button-ghost px-3 py-1 text-sm">{t('progress.body.title')}</Link>
           <Link to="/profile/records" className="system-button-ghost px-3 py-1 text-sm">{t('progress.records.title')}</Link>
-          <span className="text-xs text-slate-500 self-center">{t('progress.achievementsSoon')}</span>
+          <Link to="/quests/achievements" className="system-button-ghost px-3 py-1 text-sm">{t('progress.achievementsLink')}</Link>
         </div>
+        <BadgeShowcase />
       </section>
     </div>
   )
@@ -245,5 +247,35 @@ function DerivedGrid({ progress }: { progress: Progress }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+const TIER_RANK = { Bronze: 1, Silver: 2, Gold: 3 } as const
+const TIER_STYLE = { Bronze: 'border-orange-400/60 text-orange-300', Silver: 'border-slate-300/60 text-slate-200', Gold: 'border-amber-300/80 text-amber-200' } as const
+
+/** The six best badges the hunter has earned (highest tier first). Secret ones stay hidden until earned. */
+function BadgeShowcase() {
+  const { t, i18n } = useTranslation()
+  const q = useQuery({ queryKey: ['motivation', 'achievements'], queryFn: questsApi.achievements })
+  const earned = (q.data ?? [])
+    .map((a) => ({ a, best: [...a.tiers].reverse().find((x) => x.unlocked) }))
+    .filter((x): x is { a: NonNullable<typeof q.data>[number]; best: NonNullable<typeof x.best> } => !!x.best)
+    .sort((x, y) => TIER_RANK[y.best.tier] - TIER_RANK[x.best.tier] || y.best.threshold - x.best.threshold)
+    .slice(0, 6)
+  return (
+    <div className="sm:col-span-2" aria-label={t('progress.showcase')}>
+      <h3 className="mb-2 text-xs tracking-widest text-slate-400 uppercase">{t('progress.showcase')}</h3>
+      {earned.length === 0 ? <p className="text-xs text-slate-500">{t('progress.showcaseEmpty')}</p> : (
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {earned.map(({ a, best }) => (
+            <li key={a.id} className={`flex flex-col items-center gap-1 rounded border bg-slate-900/60 p-2 text-center ${TIER_STYLE[best.tier]}`} title={loc(a.description, i18n.language)}>
+              <span className="text-2xl" aria-hidden="true">{a.icon}</span>
+              <span className="text-[11px] leading-tight">{loc(a.name, i18n.language)}</span>
+              <span className="text-[10px]">{'★'.repeat(TIER_RANK[best.tier])}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

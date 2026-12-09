@@ -58,7 +58,8 @@
     "guild": "Lonca",
     "leaderboards": "Sıralama",
     "pvp": "PvP",
-    "challenges": "Meydan okuma"
+    "challenges": "Meydan okuma",
+    "plan": "Haftalık plan"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -1510,7 +1511,6 @@
     "cap": "Üst sınır {{cap}}",
     "capped": "Sınırda",
     "effectCapped": "sınırda",
-    "achievementsSoon": "Başarımlar ileriki aşamada gelecek.",
     "characterSoon": "3D karakter ileriki aşamada gelecek.",
     "openProfile": "Profili aç",
     "historyTitle": "Son 30 gün",
@@ -1674,7 +1674,10 @@
       "confirmEverything": "Tüm ilerlemen ve antrenman kayıtların silinecek. Bu geri alınamaz.",
       "done": "İlerleme sıfırlandı."
     },
-    "titleLabel": "Unvan"
+    "titleLabel": "Unvan",
+    "achievementsLink": "Başarımlar",
+    "showcase": "Rozet vitrini",
+    "showcaseEmpty": "Henüz rozet yok. İlk antrenmanınla ilk rozetini kazan."
   },
   "quests": {
     "tabs": {
@@ -2562,7 +2565,8 @@
         "rank": "RANK UP",
         "achievement": "ACHIEVEMENT",
         "workout": "QUEST CLEAR",
-        "boss": "BOSS DEFEATED"
+        "boss": "BOSS DEFEATED",
+        "week": "HAFTALIK ÖZET"
       },
       "detail": {
         "profile": "Seviye {{level}} · Rütbe {{rank}}",
@@ -2571,7 +2575,8 @@
         "rank": "Yeni rütbe: {{rank}}",
         "achievement": "Yeni başarım",
         "workout": "Antrenman tamamlandı",
-        "boss": "Haftanın boss'u yenildi"
+        "boss": "Haftanın boss'u yenildi",
+        "week": "Bu hafta {{workouts}} antrenman, {{days}} aktif gün"
       }
     }
   },
@@ -2993,5 +2998,20 @@
     "quests": "Görev",
     "trained": "Bugün antrenman yapıldı",
     "notYet": "Bugün henüz antrenman yok"
+  },
+  "plan": {
+    "title": "Haftalık plan",
+    "intro": "Kaslarının ne kadar yorgun olduğuna göre önümüzdeki 7 gün için bir plan. Yorgun kaslar dinlenir, dinlenmiş kaslar çalışır.",
+    "sessions": "Haftada kaç antrenman",
+    "today": "Bugün",
+    "rest": "Dinlenme günü",
+    "focus": "Odak: {{muscles}}",
+    "start": "Bugünü başlat",
+    "reason": {
+      "freshMuscles": "Dinlenmiş kaslar çalışıyor.",
+      "recovery": "Kasların hâlâ yorgun, bugün dinlen.",
+      "rest": "Kasların toparlanması için dinlen.",
+      "noTemplates": "Plan için şablon bulunamadı. Antrenman sayfasından bir program ya da şablon ekle."
+    }
   }
 }

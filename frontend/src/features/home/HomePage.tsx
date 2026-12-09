@@ -71,7 +71,7 @@ export function HomePage() {
         <div className="space-y-4">
           <BossCard />
           <section className="system-card grid grid-cols-2 gap-2" aria-label={t('home.shortcuts')}>
-            {[['/combat', '⚔️', 'nav.combat'], ['/character', '🧍', 'nav.character'], ['/inventory', '🎒', 'nav.inventory'], ['/market', '🏪', 'nav.market']].map(([to, icon, key]) => (
+            {[['/combat', '⚔️', 'nav.combat'], ['/character', '🧍', 'nav.character'], ['/inventory', '🎒', 'nav.inventory'], ['/market', '🏪', 'nav.market'], ['/train/plan', '🗺️', 'nav.plan'], ['/quests/report', '📊', 'quests.tabs.report']].map(([to, icon, key]) => (
               <Link key={to} to={to} className="flex flex-col items-center gap-1 rounded-sm border border-slate-700/70 py-3 text-sm text-slate-200 hover:border-sky-400/60 hover:text-sky-100">
                 <span className="text-xl" aria-hidden>{icon}</span>{t(key)}
               </Link>

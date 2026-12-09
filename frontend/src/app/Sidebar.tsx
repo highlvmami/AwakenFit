@@ -26,7 +26,8 @@ export function Sidebar({ user, onLogout }: { user: User | null; onLogout: () =>
     { title: t('nav.groups.main'), items: [
       { to: '/', icon: '🏠', label: t('nav.home'), end: true },
       { to: '/quests', icon: '📜', label: t('nav.quests') },
-      { to: '/train', icon: '🏋️', label: t('nav.train') },
+      { to: '/train', icon: '🏋️', label: t('nav.train'), end: true },
+      { to: '/train/plan', icon: '🗺️', label: t('nav.plan') },
       { to: '/history', icon: '🗓️', label: t('nav.history') },
       { to: '/library', icon: '📚', label: t('nav.library') },
     ] },

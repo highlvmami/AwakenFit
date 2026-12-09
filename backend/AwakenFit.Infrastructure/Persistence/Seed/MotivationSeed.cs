@@ -175,6 +175,33 @@ public static class MotivationSeed
             Add(ContentTypes.Achievement, "bar-master", A("Bar Ustası", "Bar Master", "Tek sette en çok barfiks.", "Most pull-ups in one set.", "🧗", "training",
                 QuestMetric.BestSetReps, 5, 10, 20, new() { ExerciseId = p3 }));
 
+        // Stage 15 achievements
+        Add(ContentTypes.Achievement, "set-machine", A("Set Makinesi", "Set Machine", "Toplam tamamlanan set.", "Total sets completed.", "🔁", "training",
+            QuestMetric.Sets, 50, 500, 3000));
+        Add(ContentTypes.Achievement, "warm-blooded", A("Hazırlıklı Avcı", "Prepared Hunter", "Isınma ve soğuma rutinleri.", "Warm-ups and cool-downs done.", "🧘", "training",
+            QuestMetric.Routines, 10, 50, 200));
+        Add(ContentTypes.Achievement, "xp-collector", A("XP Toplayıcı", "XP Collector", "Toplam kazanılan XP.", "Total XP earned.", "💠", "progress",
+            QuestMetric.Xp, 2000, 20_000, 100_000));
+        Add(ContentTypes.Achievement, "long-hauler", A("Uzun Yol", "Long Hauler", "Tek antrenmanda en uzun mesafe (km).", "Longest distance in one workout (km).", "🛣️", "training",
+            QuestMetric.BestDistanceKm, 5, 10, 21));
+        Add(ContentTypes.Achievement, "heavy-lifter", A("Ağır Kaldırıcı", "Heavy Lifter", "Kaldırdığın en ağır set (kg).", "Heaviest working set (kg).", "🏗️", "training",
+            QuestMetric.BestWeightKg, 60, 100, 160));
+        Add(ContentTypes.Achievement, "regular", A("Düzenli Avcı", "Regular Hunter", "Antrenman yapılan gün sayısı.", "Days you trained.", "📅", "streak",
+            QuestMetric.ActiveDays, 7, 40, 150));
+        Add(ContentTypes.Achievement, "on-fire", A("Alev Aldı", "On Fire", "Şu anki seri (gün).", "Current streak (days).", "🔥", "streak",
+            QuestMetric.CurrentStreak, 3, 14, 60));
+        if (E("bodyweight-squat") is { } sq)
+            Add(ContentTypes.Achievement, "leg-day", A("Bacak Günü Ustası", "Leg Day Master", "Toplam squat tekrarı.", "Total squat reps.", "🦵", "training",
+                QuestMetric.Reps, 200, 2000, 10_000, new() { ExerciseId = sq }));
+        if (S("cycling") is { } cy)
+            Add(ContentTypes.Achievement, "pedal-power", A("Pedal Gücü", "Pedal Power", "Toplam bisiklet mesafesi (km).", "Total cycling distance (km).", "🚴", "training",
+                QuestMetric.DistanceKm, 20, 200, 1000, new() { SportId = cy }));
+        if (S("hali-saha") is { } hs)
+            Add(ContentTypes.Achievement, "pitch-legend", A("Saha Efsanesi", "Pitch Legend", "Halı saha antrenmanları.", "Pitch matches played.", "⚽", "training",
+                QuestMetric.Workouts, 3, 15, 60, new() { SportId = hs }));
+        Add(ContentTypes.Achievement, "marathon-minutes", A("Maraton Ruhu", "Marathon Spirit", "Toplam aktif dakika (uzun vade).", "Total active minutes (long run).", "⏱️", "time",
+            QuestMetric.Minutes, 30_000, 60_000, 120_000, secret: true));
+
         // ---------------------------------------------------------------- chains (H8)
         ChainSpec Chain(string tr, string en, string dtr, string den, string icon, QuestMetric m, MetricFilter f, (string Tr, string En, double Target)[] steps,
             int minLevel = 1) => new()

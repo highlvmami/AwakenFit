@@ -14,6 +14,7 @@ import { calendarGrid, compareWeeks, daysLeft, defaultDeadline, progressText, qu
 import { questsApi } from './questsApi'
 import { GOAL_METRICS, type Achievement, type Chain, type FeatureLock, type Goal, type MetricFilter, type Quest, type QuestMetric, type Reward, type Today } from './types'
 import { EmptyState, SkeletonGrid, SkeletonList } from '../../system-ui/states'
+import { ShareCardButton } from '../social/ShareCard'
 
 export const TODAY_KEY = ['motivation', 'today'] as const
 
@@ -522,6 +523,7 @@ export function ReportPage() {
             <p className="mb-3 text-sm text-sky-100">
               {t('quests.report.headline', { workouts: r.this.workouts, days: r.this.activeDays })}
               {r.topMuscle && ` ${t('quests.report.topMuscle', { muscle: t(`training.muscles.${r.topMuscle}`, { defaultValue: r.topMuscle }) })}`}
+              {offset === 0 && <ShareCardButton kind="week" detail={t('social.share.detail.week', { workouts: r.this.workouts, days: r.this.activeDays })} className="system-button-ghost ml-2 px-2 py-0.5 text-xs" />}
             </p>
             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {rows.map(([k, key, fmt]) => (

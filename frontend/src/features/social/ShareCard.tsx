@@ -11,7 +11,7 @@ import { loc } from '../training/types'
 import { drawShareCard, shareCanvas, topStats, type ShareCardModel } from './shareCard'
 import { create } from 'zustand'
 
-export type ShareKind = 'profile' | 'level' | 'record' | 'rank' | 'achievement' | 'workout' | 'boss'
+export type ShareKind = 'profile' | 'level' | 'record' | 'rank' | 'achievement' | 'workout' | 'boss' | 'week'
 
 /** One share dialog for the whole app, so it can be opened from overlays that close right after (level-up). */
 export const useShareCard = create<{ open: { kind: ShareKind; detail?: string } | null; show: (kind: ShareKind, detail?: string) => void; hide: () => void }>((set) => ({

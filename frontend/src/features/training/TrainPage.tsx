@@ -60,6 +60,10 @@ export function TrainPage() {
         </SystemWindow>
       )}
 
+      <Link to="/train/plan" className="system-card flex items-center justify-between text-sm hover:border-sky-400/60">
+        <span>🗺️ {t('plan.title')}</span><span className="text-slate-400">{t('plan.intro').split('.')[0]}</span>
+      </Link>
+
       {(recent.length > 0 || quick.data?.lastWorkout) && (
         <section className="system-card">
           <h2 className="mb-3 text-sm tracking-[0.2em] text-sky-300 uppercase">{t('training.quick')}</h2>

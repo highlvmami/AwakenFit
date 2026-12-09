@@ -58,7 +58,8 @@
     "guild": "Guild",
     "leaderboards": "Leaderboards",
     "pvp": "PvP",
-    "challenges": "Challenges"
+    "challenges": "Challenges",
+    "plan": "Weekly plan"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -1510,7 +1511,6 @@
     "cap": "Cap {{cap}}",
     "capped": "Capped",
     "effectCapped": "capped",
-    "achievementsSoon": "Achievements arrive in a later stage.",
     "characterSoon": "3D character arrives in a later stage.",
     "openProfile": "Open profile",
     "historyTitle": "Last 30 days",
@@ -1674,7 +1674,10 @@
       "confirmEverything": "All your progress and workout records will be deleted. This cannot be undone.",
       "done": "Progress reset."
     },
-    "titleLabel": "Title"
+    "titleLabel": "Title",
+    "achievementsLink": "Achievements",
+    "showcase": "Badge showcase",
+    "showcaseEmpty": "No badges yet. Your first workout earns the first one."
   },
   "quests": {
     "tabs": {
@@ -2562,7 +2565,8 @@
         "rank": "RANK UP",
         "achievement": "ACHIEVEMENT",
         "workout": "QUEST CLEAR",
-        "boss": "BOSS DEFEATED"
+        "boss": "BOSS DEFEATED",
+        "week": "WEEKLY RECAP"
       },
       "detail": {
         "profile": "Level {{level}} · Rank {{rank}}",
@@ -2571,7 +2575,8 @@
         "rank": "New rank: {{rank}}",
         "achievement": "New achievement",
         "workout": "Workout complete",
-        "boss": "Weekly boss defeated"
+        "boss": "Weekly boss defeated",
+        "week": "This week: {{workouts}} workouts, {{days}} active days"
       }
     }
   },
@@ -2993,5 +2998,20 @@
     "quests": "Quests",
     "trained": "Trained today",
     "notYet": "No workout yet today"
+  },
+  "plan": {
+    "title": "Weekly plan",
+    "intro": "A plan for the next 7 days based on how tired your muscles are. Tired muscles rest, rested muscles work.",
+    "sessions": "Sessions per week",
+    "today": "Today",
+    "rest": "Rest day",
+    "focus": "Focus: {{muscles}}",
+    "start": "Start today",
+    "reason": {
+      "freshMuscles": "Rested muscles are working.",
+      "recovery": "Your muscles are still tired, rest today.",
+      "rest": "Rest so your muscles recover.",
+      "noTemplates": "No templates found for a plan. Add a program or template on the Train page."
+    }
   }
 }

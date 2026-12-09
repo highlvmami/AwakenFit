@@ -18,6 +18,7 @@ import { ExerciseDetailPage, LibraryPage } from '../features/training/LibraryPag
 import { LoggerPage } from '../features/training/LoggerPage'
 import { TrainingSettingsPage } from '../features/training/TrainingSettingsPage'
 import { TrainPage } from '../features/training/TrainPage'
+import { PlanPage } from '../features/plan/PlanPage'
 import { AdminBalance } from '../features/admin/AdminProgress'
 import { AdminContent, AdminMotivationBalance } from '../features/admin/AdminMotivation'
 import { AchievementsPage, ChainsPage, GoalsPage, QuestsPage, ReportPage } from '../features/quests/QuestsPages'
@@ -78,6 +79,7 @@ export const routes = [
           { path: '/settings/training', element: <TrainingSettingsPage /> },
           { path: '/train', element: <TrainPage /> },
           { path: '/train/log', element: <LoggerPage /> },
+          { path: '/train/plan', element: <PlanPage /> },
           { path: '/history', element: <HistoryPage /> },
           { path: '/history/:id', element: <WorkoutDetailPage /> },
           { path: '/library', element: <LibraryPage /> },

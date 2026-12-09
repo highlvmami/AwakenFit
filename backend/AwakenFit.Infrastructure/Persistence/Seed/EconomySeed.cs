@@ -31,6 +31,10 @@ public static class EconomySeed
         ("weapon-greatsword", PartSlots.Weapon, "Büyük kılıç", "Greatsword", "greatsword", "#0f172a", "#ef4444"),
         ("weapon-sword-gold", PartSlots.Weapon, "Altın kılıç", "Golden sword", "sword", "#facc15", "#a16207"),
         ("weapon-axe", PartSlots.Weapon, "Balta", "Axe", "axe", "#64748b", "#78350f"),
+        ("weapon-axe-blood", PartSlots.Weapon, "Kan baltası", "Blood axe", "axe", "#7f1d1d", "#0f172a"),
+        ("weapon-dagger-venom", PartSlots.Weapon, "Zehirli hançer", "Venom dagger", "dagger", "#16a34a", "#052e16"),
+        ("weapon-staff-frost", PartSlots.Weapon, "Buz asası", "Frost staff", "staff", "#bae6fd", "#0ea5e9"),
+        ("weapon-greatsword-sun", PartSlots.Weapon, "Güneş kılıcı", "Sun greatsword", "greatsword", "#fde047", "#ea580c"),
         ("necklace-pendant", PartSlots.Necklace, "Kolye ucu", "Pendant", "pendant", "#38bdf8", "#e5e7eb"),
     ];
 
@@ -152,6 +156,37 @@ public static class EconomySeed
         ("pet-wolf", Pet("Gölge kurdu", "Shadow wolf", Rarity.Epic, "🐺", "wolf", "#334155", "STR", 0.2, 10, 900)),
         ("pet-drake", Pet("Yavru ejder", "Baby drake", Rarity.Legendary, "🐉", "drake", "#dc2626", "END", 0.25, 12, 2000)),
 
+        // Stage 15 content: berserker set, more weapons, accessories, potions and companions.
+        ("berserk-helm", Gear("Berserker miğferi", "Berserker helm", Rarity.Epic, "🪖", EquipSlots.Head, S(("STR", 3), ("END", 1)), B(("physicalDamage", 6), ("maxHp", 30)), 650,
+            "head-helmet", "#7f1d1d", "set-berserker", 15)),
+        ("berserk-plate", Gear("Berserker zırhı", "Berserker plate", Rarity.Epic, "🩸", EquipSlots.Torso, S(("STR", 4), ("END", 2)), B(("physicalDamage", 10), ("maxHp", 50)), 900,
+            "torso-armor", "#7f1d1d", "set-berserker", 15)),
+        ("berserk-gauntlets", Gear("Berserker eldiveni", "Berserker gauntlets", Rarity.Epic, "🧤", EquipSlots.Hands, S(("STR", 3)), B(("critDamage", 8), ("physicalDamage", 5)), 650,
+            "hands-gauntlets", "#991b1b", "set-berserker", 15)),
+        ("berserk-greaves", Gear("Berserker dizliği", "Berserker greaves", Rarity.Epic, "🦵", EquipSlots.Legs, S(("END", 3), ("STR", 1)), B(("defense", 5), ("maxHp", 30)), 650,
+            "legs-greaves", "#991b1b", "set-berserker", 15)),
+        ("gear-blood-axe", Gear("Kan baltası", "Blood axe", Rarity.Epic, "🪓", EquipSlots.Weapon, S(("STR", 5)), B(("physicalDamage", 28), ("critDamage", 12)), 1100,
+            "weapon-axe-blood", level: 15)),
+        ("gear-venom-dagger", Gear("Zehirli hançer", "Venom dagger", Rarity.Epic, "🗡️", EquipSlots.Weapon, S(("AGI", 4), ("PRE", 3)), B(("physicalDamage", 18), ("critChance", 6)), 1100,
+            "weapon-dagger-venom", level: 15)),
+        ("gear-frost-staff", Gear("Buz asası", "Frost staff", Rarity.Epic, "❄️", EquipSlots.Weapon, S(("INT", 5), ("WIL", 3)), B(("skillDamage", 30), ("maxMp", 40)), 1100,
+            "weapon-staff-frost", level: 15)),
+        ("gear-sun-blade", Gear("Güneş kılıcı", "Sun greatsword", Rarity.Mythic, "☀️", EquipSlots.Weapon, S(("STR", 7), ("WIL", 4), ("LUK", 2)),
+            B(("physicalDamage", 55), ("critChance", 4), ("critDamage", 20)), 6000, "weapon-greatsword-sun", level: 35)),
+        ("ring-focus", Gear("Odak yüzüğü", "Ring of focus", Rarity.Epic, "💍", EquipSlots.Ring, S(("PRE", 3), ("WIL", 2)), B(("critChance", 3)), 700, level: 12)),
+        ("ring-vitality", Gear("Dayanıklılık yüzüğü", "Ring of vitality", Rarity.Rare, "💍", EquipSlots.Ring, S(("END", 3)), B(("maxHp", 40)), 320, level: 8)),
+        ("necklace-warrior", Gear("Savaşçı kolyesi", "Warrior's pendant", Rarity.Epic, "📿", EquipSlots.Necklace, S(("STR", 2), ("END", 2)), B(("defense", 4), ("physicalDamage", 4)), 700,
+            "necklace-pendant", "#ef4444", level: 12)),
+        ("potion-xp-large", Potion("Büyük XP iksiri", "Large XP potion", "12 saat boyunca antrenman XP'si %75 artar.", "+75 % workout XP for 12 hours.",
+            Rarity.Legendary, "🍷", EffectType.XpBoost, 1.75, 12, 400, level: 15)),
+        ("potion-hp-large", Potion("Büyük can iksiri", "Large health potion", "Savaşta 250 HP yeniler.", "Restores 250 HP in battle.",
+            Rarity.Rare, "❤️‍🔥", EffectType.HpPotion, 250, 0, 80, level: 10)),
+        ("potion-mp-large", Potion("Büyük mana iksiri", "Large mana potion", "Savaşta 120 MP yeniler.", "Restores 120 MP in battle.",
+            Rarity.Rare, "💠", EffectType.MpPotion, 120, 0, 80, level: 10)),
+        ("pet-ember-cat", Pet("Közkedi", "Ember cat", Rarity.Epic, "🔥", "cat", "#f97316", "STR", 0.2, 10, 1000)),
+        ("pet-frost-owl", Pet("Buz baykuşu", "Frost owl", Rarity.Epic, "🦉", "owl", "#7dd3fc", "WIL", 0.2, 10, 1000)),
+        ("pet-golden-slime", Pet("Altın jöle", "Golden slime", Rarity.Legendary, "🟡", "slime", "#facc15", "LUK", 0.25, 12, 1800)),
+
         // chests (C2)
         ("chest-wooden", Chest("Tahta sandık", "Wooden chest", Rarity.Common, "📦", 50, new DropTable
         {
@@ -172,7 +207,9 @@ public static class EconomySeed
             Rolls = 3, GoldMin = 150, GoldMax = 400, DiamondsMin = 2, DiamondsMax = 6,
             Entries = [D("mat-stone", 25, 3, 5), D("potion-xp", 15), D("shield-streak", 10), D("gear-war-axe", 8), D("gear-sage-staff", 8),
                 D("knight-helm", 6), D("knight-plate", 5), D("knight-gauntlets", 6), D("knight-greaves", 6), D("ring-power", 5),
-                D("pet-owl", 3), D("pet-cat", 3), D("cos-crimson-coat", 4), D("shadow-hood", 2), D("gear-shadow-blade", 1), D("gear-monarch-sword", 1)],
+                D("pet-owl", 3), D("pet-cat", 3), D("cos-crimson-coat", 4), D("shadow-hood", 2), D("gear-shadow-blade", 1), D("gear-monarch-sword", 1),
+                D("berserk-helm", 3), D("berserk-plate", 3), D("berserk-gauntlets", 3), D("berserk-greaves", 3), D("gear-blood-axe", 2), D("gear-venom-dagger", 2),
+                D("gear-frost-staff", 2), D("ring-focus", 3), D("pet-ember-cat", 1), D("pet-frost-owl", 1), D("potion-hp-large", 6), D("potion-mp-large", 6)],
         })),
     ];
 
@@ -187,6 +224,11 @@ public static class EconomySeed
         {
             Name = T("Şövalye seti", "Knight set"), Pieces = ["knight-helm", "knight-plate", "knight-gauntlets", "knight-greaves"],
             Tiers = [new() { Pieces = 2, Bonuses = B(("defense", 10)) }, new() { Pieces = 4, Stats = S(("END", 5)), Bonuses = B(("damageReduction", 3)) }],
+        }),
+        ("set-berserker", new SetSpec
+        {
+            Name = T("Berserker seti", "Berserker set"), Pieces = ["berserk-helm", "berserk-plate", "berserk-gauntlets", "berserk-greaves"],
+            Tiers = [new() { Pieces = 2, Bonuses = B(("physicalDamage", 8)) }, new() { Pieces = 4, Stats = S(("STR", 6)), Bonuses = B(("critDamage", 15), ("maxHp", 60)) }],
         }),
         ("set-shadow", new SetSpec
         {
@@ -248,6 +290,24 @@ public static class EconomySeed
         ("rot-shadow-boots", O("shadow-boots", "gear", 0, 30, kind: OfferKind.Rotation, weight: 4, level: 25)),
         ("rot-shadow-blade", O("gear-shadow-blade", "gear", 0, 80, kind: OfferKind.Rotation, weight: 3, level: 25)),
         ("rot-chest-golden", O("chest-golden", "chest", 2500, kind: OfferKind.Rotation, weight: 8, level: 5)),
+        // Stage 15 content
+        ("offer-xp-large", O("potion-xp-large", "potion", 0, 12, limit: 1, level: 15)),
+        ("offer-potion-hp-large", O("potion-hp-large", "potion", 120, level: 10)),
+        ("offer-potion-mp-large", O("potion-mp-large", "potion", 120, level: 10)),
+        ("offer-ring-vitality", O("ring-vitality", "gear", 800, level: 8)),
+        ("rot-berserk-helm", O("berserk-helm", "gear", 2200, kind: OfferKind.Rotation, weight: 8, level: 15)),
+        ("rot-berserk-plate", O("berserk-plate", "gear", 3000, kind: OfferKind.Rotation, weight: 8, level: 15)),
+        ("rot-berserk-gauntlets", O("berserk-gauntlets", "gear", 2200, kind: OfferKind.Rotation, weight: 8, level: 15)),
+        ("rot-berserk-greaves", O("berserk-greaves", "gear", 2200, kind: OfferKind.Rotation, weight: 8, level: 15)),
+        ("rot-blood-axe", O("gear-blood-axe", "gear", 3500, kind: OfferKind.Rotation, weight: 6, level: 15)),
+        ("rot-venom-dagger", O("gear-venom-dagger", "gear", 3500, kind: OfferKind.Rotation, weight: 6, level: 15)),
+        ("rot-frost-staff", O("gear-frost-staff", "gear", 3500, kind: OfferKind.Rotation, weight: 6, level: 15)),
+        ("rot-ring-focus", O("ring-focus", "gear", 2000, kind: OfferKind.Rotation, weight: 8, level: 12)),
+        ("rot-necklace-warrior", O("necklace-warrior", "gear", 2000, kind: OfferKind.Rotation, weight: 8, level: 12)),
+        ("rot-pet-ember-cat", O("pet-ember-cat", "companion", 0, 30, kind: OfferKind.Rotation, weight: 5, level: 12)),
+        ("rot-pet-frost-owl", O("pet-frost-owl", "companion", 0, 30, kind: OfferKind.Rotation, weight: 5, level: 12)),
+        ("rot-pet-golden-slime", O("pet-golden-slime", "companion", 0, 55, kind: OfferKind.Rotation, weight: 3, level: 20)),
+        ("rot-sun-blade", O("gear-sun-blade", "gear", 0, 150, kind: OfferKind.Rotation, weight: 2, level: 35)),
     ];
 
     public static async Task SeedAsync(AppDbContext db, CancellationToken ct = default)
