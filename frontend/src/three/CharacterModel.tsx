@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { CharacterAppearance, Part, VisualState } from '../features/character/types'
+import { FaceAnatomy, ForearmAnatomy, GlowIf, GluteAnatomy, NeckAnatomy, ShinAnatomy, ThighAnatomy, SkinGlowProvider, TorsoAnatomy, UpperArmAnatomy, shade } from './Anatomy'
 import { EXPRESSIONS, poseFor, resolveParts, slotColor, type PoseAngles, type Quality } from '../features/character/logic'
 
 /**
@@ -33,6 +34,7 @@ function Mat({ color, metal = 0, rough = 0.75, emissive, glow = 0, transparent, 
 
 export function CharacterModel({ appearance: a, parts, visual, quality, pose, expression, still }: CharacterModelProps) {
   const seg = quality === 'low' ? 6 : 12
+  const detailed = quality !== 'low'
   const { single, marks, accessories } = useMemo(() => resolveParts(a, parts), [a, parts])
   const shape = (slot: string) => single[slot]?.shape
 
@@ -73,6 +75,8 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
   const thighColor = legsColor
   const shinColor = legsShape === 'shorts' ? skin : legsColor
   const skinGlow = visual.glow * 0.18
+  const lips = useMemo(() => shade(skin, -0.1, 0.1), [skin])
+  const bareTorso = torsoShape === 'bare' || (torsoShape === 'tank' && !single.torso)
   const expr = EXPRESSIONS[expression ?? shape('expression') ?? 'neutral'] ?? EXPRESSIONS.neutral
 
   // ---------------------------------------------------------------- rig refs
@@ -119,7 +123,7 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
     set(hR.current, target.hipR, -target.spreadR)
     set(kL.current, target.kneeL, 0)
     set(kR.current, target.kneeR, 0)
-    if (chest.current) chest.current.scale.set(1 + breath, 1, 1 + breath * 1.5)
+    if (chest.current) chest.current.scale.set(1 + breath, 1, 0.62 * (1 + breath * 1.5))
   })
 
   // ---------------------------------------------------------------- limbs
@@ -181,6 +185,7 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
     return (
       <group ref={side === 1 ? sL : sR} position={[side * shoulderX, shoulderY - hipY - 0.04, 0]}>
         {limb(upperArm, armR, armColor, metalTorso ? 0.6 : 0)}
+        <GlowIf on={armColor === skin}><UpperArmAnatomy skin={skin} color={armColor} armR={armR} upperArm={upperArm} forearm={forearm} muscle={muscle} showSkin={armColor === skin && torsoShape !== 'tshirt'} side={side} seg={seg} detailed={detailed} /></GlowIf>
         {sleeve && torsoShape === 'tshirt' && (
           <mesh position={[0, -0.06, 0]}><cylinderGeometry args={[armR * 1.35, armR * 1.3, 0.13, seg]} /><Mat color={torsoColor} /></mesh>
         )}
@@ -201,6 +206,7 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
         )}
         <group ref={side === 1 ? eL : eR} position={[0, -upperArm, 0]}>
           {limb(forearm, armR * 0.92, forearmColor, handsShape === 'gauntlets' ? 0.7 : metalTorso ? 0.6 : 0)}
+          <GlowIf on={forearmColor === skin}><ForearmAnatomy skin={skin} color={forearmColor} armR={armR} upperArm={upperArm} forearm={forearm} muscle={muscle} showSkin={forearmColor === skin} side={side} seg={seg} detailed={detailed} /></GlowIf>
           {accessories.some((x) => x.shape === 'watch') && side === 1 && (
             <mesh position={[0, -forearm + 0.05, 0]}><boxGeometry args={[armR * 2.3, 0.035, armR * 2.3]} /><Mat color={accessories.find((x) => x.shape === 'watch')?.color ?? '#0f172a'} metal={0.5} /></mesh>
           )}
@@ -217,9 +223,11 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
   const leg = (side: 1 | -1) => (
     <group ref={side === 1 ? hL : hR} position={[side * (torsoW * 0.5), 0, 0]}>
       {limb(thigh, legR, thighColor)}
+      <GlowIf on={thighColor === skin}><ThighAnatomy color={thighColor} shinColor={shinColor} legR={legR} thigh={thigh} shin={shin} muscle={muscle} side={side} seg={seg} detailed={detailed} /></GlowIf>
       {legsShape === 'cargo' && <mesh position={[side * legR, -thigh * 0.55, 0.01]}><boxGeometry args={[0.03, 0.1, 0.08]} /><Mat color={legsColor} /></mesh>}
       <group ref={side === 1 ? kL : kR} position={[0, -thigh, 0]}>
         {limb(shin, legR * 0.85, shinColor, legsShape === 'greaves' ? 0.7 : 0)}
+        {legsShape !== 'greaves' && <GlowIf on={shinColor === skin}><ShinAnatomy color={thighColor} shinColor={shinColor} legR={legR * 0.85} thigh={thigh} shin={shin} muscle={muscle} side={side} seg={seg} detailed={detailed} /></GlowIf>}
         {(() => {
           const boots = shape('feet') === 'boots'
           return (
@@ -387,16 +395,16 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
   const torso = (
     <group>
       <mesh ref={chest} position={[0, torsoLen / 2, 0]} scale={[1, 1, 0.62]} castShadow>
-        <cylinderGeometry args={[torsoW * 1.18, bottomW, torsoLen, seg]} />
-        <Mat color={torsoShape === 'tank' && !single.torso ? skin : torsoColor} metal={metalTorso ? 0.6 : 0} rough={metalTorso ? 0.35 : 0.8} />
+        <cylinderGeometry args={[torsoW * 1.18, bottomW, torsoLen, bareTorso ? seg * 2 : seg]} />
+        <Mat color={bareTorso ? skin : torsoColor} metal={metalTorso ? 0.6 : 0} rough={metalTorso ? 0.35 : bareTorso ? 0.62 : 0.8} emissive={bareTorso ? visual.auraColor : undefined} glow={bareTorso ? skinGlow : 0} />
       </mesh>
       {/* pelvis carries the trouser colour */}
       <mesh position={[0, 0.02, 0]} scale={[1, 0.5, 0.62]}><sphereGeometry args={[bottomW * 1.05, seg, seg]} /><Mat color={legsColor} /></mesh>
-      {muscle > 0.25 && torsoShape === 'tank' && [1, -1].map((s) => (
-        <mesh key={s} position={[s * torsoW * 0.45, torsoLen * 0.78, torsoW * 0.62]} scale={[1, 0.7, 0.45]}>
-          <sphereGeometry args={[torsoW * 0.42 * muscle, seg, seg]} /><Mat color={torsoColor} />
-        </mesh>
-      ))}
+      <SkinGlowProvider color={visual.auraColor} glow={bareTorso ? skinGlow : 0}>
+        <TorsoAnatomy skin={bareTorso ? skin : torsoColor} torsoW={torsoW} bottomW={bottomW} torsoLen={torsoLen} muscle={muscle} bare={bareTorso} fabric={false} seg={seg} detailedRaw={detailed} />
+      </SkinGlowProvider>
+      <GlowIf on={legsColor === skin}><GluteAnatomy color={legsColor} torsoW={torsoW} bottomW={bottomW} muscle={muscle} seg={seg} /></GlowIf>
+      <NeckAnatomy skin={skin} headR={headR} neck={neck} torsoLen={torsoLen} muscle={muscle} seg={seg} />
       {torsoShape === 'jacket' && <mesh position={[0, torsoLen / 2, torsoW * 0.66]}><boxGeometry args={[0.015, torsoLen * 0.95, 0.01]} /><Mat color={accent} emissive={accent} glow={0.8} /></mesh>}
       {torsoShape === 'hoodie' && !headShape && <mesh position={[0, torsoLen + 0.02, -torsoW * 0.55]} scale={[1, 0.6, 0.6]}><sphereGeometry args={[torsoW * 0.9, seg, seg]} /><Mat color={torsoColor} /></mesh>}
       {torsoShape === 'cloak' && (
@@ -426,6 +434,7 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
         <mesh castShadow><sphereGeometry args={[headR, seg * 2, seg * 2]} /><Mat color={skin} emissive={visual.auraColor} glow={skinGlow} /></mesh>
         {[1, -1].map((s) => <mesh key={s} position={[s * headR, -headR * 0.05, 0]} scale={[0.4, 0.8, 0.6]}><sphereGeometry args={[headR * 0.22, 6, 6]} /><Mat color={skin} /></mesh>)}
         {face}
+        <FaceAnatomy skin={skin} headR={headR} eyeScaleY={eyeScaleY} mouthOpen={Math.abs(expr.mouth) >= 0.15} browAmount={expr.brow} muscle={muscle} seg={seg} detailed={detailed} lips={lips} />
         {beard}
         {headShape !== 'hood' && headShape !== 'helmet' && hair}
         {headwear}
@@ -435,13 +444,15 @@ export function CharacterModel({ appearance: a, parts, visual, quality, pose, ex
   )
 
   return (
-    <group ref={root}>
-      <group position={[0, hipY, 0]}>
-        {leg(1)}
-        {leg(-1)}
-        <group ref={spine}>{torso}</group>
+    <SkinGlowProvider color={visual.auraColor} glow={skinGlow}>
+      <group ref={root}>
+        <group position={[0, hipY, 0]}>
+          {leg(1)}
+          {leg(-1)}
+          <group ref={spine}>{torso}</group>
+        </group>
       </group>
-    </group>
+    </SkinGlowProvider>
   )
 }
 

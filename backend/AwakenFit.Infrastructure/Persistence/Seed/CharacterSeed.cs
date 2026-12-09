@@ -62,6 +62,7 @@ public static class CharacterSeed
         new("head-helmet", PartSlots.Head, "Avcı miğferi", "Hunter helmet", "helmet", "#64748b", Unlock: Rank("C")),
         new("torso-tshirt", PartSlots.Torso, "Tişört", "T-shirt", "tshirt", "#1e3a8a", Default: true),
         new("torso-tank", PartSlots.Torso, "Atlet", "Tank top", "tank", "#e5e7eb"),
+        new("torso-bare", PartSlots.Torso, "Çıplak gövde", "Bare torso", "bare", "#c68e6a"),
         new("torso-hoodie", PartSlots.Torso, "Kapüşonlu", "Hoodie", "hoodie", "#374151"),
         new("torso-jacket", PartSlots.Torso, "Avcı ceketi", "Hunter jacket", "jacket", "#0f172a", "#38bdf8", Unlock: Level(3)),
         new("torso-armor", PartSlots.Torso, "Zırh", "Armor", "armor", "#475569", "#94a3b8", Unlock: Level(15)),
