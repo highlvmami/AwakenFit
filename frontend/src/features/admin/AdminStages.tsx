@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,8 +51,8 @@ export function AdminCompetition() {
             <thead><tr><th>{t('compete.guild.name')}</th><th>{t('compete.guild.level', { level: '' })}</th><th>{t('admin.stages.members')}</th><th /></tr></thead>
             <tbody>{guilds.data!.map((g) => (
               <tr key={g.guild.id}>
-                <td>{g.guild.icon} [{g.guild.tag}] {g.guild.name}<span className="block text-xs text-slate-500">{g.guild.leaderName} · {fmt(g.createdAt, i18n.language)}</span></td>
-                <td>{g.guild.level}</td><td>{g.guild.members}/{g.guild.memberLimit}{g.raidRunning && ' ⚔️'}</td>
+                <td><Glyph e={g.guild.icon} /> [{g.guild.tag}] {g.guild.name}<span className="block text-xs text-slate-500">{g.guild.leaderName} · {fmt(g.createdAt, i18n.language)}</span></td>
+                <td>{g.guild.level}</td><td>{g.guild.members}/{g.guild.memberLimit}{g.raidRunning && <> <Glyph e="⚔" /></>}</td>
                 <td className="whitespace-nowrap">
                   <button type="button" className="system-button-ghost mr-1 px-2 py-1 text-xs" onClick={() => {
                     const name = window.prompt(t('compete.guild.name'), g.guild.name)
@@ -85,7 +86,7 @@ export function AdminCompetition() {
         </form>
         <ul className="text-sm">{(leagues.data ?? []).map((l) => (
           <li key={l.id} className="flex gap-2 border-t border-slate-700/50 py-1">
-            <span className="flex-1">{l.kind === 'City' ? '🏙️' : '🏫'} {l.name} {!l.isActive && <span className="text-xs text-slate-500">({t('admin.stages.inactive')})</span>}</span>
+            <span className="flex-1"><Glyph e={l.kind === 'City' ? '🏙' : '🏫'} /> {l.name} {!l.isActive && <span className="text-xs text-slate-500">({t('admin.stages.inactive')})</span>}</span>
             <button type="button" className="text-xs text-sky-300" onClick={() => setLeague({ id: l.id, kind: l.kind, name: l.name, cityId: l.cityId, isActive: l.isActive })}>{t('admin.edit')}</button>
           </li>
         ))}</ul>
@@ -111,7 +112,7 @@ export function AdminCompetition() {
         </form>
         <ul className="text-sm">{(bosses.data ?? []).map((b) => (
           <li key={b.id} className="flex flex-wrap gap-2 border-t border-slate-700/50 py-1">
-            <span className="flex-1">{b.icon} {loc(b.name, i18n.language)} · {Math.round(b.hp).toLocaleString(i18n.language)}/{Math.round(b.maxHp).toLocaleString(i18n.language)} · {b.status} · {fmt(b.startsAt, i18n.language)} → {fmt(b.endsAt, i18n.language)} · {b.participants}</span>
+            <span className="flex-1"><Glyph e={b.icon} /> {loc(b.name, i18n.language)} · {Math.round(b.hp).toLocaleString(i18n.language)}/{Math.round(b.maxHp).toLocaleString(i18n.language)} · {b.status} · {fmt(b.startsAt, i18n.language)} → {fmt(b.endsAt, i18n.language)} · {b.participants}</span>
             {b.status === 'Active' && <button type="button" className="text-xs text-red-300" onClick={() => run.mutate(() => adminCompetitionApi.cancelWorldBoss(b.id))}>{t('admin.ops.cancel')}</button>}
           </li>
         ))}</ul>

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -51,7 +52,7 @@ export function NotificationsPage() {
           <li key={n.id}>
             <button type="button" onClick={() => void open(n)}
               className={`system-card flex w-full items-start gap-3 text-left ${n.read ? 'opacity-70' : 'border-sky-400/60'}`}>
-              <span aria-hidden className="text-xl">{TYPE_ICONS[n.type] ?? '📢'}</span>
+              <span aria-hidden className="text-xl"><Glyph e={TYPE_ICONS[n.type] ?? '📢'} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold tracking-wide text-sky-100">{n.title}</span>
                 <span className="block text-sm text-slate-300">{n.body}</span>

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { setTrainingPresence } from '../social/realtime'
@@ -134,7 +135,7 @@ export function LoggerPage() {
       <header className="system-card flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs tracking-[0.2em] text-sky-300 uppercase">{t('training.logging')}</p>
-          <h1 className="text-xl font-bold">{sport.icon} {loc(sport.name, lang)}</h1>
+          <h1 className="text-xl font-bold"><Glyph e={sport.icon} /> {loc(sport.name, lang)}</h1>
         </div>
         {!isSession && (
           <div className="text-right">
@@ -177,7 +178,7 @@ export function LoggerPage() {
 
       {sport.requiresPhoto && (
         <section className="system-card space-y-2">
-          <h2 className="text-sm tracking-[0.2em] text-amber-300 uppercase">📷 {t('training.photo.title')}</h2>
+          <h2 className="text-sm tracking-[0.2em] text-amber-300 uppercase"><Glyph e="📷" /> {t('training.photo.title')}</h2>
           <p className="text-xs text-slate-400">{t('training.photo.hint')}</p>
           <input type="file" accept="image/*" capture="environment" aria-label={t('training.photo.pick')}
             onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await compressImage(f)) }} />
@@ -288,14 +289,14 @@ function ExerciseCard({ ex, index, last, def, unit, onChange, onSet, onComplete,
             <p className="text-xs text-slate-400">{t('training.lastTime')}: {lastSets.map((s) => tracking === 'Duration' ? formatDuration(s.durationSeconds ?? 0)
               : `${s.reps}×${s.weightKg ? `${toDisplayWeight(s.weightKg, unit)}${weightLabel(unit)}` : 'BW'}`).join(', ')}</p>
           )}
-          {history.data?.lastNote && <p className="text-xs text-amber-200/80">📝 {history.data.lastNote}</p>}
+          {history.data?.lastNote && <p className="text-xs text-amber-200/80"><Glyph e="📝" /> {history.data.lastNote}</p>}
         </div>
         <div className="flex shrink-0 gap-1">
-          {canCount && <button type="button" aria-label={t('advanced.camera.title')} title={t('advanced.camera.title')} className="system-button-ghost px-2 py-1" onClick={() => setCamera(true)}>📷</button>}
+          {canCount && <button type="button" aria-label={t('advanced.camera.title')} title={t('advanced.camera.title')} className="system-button-ghost px-2 py-1" onClick={() => setCamera(true)}><Glyph e="📷" /></button>}
           {camera && <CameraRepCounter onDone={applyCamera} onClose={() => setCamera(false)} />}
           <button type="button" aria-label={t('training.moveUp')} className="system-button-ghost px-2 py-1" onClick={() => onMove(-1)}>↑</button>
           <button type="button" aria-label={t('training.moveDown')} className="system-button-ghost px-2 py-1" onClick={() => onMove(1)}>↓</button>
-          <button type="button" aria-label={t('common.delete')} className="system-button-ghost px-2 py-1" onClick={onRemove}>✕</button>
+          <button type="button" aria-label={t('common.delete')} className="system-button-ghost px-2 py-1" onClick={onRemove}><Glyph e="✕" /></button>
         </div>
       </div>
 
@@ -327,8 +328,8 @@ function ExerciseCard({ ex, index, last, def, unit, onChange, onSet, onComplete,
               <td className="px-1"><RpePicker label="RPE" value={s.rpe} onChange={(v) => onSet(s.uid, { rpe: v })} /></td>
               <td className="whitespace-nowrap">
                 <button type="button" aria-pressed={s.done} aria-label={t('training.completeSet')} onClick={() => onComplete(s)}
-                  className={`rounded-sm border px-2 py-1 ${s.done ? 'border-emerald-400 bg-emerald-400/20 text-emerald-200' : 'border-slate-500/50 text-slate-300'}`}>✓</button>
-                {tracking === 'WeightReps' && <button type="button" aria-label={t('training.plates.title')} className="ml-1 text-xs text-sky-300" onClick={() => onPlates(s.weightKg)}>⚖</button>}
+                  className={`rounded-sm border px-2 py-1 ${s.done ? 'border-emerald-400 bg-emerald-400/20 text-emerald-200' : 'border-slate-500/50 text-slate-300'}`}><Glyph e="✓" /></button>
+                {tracking === 'WeightReps' && <button type="button" aria-label={t('training.plates.title')} className="ml-1 text-xs text-sky-300" onClick={() => onPlates(s.weightKg)}><Glyph e="⚖" /></button>}
               </td>
             </tr>
           ))}

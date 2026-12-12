@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -43,7 +44,7 @@ export function EmptyState({ icon = '🌀', title, body, action }: {
 }) {
   return (
     <div className="system-card flex flex-col items-center gap-2 py-8 text-center">
-      <span className="text-4xl drop-shadow-[0_0_10px_var(--glow)]" aria-hidden>{icon}</span>
+      <span className="text-4xl text-sky-300 drop-shadow-[0_0_10px_var(--glow)]" aria-hidden><Glyph e={icon} size="1em" /></span>
       <p className="font-semibold tracking-wide text-sky-100">{title}</p>
       {body && <p className="max-w-sm text-sm text-slate-400">{body}</p>}
       {action && ('to' in action

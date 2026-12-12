@@ -18,8 +18,8 @@ describe('quest progress', () => {
 
 describe('reward text', () => {
   it('lists only the non-zero parts', () => {
-    expect(rewardParts({ xp: 45, gold: 30, diamonds: 0, stats: { STR: 1, END: 0 }, bonusPoints: 0 })).toEqual(['+45 XP', '30 🪙', 'STR +1'])
-    expect(rewardParts({ xp: 0, gold: 0, diamonds: 2, stats: { LUK: 1.5 }, bonusPoints: 1 }, 'XP', 'pt')).toEqual(['2 💎', 'LUK +1.5', '+1 pt'])
+    expect(rewardParts({ xp: 45, gold: 30, diamonds: 0, stats: { STR: 1, END: 0 }, bonusPoints: 0 })).toEqual(['+45 XP', '30 gold', 'STR +1'])
+    expect(rewardParts({ xp: 0, gold: 0, diamonds: 2, stats: { LUK: 1.5 }, bonusPoints: 1 }, 'XP', 'pt')).toEqual(['2 gems', 'LUK +1.5', '+1 pt'])
     expect(rewardParts(null)).toEqual([])
   })
 })

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -121,7 +122,7 @@ export function ConversationViewer({ id, highlight, onClose }: { id: string; hig
             <div key={m.id} className={`rounded-sm px-2 py-1 ${m.id === highlight ? 'border border-red-400/70 bg-red-500/10' : m.reported ? 'bg-amber-500/10' : ''}`}>
               <p className="flex items-center gap-2 text-xs text-slate-400">
                 <b className="text-sky-200">{m.sender}</b>{new Date(m.sentAt).toLocaleString(i18n.language)}
-                {m.reported && <span className="text-amber-300">⚑</span>}
+                {m.reported && <span className="text-amber-300"><Glyph e="⚑" /></span>}
                 {!m.removed && <button type="button" className="ml-auto text-red-300 hover:underline" onClick={() => remove.mutate(m.id)}>{t('admin.moderation.remove')}</button>}
               </p>
               <p className={m.removed ? 'text-slate-500 line-through' : ''}>{m.text}</p>

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -120,7 +121,7 @@ function NoGuild({ mine, onChange }: { mine: MyGuild; onChange: () => void }) {
             const pending = mine.pendingRequestGuildIds.includes(gs.id)
             return (
               <li key={gs.id} className="flex items-center gap-3 rounded-sm border border-slate-700 p-2 text-sm">
-                <span className="text-2xl" aria-hidden>{gs.icon}</span>
+                <span className="text-2xl" aria-hidden><Glyph e={gs.icon} /></span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">[{gs.tag}] {gs.name}</p>
                   <p className="text-xs text-slate-400">{t('compete.guild.summary', { level: gs.level, members: gs.members, limit: gs.memberLimit, min: gs.minLevel })}</p>
@@ -153,7 +154,7 @@ function GuildView({ detail, onChange }: { detail: GuildDetail; onChange: () => 
     <>
       <SystemWindow title={`[${g.tag}] ${g.name}`}>
         <div className="flex flex-col gap-2 text-sm">
-          <p className="text-3xl" aria-hidden>{g.icon}</p>
+          <p className="text-3xl" aria-hidden><Glyph e={g.icon} /></p>
           {g.description && <p className="text-slate-300">{g.description}</p>}
           <p>{t('compete.guild.level', { level: g.level })} · {t('compete.guild.members', { members: g.members, limit: g.memberLimit })} · {fmt(g.totalXp, i18n.language)} XP</p>
           <div className="h-2 rounded-sm bg-slate-800"><div className="h-2 rounded-sm bg-sky-400" style={{ width: `${pct}%` }} /></div>
@@ -178,7 +179,7 @@ function GuildView({ detail, onChange }: { detail: GuildDetail; onChange: () => 
               <ul className="flex flex-col gap-2 text-sm">
                 {detail.raidBosses.map((b) => (
                   <li key={b.key} className="flex items-center gap-2 rounded-sm border border-slate-700 p-2">
-                    <span className="text-2xl" aria-hidden>{b.icon}</span>
+                    <span className="text-2xl" aria-hidden><Glyph e={b.icon} /></span>
                     <div className="flex-1"><p className="font-semibold">{loc(b.name, i18n.language)}</p>
                       <p className="text-xs text-slate-400">{t('compete.raid.option', { hp: fmt(b.hp, i18n.language), hours: b.durationHours, level: b.minGuildLevel })}</p>
                       <RewardLine reward={b.reward} /></div>
@@ -196,7 +197,7 @@ function GuildView({ detail, onChange }: { detail: GuildDetail; onChange: () => 
         <ul className="flex flex-col gap-2 text-sm">
           {detail.quests.map((q) => (
             <li key={q.key}>
-              <p>{q.icon} {loc(q.name, i18n.language)} — {fmt(q.progress, i18n.language)} / {fmt(q.target, i18n.language)} {q.completed && '✓'}</p>
+              <p><Glyph e={q.icon} /> {loc(q.name, i18n.language)} — {fmt(q.progress, i18n.language)} / {fmt(q.target, i18n.language)} {q.completed && '✓'}</p>
               <div className="h-1.5 rounded-sm bg-slate-800"><div className="h-1.5 rounded-sm bg-emerald-400" style={{ width: `${Math.min(100, (q.progress / Math.max(1, q.target)) * 100)}%` }} /></div>
               <RewardLine reward={q.reward} />
             </li>
@@ -248,7 +249,7 @@ function RaidCard({ detail }: { detail: GuildDetail }) {
   const { t, i18n } = useTranslation()
   const r = detail.raid!
   return (
-    <SystemWindow title={`${r.icon} ${loc(r.name, i18n.language)}`} variant="danger">
+    <SystemWindow title={`${loc(r.name, i18n.language)}`} variant="danger">
       <div className="flex flex-col gap-2 text-sm">
         <HpBar hp={r.hp} max={r.maxHp} label={t('compete.raid.hp')} />
         <p>{fmt(r.hp, i18n.language)} / {fmt(r.maxHp, i18n.language)} · {t('compete.raid.ends', { date: new Date(r.endsAt).toLocaleString(i18n.language) })}</p>
@@ -275,7 +276,7 @@ function GuildChatBox({ guildId }: { guildId: string }) {
     <section className={card}>
       <h2 className={h2}>{t('compete.guild.chat')}</h2>
       {c?.pinned && (
-        <p className="mb-2 rounded-sm border border-amber-400/40 bg-amber-500/10 p-2 text-sm">📌 <b>{c.names[c.pinned.senderId] ?? '?'}:</b> {c.pinned.text}
+        <p className="mb-2 rounded-sm border border-amber-400/40 bg-amber-500/10 p-2 text-sm"><Glyph e="📌" /> <b>{c.names[c.pinned.senderId] ?? '?'}:</b> {c.pinned.text}
           {c.canPin && <button type="button" className="ml-2 text-xs text-slate-400" onClick={() => pin.mutate(null)}>{t('compete.guild.unpin')}</button>}</p>
       )}
       <ol className="flex max-h-80 flex-col-reverse gap-1 overflow-y-auto text-sm">
@@ -283,7 +284,7 @@ function GuildChatBox({ guildId }: { guildId: string }) {
           <li key={m.id} className="group">
             <span className="text-xs text-slate-500">{new Date(m.sentAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })} </span>
             <b className="text-sky-200">{c!.names[m.senderId] ?? '?'}:</b> {m.removed ? <i className="text-slate-500">{t('compete.guild.removed')}</i> : m.text}
-            {c!.canPin && !m.removed && <button type="button" className="ml-1 hidden text-xs text-slate-400 group-hover:inline" onClick={() => pin.mutate(m.id)}>📌</button>}
+            {c!.canPin && !m.removed && <button type="button" className="ml-1 hidden text-xs text-slate-400 group-hover:inline" onClick={() => pin.mutate(m.id)}><Glyph e="📌" /></button>}
           </li>
         ))}
       </ol>
@@ -305,7 +306,7 @@ export function WorldBossCard() {
   if (!b) return null
   const upcoming = new Date(b.startsAt) > new Date()
   return (
-    <SystemWindow title={`${b.icon} ${loc(b.name, i18n.language)}`} variant="danger">
+    <SystemWindow title={`${loc(b.name, i18n.language)}`} variant="danger">
       <div className="flex flex-col gap-2 text-sm">
         {b.description && <p className="text-slate-300">{loc(b.description, i18n.language)}</p>}
         {upcoming ? <p>{t('compete.boss.starts', { date: new Date(b.startsAt).toLocaleString(i18n.language) })}</p> : (
@@ -376,7 +377,7 @@ export function LeaderboardsPage() {
       {scope === 'Guild' && (guilds.data?.length ?? 0) > 0 && (
         <section className={card}>
           <h2 className={h2}>{t('compete.board.guilds')}</h2>
-          <ol className="text-sm">{guilds.data!.map((r) => <li key={r.guild.id}>#{r.rank} {r.guild.icon} [{r.guild.tag}] {r.guild.name} — {fmt(r.guild.totalXp, i18n.language)} XP</li>)}</ol>
+          <ol className="text-sm">{guilds.data!.map((r) => <li key={r.guild.id}>#{r.rank} <Glyph e={r.guild.icon} /> [{r.guild.tag}] {r.guild.name} — {fmt(r.guild.totalXp, i18n.language)} XP</li>)}</ol>
         </section>
       )}
       <section className={card}>
@@ -423,7 +424,7 @@ export function PvpPage() {
         <>
           <SystemWindow title={t('compete.pvp.title')}>
             <div className="flex flex-col gap-1 text-sm">
-              <p className="text-2xl">{p.me.tier.icon} {loc(p.me.tier.name, i18n.language)} · {p.me.rating}</p>
+              <p className="text-2xl"><Glyph e={p.me.tier.icon} /> {loc(p.me.tier.name, i18n.language)} · {p.me.rating}</p>
               <p className="text-slate-300">{t('compete.pvp.record', { wins: p.me.wins, losses: p.me.losses, draws: p.me.draws, peak: p.me.peakRating })}
                 {p.me.ladderRank && ` · #${p.me.ladderRank}`}</p>
               {p.me.nextTier && <p className="text-xs text-slate-400">{t('compete.pvp.next', { tier: loc(p.me.nextTier.name, i18n.language), rating: p.me.nextTier.minRating })}</p>}
@@ -438,9 +439,9 @@ export function PvpPage() {
               <h2 className={h2}>{t('compete.pvp.opponents')}</h2>
               <div className="flex flex-col gap-2">
                 {p.suggestions.map((o) => (
-                  <UserRow key={o.user.id} user={o.user} sub={<p className="text-xs text-slate-400">{o.tier.icon} {o.rating}</p>}>
+                  <UserRow key={o.user.id} user={o.user} sub={<p className="text-xs text-slate-400"><Glyph e={o.tier.icon} /> {o.rating}</p>}>
                     <button type="button" className="system-button px-2 py-1 text-xs" disabled={duel.isPending || p.me.attacksLeft <= 0}
-                      onClick={() => duel.mutate({ userId: o.user.id })}>⚔️ {t('compete.pvp.duel')}</button>
+                      onClick={() => duel.mutate({ userId: o.user.id })}><Glyph e="⚔" /> {t('compete.pvp.duel')}</button>
                   </UserRow>
                 ))}
               </div>
@@ -466,7 +467,7 @@ export function PvpPage() {
           </section>
           <section className={card}>
             <h2 className={h2}>{t('compete.pvp.tiers')}</h2>
-            <p className="text-sm">{p.tiers.map((tr) => `${tr.icon} ${loc(tr.name, i18n.language)} ${tr.minRating}+`).join(' · ')}</p>
+            <p className="text-sm">{p.tiers.map((tr) => `${loc(tr.name, i18n.language)} ${tr.minRating}+`).join(' · ')}</p>
           </section>
         </>
       )}

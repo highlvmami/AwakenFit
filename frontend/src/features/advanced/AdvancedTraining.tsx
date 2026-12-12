@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -74,7 +75,7 @@ export function GpsRecorder() {
   return (
     <section className="system-card flex flex-col gap-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold text-sky-200">📍 {t('advanced.gps.title')}</span>
+        <span className="font-semibold text-sky-200"><Glyph e="📍" /> {t('advanced.gps.title')}</span>
         {watching
           ? <button type="button" className="system-button bg-red-600/80 px-3 py-1" onClick={stop}>■ {t('advanced.gps.stop')}</button>
           : <button type="button" className="system-button px-3 py-1" onClick={start}>▶ {points.length ? t('advanced.gps.resume') : t('advanced.gps.start')}</button>}
@@ -108,8 +109,8 @@ export function WeatherLocationButton() {
       () => setBusy(false), { maximumAge: 10 * 60_000, timeout: 15000 })
   }
   return draft.weatherAt
-    ? <p className="text-xs text-emerald-300">🌦️ {t('advanced.weather.shared')} <button type="button" className="underline" onClick={() => update((d) => ({ ...d, weatherAt: null }))}>{t('advanced.weather.unshare')}</button></p>
-    : <button type="button" className="text-left text-xs text-sky-300 underline" disabled={busy} onClick={share}>🌦️ {t('advanced.weather.share')}</button>
+    ? <p className="text-xs text-emerald-300"><Glyph e="🌦" /> {t('advanced.weather.shared')} <button type="button" className="underline" onClick={() => update((d) => ({ ...d, weatherAt: null }))}>{t('advanced.weather.unshare')}</button></p>
+    : <button type="button" className="text-left text-xs text-sky-300 underline" disabled={busy} onClick={share}><Glyph e="🌦" /> {t('advanced.weather.share')}</button>
 }
 
 export function RouteSvg({ points, height = 160 }: { points: { lat: number; lng: number }[]; height?: number }) {
@@ -157,7 +158,7 @@ export function WeatherBadge({ weather, bonusKey }: { weather: WeatherSnapshot |
   return (
     <p className="mt-2 text-sm">
       {weatherIcon(weather)} {t('advanced.weather.summary', { temp: Math.round(weather.temperatureC), rain: weather.precipitationMm.toFixed(1), wind: Math.round(weather.windKmh) })}
-      {bonus && <span className="ml-2 text-amber-200">{bonus.icon} {loc(bonus.name, i18n.language)} (+{bonus.bonusXp} XP)</span>}
+      {bonus && <span className="ml-2 text-amber-200"><Glyph e={bonus.icon} /> {loc(bonus.name, i18n.language)} (+{bonus.bonusXp} XP)</span>}
     </p>
   )
 }
@@ -203,7 +204,7 @@ export function VoiceCommand({ onApply }: { onApply: (d: VoiceDraft) => void }) 
     <section className="system-card flex flex-col gap-2 text-sm">
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) parse.mutate(text.trim()) }}>
         {Recognition && (
-          <button type="button" className={`system-button px-3 ${listening ? 'animate-pulse bg-red-600/80' : ''}`} onClick={listen} aria-label={t('advanced.voice.listen')}>🎙️</button>
+          <button type="button" className={`system-button px-3 ${listening ? 'animate-pulse bg-red-600/80' : ''}`} onClick={listen} aria-label={t('advanced.voice.listen')}><Glyph e="🎙" /></button>
         )}
         <input className="system-input flex-1" value={text} placeholder={t('advanced.voice.placeholder')} onChange={(e) => setText(e.target.value)} aria-label={t('advanced.voice.title')} />
         <button type="submit" className="system-button-ghost px-3" disabled={parse.isPending}>{t('advanced.voice.understand')}</button>

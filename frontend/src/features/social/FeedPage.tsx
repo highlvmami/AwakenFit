@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -107,7 +108,7 @@ function FeedCard({ item, reactions, feedKey }: { item: FeedItem; reactions: str
         </div>
       </header>
       <div className="space-y-2">
-        <p className="text-sm"><span aria-hidden className="mr-2 text-lg">{text.icon}</span>{text.text}</p>
+        <p className="text-sm"><span aria-hidden className="mr-2 text-lg"><Glyph e={text.icon} /></span>{text.text}</p>
         {item.photoId && <AuthImage path={`/api/photos/${item.photoId}`} alt={t('training.photo.preview')} className="max-h-72 rounded-sm border border-sky-400/30" />}
         <div className="flex flex-wrap items-center gap-1">
           {reactions.map((r) => {
@@ -117,7 +118,7 @@ function FeedCard({ item, reactions, feedKey }: { item: FeedItem; reactions: str
               <button key={r} type="button" disabled={mine} aria-pressed={on} title={t(`social.reactions.${r}`, { defaultValue: r })}
                 className={`rounded-full border px-2 py-0.5 text-sm transition ${on ? 'border-sky-400 bg-sky-400/20' : 'border-slate-700 hover:border-sky-400/60'} disabled:cursor-default`}
                 onClick={() => react.mutate(r)}>
-                <span aria-hidden>{reactionIcon(r)}</span>{n > 0 && <span className="ml-1 text-xs">{n}</span>}
+                <span aria-hidden><Glyph e={reactionIcon(r)} /></span>{n > 0 && <span className="ml-1 text-xs">{n}</span>}
                 <span className="sr-only">{t(`social.reactions.${r}`, { defaultValue: r })}</span>
               </button>
             )

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -56,12 +57,12 @@ export function TrainPage() {
             <Link className="system-button" to="/train/log">{t('training.continue')}</Link>
             <button type="button" className="system-button-ghost" onClick={() => window.confirm(t('training.discardConfirm')) && set(null)}>{t('training.discard')}</button>
           </>}>
-          <p className="text-center">{sportById.get(draft.sportId)!.icon} {loc(sportById.get(draft.sportId)!.name, lang)} · {new Date(draft.startedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</p>
+          <p className="text-center"><Glyph e={sportById.get(draft.sportId)!.icon} /> {loc(sportById.get(draft.sportId)!.name, lang)} · {new Date(draft.startedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</p>
         </SystemWindow>
       )}
 
       <Link to="/train/plan" className="system-card flex items-center justify-between text-sm hover:border-sky-400/60">
-        <span>🗺️ {t('plan.title')}</span><span className="text-slate-400">{t('plan.intro').split('.')[0]}</span>
+        <span><Glyph e="🗺" /> {t('plan.title')}</span><span className="text-slate-400">{t('plan.intro').split('.')[0]}</span>
       </Link>
 
       {(recent.length > 0 || quick.data?.lastWorkout) && (
@@ -71,7 +72,7 @@ export function TrainPage() {
             {quick.data?.lastWorkout && sportById.get(quick.data.lastWorkout.sportId) && (
               <button type="button" className="system-button" onClick={repeatLast}>↻ {t('training.repeatLast')}</button>
             )}
-            {recent.map((s) => <button key={s.id} type="button" className="system-button-ghost" onClick={() => start(s)}>{s.icon} {loc(s.name, lang)}</button>)}
+            {recent.map((s) => <button key={s.id} type="button" className="system-button-ghost" onClick={() => start(s)}><Glyph e={s.icon} /> {loc(s.name, lang)}</button>)}
           </div>
         </section>
       )}
@@ -83,9 +84,9 @@ export function TrainPage() {
           {(sports.data ?? []).map((s) => (
             <button key={s.id} type="button" onClick={() => start(s)}
               className="system-card flex flex-col items-center gap-1 py-4 transition hover:border-sky-300 hover:shadow-[0_0_24px_color-mix(in_srgb,var(--glow)_27%,transparent)]">
-              <span className="text-3xl" aria-hidden>{s.icon}</span>
+              <span className="text-3xl" aria-hidden><Glyph e={s.icon} /></span>
               <span className="text-center font-semibold">{loc(s.name, lang)}</span>
-              {s.requiresPhoto && <span className="text-[11px] text-amber-300">📷 {t('training.photoRequired')}</span>}
+              {s.requiresPhoto && <span className="text-[11px] text-amber-300"><Glyph e="📷" /> {t('training.photoRequired')}</span>}
             </button>
           ))}
         </div>
@@ -124,7 +125,7 @@ export function TrainPage() {
           <ul className="space-y-1">
             {mine.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2">
-                <span>{sportById.get(m.sportId)?.icon} {loc(m.name, lang)}</span>
+                <span><Glyph e={sportById.get(m.sportId)?.icon} /> {loc(m.name, lang)}</span>
                 <span className="flex gap-2">
                   <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={() => startTemplate(m)}>{t('training.start')}</button>
                   <button type="button" className="system-button-ghost px-3 py-1 text-sm"

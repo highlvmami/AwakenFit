@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ function ViewAsBanner() {
   }
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 rounded-sm border border-amber-400/60 bg-amber-500/15 px-3 py-2 text-sm text-amber-100">
-      <span aria-hidden>👁️</span>
+      <span aria-hidden><Glyph e="👁" /></span>
       <span className="flex-1">
         {t('ops.viewAs.banner', { user: status.data.userName, viewer: status.data.viewerName,
           time: status.data.expiresAt ? new Date(status.data.expiresAt).toLocaleTimeString() : '' })}
@@ -54,7 +55,7 @@ function DeletionBanner() {
   const days = Math.max(0, Math.ceil((new Date(user.deletionScheduledFor).getTime() - Date.now()) / 86_400_000))
   return (
     <div role="alert" className="flex flex-wrap items-center gap-2 rounded-sm border border-red-500/60 bg-red-500/15 px-3 py-2 text-sm text-red-100">
-      <span aria-hidden>⏳</span>
+      <span aria-hidden><Glyph e="⏳" /></span>
       <span className="flex-1">{t('ops.deletion.banner', { days, date: new Date(user.deletionScheduledFor).toLocaleDateString() })}</span>
       <button type="button" className="system-button px-2 py-1 text-xs" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t('ops.deletion.cancel')}</button>
       <ErrorText error={cancel.error} />
@@ -91,13 +92,13 @@ function AnnouncementBanners() {
     <>
       {(list.data ?? []).slice(0, 3).map((a) => (
         <article key={a.id} className="flex items-start gap-2 rounded-sm border border-sky-400/50 bg-sky-500/10 px-3 py-2 text-sm">
-          <span aria-hidden>📣</span>
+          <span aria-hidden><Glyph e="📣" /></span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-sky-100">{a.title}</p>
             <p className="whitespace-pre-line text-slate-300">{a.body}</p>
             {a.link && <Link to={a.link} className="text-xs text-sky-300 underline">{t('ops.announcements.open')}</Link>}
           </div>
-          <button type="button" aria-label={t('ops.announcements.dismiss')} className="text-slate-400 hover:text-sky-200" onClick={() => dismiss.mutate(a.id)}>✕</button>
+          <button type="button" aria-label={t('ops.announcements.dismiss')} className="text-slate-400 hover:text-sky-200" onClick={() => dismiss.mutate(a.id)}><Glyph e="✕" /></button>
         </article>
       ))}
     </>

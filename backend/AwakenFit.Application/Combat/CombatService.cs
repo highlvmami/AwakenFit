@@ -244,8 +244,10 @@ public sealed partial class CombatService(
 
     private static Lineup GateLineup(GateSpec g, CombatCatalog cat)
     {
-        var waves = g.Waves.Select(w => (IReadOnlyList<(string, bool)>)w.Select(k => (k, false)).ToList()).ToList();
-        if (!string.IsNullOrWhiteSpace(g.Boss)) waves.Add([(g.Boss, true)]);
+        // A dungeon is three waves: two of monsters, then the boss alone. Older gates with more waves keep their first two.
+        var hasBoss = !string.IsNullOrWhiteSpace(g.Boss);
+        var waves = g.Waves.Take(hasBoss ? 2 : g.Waves.Count).Select(w => (IReadOnlyList<(string, bool)>)w.Select(k => (k, false)).ToList()).ToList();
+        if (hasBoss) waves.Add([(g.Boss, true)]);
         return Build(waves, cat);
     }
 

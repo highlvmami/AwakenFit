@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,8 +22,8 @@ export function EconomyNav() {
   const { t } = useTranslation()
   return (
     <div className="flex gap-2">
-      <Link to="/inventory" className="system-button-ghost px-3 py-1 text-sm">🎒 {t('economy.inventory')}</Link>
-      <Link to="/market" className="system-button-ghost px-3 py-1 text-sm">🏪 {t('economy.market')}</Link>
+      <Link to="/inventory" className="system-button-ghost px-3 py-1 text-sm"><Glyph e="🎒" /> {t('economy.inventory')}</Link>
+      <Link to="/market" className="system-button-ghost px-3 py-1 text-sm"><Glyph e="🏪" /> {t('economy.market')}</Link>
     </div>
   )
 }
@@ -61,7 +62,7 @@ export function InventoryPage() {
     <div className="mx-auto max-w-6xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold tracking-widest text-sky-200 uppercase">{t('economy.inventory')}</h1>
-        <div className="flex flex-wrap items-center gap-3"><Wallet gold={inv.gold} diamonds={inv.diamonds} /><Link to="/market" className="system-button px-3 py-1 text-sm">🏪 {t('economy.market')}</Link></div>
+        <div className="flex flex-wrap items-center gap-3"><Wallet gold={inv.gold} diamonds={inv.diamonds} /><Link to="/market" className="system-button px-3 py-1 text-sm"><Glyph e="🏪" /> {t('economy.market')}</Link></div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -107,8 +108,8 @@ export function InventoryPage() {
         </section>
 
         <section className="space-y-4" aria-label={t('economy.items')}>
-          <div className="system-card flex flex-wrap items-center gap-2 text-xs" role="search" aria-label={t('economy.filter.title')}>
-            <input type="search" value={fText} onChange={(e) => setFText(e.target.value)} placeholder={t('economy.filter.search')} className="system-input w-36" />
+          <div className="system-card grid grid-cols-2 gap-2 text-xs sm:grid-cols-4" role="search" aria-label={t('economy.filter.title')}>
+            <input type="search" value={fText} onChange={(e) => setFText(e.target.value)} placeholder={t('economy.filter.search')} className="system-input col-span-2 sm:col-span-4" />
             <select value={fKind} onChange={(e) => setFKind(e.target.value)} className="system-input" aria-label={t('economy.filter.kind')}>
               <option value="">{t('economy.filter.allKinds')}</option>
               {ITEM_KINDS.map((k) => <option key={k} value={k}>{t(`economy.kinds.${k}`)}</option>)}
@@ -121,7 +122,7 @@ export function InventoryPage() {
               <option value="">{t('economy.filter.allRarities')}</option>
               {RARITIES.map((k) => <option key={k} value={k}>{t(`economy.rarity.${k}`, { defaultValue: k })}</option>)}
             </select>
-            {(fKind || fSlot || fRarity || fText) && <button type="button" className="system-button-ghost px-2 py-1" onClick={() => { setFKind(''); setFSlot(''); setFRarity(''); setFText('') }}>{t('economy.filter.clear')}</button>}
+            {(fKind || fSlot || fRarity || fText) && <button type="button" className="system-button-ghost col-span-2 px-2 py-1 sm:col-span-4" onClick={() => { setFKind(''); setFSlot(''); setFRarity(''); setFText('') }}>{t('economy.filter.clear')}</button>}
           </div>
           {groups.length === 0 && <p className="system-card text-sm text-slate-400">{t('economy.emptyInventory')}</p>}
           {groups.map(([kind, list]) => (
@@ -163,7 +164,7 @@ function Effects({ inv }: { inv: Inventory }) {
           const future = new Date(e.startsAt).getTime() > now
           return (
             <li key={e.id} className="flex items-center justify-between gap-2 rounded border border-emerald-400/30 px-2 py-1">
-              <span>{item?.icon} {item ? loc(item.name, i18n.language) : e.itemKey}</span>
+              <span><Glyph e={item?.icon} /> {item ? loc(item.name, i18n.language) : e.itemKey}</span>
               <span className="text-xs text-emerald-300">
                 {t(`economy.effects.types.${e.type}`, { amount: effectAmount(e.type, e.amount) })} · {future ? t('economy.effects.starts') : t('economy.effects.left', { h: r.hours, m: r.minutes })}
               </span>
@@ -260,7 +261,7 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
       {item && (
         <div className="space-y-3 text-sm">
           <div className="flex items-start gap-3">
-            <span className="rounded border-2 p-2 text-4xl" style={{ borderColor: rarityColor(item.rarity) }} aria-hidden>{item.icon}</span>
+            <span className="rounded border-2 p-2 text-4xl" style={{ borderColor: rarityColor(item.rarity) }} aria-hidden><Glyph e={item.icon} /></span>
             <div className="space-y-0.5">
               <RarityLabel rarity={item.rarity} />
               <p className="text-xs text-slate-400">{t(`economy.kinds.${item.kind}`)}{item.slot && ` · ${t(`economy.slots.${item.slot}`)}`}{entry.quantity > 1 && ` · ×${entry.quantity}`}</p>
@@ -282,7 +283,7 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
             <div className="rounded border border-amber-400/30 p-2">
               <p className="font-semibold text-amber-200">{t('economy.enhance.title', { level: next.target })}</p>
               <p className="text-xs text-slate-300">
-                {t('economy.enhance.chance', { chance: next.chance })} · 🪙 {next.gold.toLocaleString()} · {t('economy.enhance.stones', { n: next.stones, owned: next.stonesOwned })}
+                {t('economy.enhance.chance', { chance: next.chance })}  · <Glyph e="🪙" /> {next.gold.toLocaleString()} · {t('economy.enhance.stones', { n: next.stones, owned: next.stonesOwned })}
               </p>
               <p className="text-xs text-slate-500">{t('economy.enhance.note')}</p>
               {confirmEnhance
@@ -291,7 +292,7 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
                     <button type="button" className="system-button-ghost" onClick={() => setConfirmEnhance(false)}>{t('common.cancel')}</button>
                   </div>
                 : <button type="button" className="system-button mt-2" disabled={busy || next.stonesOwned < next.stones || next.gold > inv.gold}
-                    onClick={() => setConfirmEnhance(true)}>⚒️ {t('economy.enhance.button')}</button>}
+                    onClick={() => setConfirmEnhance(true)}><Glyph e="⚒" /> {t('economy.enhance.button')}</button>}
             </div>
           )}
           {item.kind === 'Equipment' && !next && entry.enhancement > 0 && <p className="text-xs text-amber-200">{t('economy.enhance.max')}</p>}
@@ -299,12 +300,12 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
           <div className="flex flex-wrap gap-2">
             {wearable && !worn && <button type="button" className="system-button" disabled={busy || levelLocked} onClick={() => equip.mutate(undefined)}>{t('economy.equip')}</button>}
             {wearable && worn && <button type="button" className="system-button-ghost" disabled={busy} onClick={() => unequip.mutate(undefined)}>{t('economy.unequip')}</button>}
-            {wearable && item.look && <button type="button" className="system-button-ghost" onClick={() => setTrying(true)}>👁️ {t('economy.tryOn.button')}</button>}
+            {wearable && item.look && <button type="button" className="system-button-ghost" onClick={() => setTrying(true)}><Glyph e="👁" /> {t('economy.tryOn.button')}</button>}
             {item.kind === 'Companion' && !entry.isCompanion && <button type="button" className="system-button" disabled={busy} onClick={() => companion.mutate(true)}>{t('economy.companion.set')}</button>}
             {item.kind === 'Companion' && entry.isCompanion && <button type="button" className="system-button-ghost" disabled={busy} onClick={() => companion.mutate(false)}>{t('economy.companion.unset')}</button>}
             {usable && <button type="button" className="system-button" disabled={busy || levelLocked} onClick={() => use.mutate(undefined)}>{t('economy.use')}</button>}
             {item.effect && !usable && <span className="text-xs text-slate-400">{t('economy.combatOnly')}</span>}
-            {item.kind === 'Chest' && <button type="button" className="system-button" disabled={busy} onClick={() => open.mutate()}>🎁 {t('economy.chest.open')}</button>}
+            {item.kind === 'Chest' && <button type="button" className="system-button" disabled={busy} onClick={() => open.mutate()}><Glyph e="🎁" /> {t('economy.chest.open')}</button>}
           </div>
 
           {item.sellable && !worn && !entry.isCompanion && (

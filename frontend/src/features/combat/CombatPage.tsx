@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -72,7 +73,7 @@ function BattleTab({ o, onBattle }: { o: CombatOverview; onBattle: (b: Battle) =
   return (
     <div className="space-y-4">
       {o.canAwaken && (
-        <Link to="/combat?tab=class" className="system-card block border-amber-400/60 text-amber-100 event-pulse">⚡ {t('combat.awakenReady', { level: o.awakeningLevel })}</Link>
+        <Link to="/combat?tab=class" className="system-card block border-amber-400/60 text-amber-100 event-pulse"><Glyph e="⚡" /> {t('combat.awakenReady', { level: o.awakeningLevel })}</Link>
       )}
       <section className="system-card grid gap-3 sm:grid-cols-[1fr_1fr]" aria-label={t('combat.hero')}>
         <div className="space-y-2">
@@ -89,11 +90,11 @@ function BattleTab({ o, onBattle }: { o: CombatOverview; onBattle: (b: Battle) =
           <h3 className="text-xs tracking-widest text-sky-300 uppercase">{t('combat.equippedSkills')}</h3>
           {h.skills.length === 0 ? <p className="text-xs text-slate-400">{t('combat.noSkills')} <Link className="text-sky-300 underline" to="/combat?tab=skills">{t('combat.tabs.skills')}</Link></p> : (
             <ul className="space-y-1">
-              {h.skills.map((s) => <li key={s.key} className="flex justify-between text-xs"><span>{s.icon} {loc(s.name, i18n.language)} <span className="text-slate-400">Lv{s.level}</span></span><span className="text-slate-300">{s.effect === 'Heal' ? '+' : ''}{Math.round(s.amount)} · {s.mpCost} MP</span></li>)}
+              {h.skills.map((s) => <li key={s.key} className="flex justify-between text-xs"><span><Glyph e={s.icon} /> {loc(s.name, i18n.language)} <span className="text-slate-400">Lv{s.level}</span></span><span className="text-slate-300">{s.effect === 'Heal' ? '+' : ''}{Math.round(s.amount)} · {s.mpCost} MP</span></li>)}
             </ul>
           )}
           <h3 className="pt-1 text-xs tracking-widest text-sky-300 uppercase">{t('combat.potions')}</h3>
-          <p className="text-xs text-slate-300">❤️ {h.hpPotions} × {Math.round(h.hpPotionAmount)} · 🔷 {h.mpPotions} × {Math.round(h.mpPotionAmount)} <span className="text-slate-500">({t('combat.potionLimit', { n: h.maxPotions })})</span></p>
+          <p className="text-xs text-slate-300"><Glyph e="❤" /> {h.hpPotions} × {Math.round(h.hpPotionAmount)}  · <Glyph e="🔷" /> {h.mpPotions} × {Math.round(h.mpPotionAmount)} <span className="text-slate-500">({t('combat.potionLimit', { n: h.maxPotions })})</span></p>
           {h.hpPotions + h.mpPotions === 0 && <Link to="/market" className="text-xs text-sky-300 underline">{t('combat.buyPotions')}</Link>}
         </div>
       </section>
@@ -143,7 +144,7 @@ function DungeonSection({ o, busy, onEnter }: { o: CombatOverview; busy: boolean
 function Blocked({ code }: { code: string | null }) {
   const { t } = useTranslation()
   if (!code) return null
-  return <p className="text-xs text-amber-300">🔒 {t(`errors.${code}`, { defaultValue: code })}</p>
+  return <p className="text-xs text-amber-300"><Glyph e="🔒" /> {t(`errors.${code}`, { defaultValue: code })}</p>
 }
 
 function GateCard({ gate: g, busy, onEnter }: { gate: Gate; busy: boolean; onEnter: () => void }) {
@@ -153,13 +154,13 @@ function GateCard({ gate: g, busy, onEnter }: { gate: Gate; busy: boolean; onEnt
     <article className={`system-card space-y-2 ${locked ? 'opacity-60' : ''}`} style={{ borderColor: `${rankColor(g.rank)}99` }}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-semibold text-slate-100">{g.icon} {loc(g.name, i18n.language)}</h3>
+          <h3 className="font-semibold text-slate-100"><Glyph e={g.icon} /> {loc(g.name, i18n.language)}</h3>
           <p className="text-xs text-slate-400">{loc(g.description, i18n.language)}</p>
         </div>
         <RankBadge rank={g.rank} size="sm" />
       </div>
       <p className="text-xs text-slate-300">
-        {t('combat.minLevel', { level: g.minLevel })} · {t('combat.waves', { n: g.waves.length })} · {g.waves.flat().map((u) => u.icon).join('')}
+        {t('combat.minLevel', { level: g.minLevel })} · {t('combat.waves', { n: g.waves.length })} · <span className="inline-flex gap-0.5 align-middle text-slate-300">{g.waves.flat().map((u, i) => <Glyph key={i} e={u.icon} />)}</span>
       </p>
       <RequirementLine req={g.requirement} />
       <RewardLine reward={g.reward} />
@@ -178,7 +179,7 @@ function BossCard({ boss: b, busy, onFight }: { boss: Boss; busy: boolean; onFig
   return (
     <section className="system-card space-y-2 border-amber-400/60" aria-label={t('combat.weeklyBoss')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm tracking-widest text-amber-200 uppercase">🐉 {t('combat.weeklyBoss')} · {b.week}</h2>
+        <h2 className="text-sm tracking-widest text-amber-200 uppercase"><Glyph e="🐉" /> {t('combat.weeklyBoss')} · {b.week}</h2>
         <span className="text-xs text-slate-400">{t('combat.until', { day: b.weekEnds })}</span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -188,7 +189,7 @@ function BossCard({ boss: b, busy, onFight }: { boss: Boss; busy: boolean; onFig
           <h3 className="text-lg font-bold text-amber-100">{loc(b.name, i18n.language)} <RankBadge rank={b.rank} size="sm" /></h3>
           <p className="text-xs text-slate-300">{loc(b.description, i18n.language)}</p>
           <p className="text-xs text-slate-400">HP {b.unit.maxHp} · {t('combat.stat.damage')} {b.unit.damage}</p>
-          {b.wonThisWeek ? <p className="text-xs text-emerald-300">✓ {t('combat.bossDone')}</p> : <RewardLine reward={b.reward} />}
+          {b.wonThisWeek ? <p className="text-xs text-emerald-300"><Glyph e="✓" /> {t('combat.bossDone')}</p> : <RewardLine reward={b.reward} />}
           {!b.wonThisWeek && <p className="text-xs text-sky-300">+1 {t('combat.skillPoint')}</p>}
         </div>
       </div>
@@ -209,11 +210,11 @@ function ExamCard({ exam: e, rank, busy, onFight }: { exam: Exam; rank: string; 
       <div className="flex items-center gap-3">
         <RankBadge rank={rank} /><span className="text-xl text-slate-400">→</span><RankBadge rank={e.rank} />
         <div>
-          <h2 className="text-sm tracking-widest text-sky-200 uppercase">🎖️ {t('combat.exam')}</h2>
+          <h2 className="text-sm tracking-widest text-sky-200 uppercase"><Glyph e="🎖" /> {t('combat.exam')}</h2>
           <p className="text-xs text-slate-400">{t('combat.examHelp')}</p>
         </div>
       </div>
-      <p className="text-xs text-slate-300">{t('combat.minLevel', { level: e.minLevel })} · {e.boss.icon} HP {e.boss.maxHp} · {t('combat.stat.damage')} {e.boss.damage}</p>
+      <p className="text-xs text-slate-300">{t('combat.minLevel', { level: e.minLevel })} · <Glyph e={e.boss.icon} /> HP {e.boss.maxHp} · {t('combat.stat.damage')} {e.boss.damage}</p>
       <RequirementLine req={e.requirement} />
       <RewardLine reward={e.reward} />
       <div className="flex items-center justify-between gap-2">
@@ -232,7 +233,7 @@ export function EventCard({ e }: { e: NonNullable<CombatOverview['event']> }) {
   return (
     <section className={`system-card space-y-1 border-red-500/70 ${e.status === 'active' ? 'event-pulse' : ''}`} aria-label={t('combat.event')}>
       <p className="text-xs tracking-widest text-red-300 uppercase">{t('combat.event')} · {t(`combat.eventStatus.${e.status}`)}</p>
-      <h3 className="font-semibold text-slate-100">{e.icon} {loc(e.name, i18n.language)}</h3>
+      <h3 className="font-semibold text-slate-100"><Glyph e={e.icon} /> {loc(e.name, i18n.language)}</h3>
       <p className="text-xs text-slate-300">{loc(e.description, i18n.language)}</p>
       <RequirementLine req={e.requirement} />
       <p className="text-xs text-slate-400">{e.xpMultiplier > 1 && <span className="text-amber-300">XP ×{e.xpMultiplier} · </span>}{t('combat.eventEnds', { time: ends })}</p>
@@ -264,20 +265,20 @@ function ClassTab() {
         {c.classes.map((x) => (
           <article key={x.key} className={`system-card space-y-2 ${c.current === x.key ? 'ring-2' : ''}`} style={{ borderColor: x.color, '--tw-ring-color': x.color } as React.CSSProperties}>
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold" style={{ color: x.color }}>{x.icon} {loc(x.name, i18n.language)}</h3>
+              <h3 className="text-lg font-bold" style={{ color: x.color }}><Glyph e={x.icon} /> {loc(x.name, i18n.language)}</h3>
               {x.recommended && <span className="rounded bg-amber-400/90 px-1 text-[10px] font-bold text-slate-950">{t('combat.recommended')}</span>}
             </div>
             <p className="text-xs text-slate-300">{loc(x.description, i18n.language)}</p>
             <p className="text-xs text-slate-400">{t('combat.primary')}: {x.primary.join(', ')} · {t('combat.fit', { score: x.score })}</p>
             <p className="text-xs text-emerald-300">{[...Object.entries(x.stats).map(([k, v]) => `${k} +${v}`), ...Object.entries(x.bonuses).map(([k, v]) => `${t(`progress.derived.${k}`, { defaultValue: k })} +${v}`)].join(' · ')}</p>
-            {c.current === x.key ? <p className="text-center text-xs text-sky-300">✓ {t('combat.yourClass')}</p> : (
+            {c.current === x.key ? <p className="text-center text-xs text-sky-300"><Glyph e="✓" /> {t('combat.yourClass')}</p> : (
               <button type="button" className="system-button w-full" disabled={!c.canChoose} onClick={() => setPick(x)}>{c.current ? t('combat.switchClass') : t('combat.awaken')}</button>
             )}
           </article>
         ))}
       </div>
       {pick && (
-        <SystemWindow modal title={`${pick.icon} ${loc(pick.name, i18n.language)}`} onClose={() => setPick(null)}
+        <SystemWindow modal title={`${loc(pick.name, i18n.language)}`} onClose={() => setPick(null)}
           actions={<><button type="button" className="system-button-ghost" onClick={() => setPick(null)}>{t('common.cancel')}</button><button type="button" className="system-button" disabled={awaken.isPending} onClick={() => awaken.mutate(pick.key)}>{t('combat.confirmAwaken')}</button></>}>
           <p className="text-sm text-slate-200">{c.current ? t('combat.switchWarn', { cost: c.changeCost, have: c.diamonds }) : t('combat.awakenWarn')}</p>
         </SystemWindow>
@@ -304,7 +305,7 @@ function SkillsTab() {
   return (
     <div className="space-y-4">
       <div className="system-card flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="text-amber-200">✦ {t('combat.freePoints', { n: tree.free })}</span>
+        <span className="text-amber-200"><Glyph e="✦" /> {t('combat.freePoints', { n: tree.free })}</span>
         <span className="text-xs text-slate-400">{t('combat.pointSources', { level: tree.sources.level, rank: tree.sources.rank, boss: tree.sources.boss })}</span>
       </div>
       <section className="system-card space-y-2" aria-label={t('combat.battleOrder')}>
@@ -315,7 +316,7 @@ function SkillsTab() {
               const s = tree.skills.find((x) => x.key === k)
               return (
                 <li key={k} className="flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-xs">
-                  <span>{i + 1}. {s?.icon} {s ? loc(s.name, i18n.language) : k}</span>
+                  <span>{i + 1}. <Glyph e={s?.icon} /> {s ? loc(s.name, i18n.language) : k}</span>
                   <button type="button" className="px-1 text-slate-400" aria-label={t('combat.moveUp')} disabled={i === 0} onClick={() => equip.mutate(moveSkill(tree.equipped, k, -1))}>↑</button>
                   <button type="button" className="px-1 text-slate-400" aria-label={t('combat.moveDown')} disabled={i === tree.equipped.length - 1} onClick={() => equip.mutate(moveSkill(tree.equipped, k, 1))}>↓</button>
                 </li>
@@ -344,14 +345,14 @@ function SkillCard({ s, busy, canEquip, onLearn, onToggle }: { s: Skill; busy: b
   return (
     <article className={`system-card space-y-1 ${s.level > 0 ? 'border-sky-400/60' : 'opacity-90'}`}>
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-100">{s.icon} {loc(s.name, i18n.language)}</h3>
+        <h3 className="text-sm font-semibold text-slate-100"><Glyph e={s.icon} /> {loc(s.name, i18n.language)}</h3>
         <span className="text-xs text-slate-400 tabular-nums">{s.level}/{s.maxLevel}</span>
       </div>
       <p className="text-[11px] text-slate-400">{t(`combat.skillKind.${s.kind}`)}{active && ` · ${t(`combat.effect.${s.effect}`)} · ${s.mpCost} MP · ${t('combat.cooldown', { n: s.cooldown })}`} · T{s.tier}</p>
       <p className="text-xs text-slate-300">{loc(s.description, i18n.language)}</p>
       {active && <p className="text-xs text-emerald-300">{s.level > 0 ? `${Math.round(s.amount)} → ` : ''}{Math.round(s.nextAmount)}</p>}
       {!active && effects.length > 0 && <p className="text-xs text-emerald-300">{effects.join(' · ')} / Lv</p>}
-      {s.blocked && s.blocked !== 'SKILL_POINTS' && s.blocked !== 'SKILL_MAX' && <p className="text-[11px] text-amber-300">🔒 {t(`errors.${s.blocked}`, { level: s.minLevel })}</p>}
+      {s.blocked && s.blocked !== 'SKILL_POINTS' && s.blocked !== 'SKILL_MAX' && <p className="text-[11px] text-amber-300"><Glyph e="🔒" /> {t(`errors.${s.blocked}`, { level: s.minLevel })}</p>}
       <div className="flex gap-2 pt-1">
         <button type="button" className="system-button flex-1 px-2 py-1 text-xs" disabled={!!s.blocked || busy} onClick={onLearn}>{s.level === 0 ? t('combat.learn') : t('combat.upgrade')}</button>
         {active && s.level > 0 && (
@@ -373,13 +374,13 @@ function TitlesTab() {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {q.data.titles.map((x) => (
         <article key={x.key} className={`system-card space-y-1 ${x.unlocked ? '' : 'opacity-50'} ${x.active ? 'border-amber-300' : ''}`}>
-          <h3 className="font-semibold text-amber-100">{x.icon} «{loc(x.name, i18n.language)}»</h3>
+          <h3 className="font-semibold text-amber-100"><Glyph e={x.icon} /> «{loc(x.name, i18n.language)}»</h3>
           <p className="text-xs text-slate-300">{loc(x.description, i18n.language)}</p>
           <p className="text-xs text-emerald-300">{[...Object.entries(x.stats).map(([k, v]) => `${k} +${v}`), ...Object.entries(x.bonuses).map(([k, v]) => `${t(`progress.derived.${k}`, { defaultValue: k })} +${v}`)].join(' · ')}</p>
           {x.unlocked ? (
             <button type="button" className={x.active ? 'system-button-ghost w-full text-xs' : 'system-button w-full text-xs'} disabled={set.isPending}
               onClick={() => set.mutate(x.active ? null : x.key)}>{x.active ? t('combat.removeTitle') : t('combat.wearTitle')}</button>
-          ) : <p className="text-xs text-slate-500">🔒 {t(`combat.unlock.${x.unlock}`, { value: x.value })}</p>}
+          ) : <p className="text-xs text-slate-500"><Glyph e="🔒" /> {t(`combat.unlock.${x.unlock}`, { value: x.value })}</p>}
         </article>
       ))}
     </div>
@@ -406,7 +407,7 @@ function CodexTab() {
             {c.entries.map((e) => (
               <li key={e.key} title={e.found ? loc(e.name, i18n.language) : '???'}
                 className={`flex flex-col items-center rounded border p-1 text-center ${e.found ? 'border-slate-600' : 'border-slate-800 opacity-40'}`}>
-                <span className={`text-2xl ${e.found ? '' : 'brightness-0'}`} aria-hidden>{e.icon}</span>
+                <span className={`text-2xl ${e.found ? '' : 'brightness-0'}`} aria-hidden><Glyph e={e.icon} /></span>
                 <span className="text-[10px] leading-tight text-slate-300">{e.found ? loc(e.name, i18n.language) : '???'}</span>
               </li>
             ))}
@@ -429,7 +430,7 @@ function HistoryTab({ onBattle }: { onBattle: (b: Battle) => void }) {
     <ul className="space-y-2">
       {q.data.map((b) => (
         <li key={b.id} className="system-card flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span>{b.icon} {loc(b.name, i18n.language)} <span className="text-xs text-slate-400">· {new Date(b.createdAt).toLocaleString(i18n.language)}</span></span>
+          <span><Glyph e={b.icon} /> {loc(b.name, i18n.language)} <span className="text-xs text-slate-400">· {new Date(b.createdAt).toLocaleString(i18n.language)}</span></span>
           <span className="flex items-center gap-2">
             <span className={b.won ? 'text-emerald-300' : 'text-red-300'}>{b.won ? t('combat.victory') : t('combat.defeat')}</span>
             <button type="button" className="system-button-ghost px-2 py-0.5 text-xs" onClick={() => open.mutate(b.id)}>▶ {t('combat.replay')}</button>

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -30,7 +31,7 @@ export function MarketPage() {
     <div className="mx-auto max-w-6xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold tracking-widest text-sky-200 uppercase">{t('economy.market')}</h1>
-        <div className="flex flex-wrap items-center gap-3"><Wallet gold={m.gold} diamonds={m.diamonds} /><Link to="/inventory" className="system-button-ghost px-3 py-1 text-sm">🎒 {t('economy.inventory')}</Link></div>
+        <div className="flex flex-wrap items-center gap-3"><Wallet gold={m.gold} diamonds={m.diamonds} /><Link to="/inventory" className="system-button-ghost px-3 py-1 text-sm"><Glyph e="🎒" /> {t('economy.inventory')}</Link></div>
       </div>
       <p className="text-xs text-slate-400">
         {t('economy.noRealMoney')}
@@ -40,7 +41,7 @@ export function MarketPage() {
       {m.rotation.length > 0 && (
         <section className="system-card space-y-2 border-amber-400/40" aria-label={t('economy.rotation.title')}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm tracking-widest text-amber-200 uppercase">⏳ {t('economy.rotation.title')} <span className="text-emerald-300">−%{Math.round(m.rotationDiscount * 100)}</span></h2>
+            <h2 className="text-sm tracking-widest text-amber-200 uppercase"><Glyph e="⏳" /> {t('economy.rotation.title')} <span className="text-emerald-300">−%{Math.round(m.rotationDiscount * 100)}</span></h2>
             <Countdown resetsAt={m.resetsAt} onDone={() => void market.refetch()} />
           </div>
           <OfferGrid offers={m.rotation} market={m} onPick={setSelected} />
@@ -85,11 +86,11 @@ function OfferGrid({ offers, market, onPick }: { offers: Offer[]; market: Market
               className={`relative flex h-full w-full flex-col items-center gap-1 rounded border-2 bg-slate-900/60 p-2 text-center transition hover:brightness-125 ${rarityIndex(o.item.rarity) >= 3 ? 'rarity-glow' : ''} ${block === 'locked' || block === 'owned' || block === 'limit' ? 'opacity-55' : ''}`}
               style={{ borderColor: rarityColor(o.item.rarity), '--rarity': rarityColor(o.item.rarity) } as React.CSSProperties}>
               {cut > 0 && <span className="absolute top-1 right-1 rounded bg-emerald-500/90 px-1 text-[10px] font-bold text-slate-950">−%{cut}</span>}
-              <span className="text-3xl" aria-hidden>{o.item.icon}</span>
+              <span className="text-3xl" aria-hidden><Glyph e={o.item.icon} /></span>
               <span className="text-xs leading-tight text-slate-100">{loc(o.item.name, i18n.language)}{o.quantity > 1 && ` ×${o.quantity}`}</span>
               <RarityLabel rarity={o.item.rarity} />
               <span className="text-xs"><PriceTag price={o.price} short /></span>
-              {block === 'locked' && <span className="text-[10px] text-red-300">🔒 {t('economy.minLevel', { level: o.minLevel })}</span>}
+              {block === 'locked' && <span className="text-[10px] text-red-300"><Glyph e="🔒" /> {t('economy.minLevel', { level: o.minLevel })}</span>}
               {block === 'owned' && <span className="text-[10px] text-emerald-300">{t('economy.owned')}</span>}
               {block === 'limit' && <span className="text-[10px] text-amber-300">{t('economy.soldOutToday')}</span>}
               {o.dailyLimit > 0 && block !== 'limit' && <span className="text-[10px] text-slate-400">{t('economy.dailyLimit', { left: o.dailyLimit - o.boughtToday, max: o.dailyLimit })}</span>}
@@ -126,7 +127,7 @@ function BuyWindow({ offer, market, onTry, onClose }: { offer: Offer; market: Ma
       </>}>
       <div className="space-y-3 text-sm">
         <div className="flex items-start gap-3">
-          <span className="rounded border-2 p-2 text-4xl" style={{ borderColor: rarityColor(item.rarity) }} aria-hidden>{item.icon}</span>
+          <span className="rounded border-2 p-2 text-4xl" style={{ borderColor: rarityColor(item.rarity) }} aria-hidden><Glyph e={item.icon} /></span>
           <div className="space-y-0.5">
             <RarityLabel rarity={item.rarity} />
             <p className="text-xs text-slate-400">{t(`economy.kinds.${item.kind}`)}{item.slot && ` · ${t(`economy.slots.${item.slot}`)}`}{offer.quantity > 1 && ` · ×${offer.quantity}`}</p>
@@ -139,7 +140,7 @@ function BuyWindow({ offer, market, onTry, onClose }: { offer: Offer; market: Ma
         {item.companion && <p className="text-emerald-300">{companionText(item.companion, t)}</p>}
         {item.kind === 'Chest' && <ChestOddsTable itemKey={item.key} />}
         {item.kind === 'Cosmetic' && <p className="text-xs text-slate-400">{t('economy.cosmeticNote')}</p>}
-        {item.look && <button type="button" className="system-button-ghost" onClick={onTry}>👁️ {t('economy.tryOn.button')}</button>}
+        {item.look && <button type="button" className="system-button-ghost" onClick={onTry}><Glyph e="👁" /> {t('economy.tryOn.button')}</button>}
         {stackable && !block && (
           <label className="flex items-center gap-2">
             {t('economy.count')}
@@ -147,7 +148,7 @@ function BuyWindow({ offer, market, onTry, onClose }: { offer: Offer; market: Ma
               onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(e.target.value) || 1)))} />
           </label>
         )}
-        {block === 'locked' && <p className="text-red-300">🔒 {t('economy.minLevel', { level: offer.minLevel })}</p>}
+        {block === 'locked' && <p className="text-red-300"><Glyph e="🔒" /> {t('economy.minLevel', { level: offer.minLevel })}</p>}
         {block === 'owned' && <p className="text-emerald-300">{t('economy.owned')}</p>}
         {block === 'limit' && <p className="text-amber-300">{t('economy.soldOutToday')}</p>}
         {!affordable && !block && <p className="text-red-300">{t('economy.notEnough')}</p>}

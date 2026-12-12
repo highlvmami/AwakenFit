@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { ShareCardButton } from '../social/ShareCard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -57,10 +58,10 @@ export function HistoryPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-3">
       <h1 className="text-xl font-bold tracking-[0.2em] text-sky-200 uppercase">{t('training.history.title')}</h1>
-      {pending > 0 && <p className="system-card border-amber-400/50 text-sm text-amber-200">⏳ {t('training.history.pending', { count: pending })}</p>}
+      {pending > 0 && <p className="system-card border-amber-400/50 text-sm text-amber-200"><Glyph e="⏳" /> {t('training.history.pending', { count: pending })}</p>}
       {failed.length > 0 && (
         <div className="system-card border-red-400/50 text-sm text-red-200">
-          {failed.map((f) => <p key={f.clientId}>✕ {t(`errors.${f.code}`, { defaultValue: f.message, message: f.message })}</p>)}
+          {failed.map((f) => <p key={f.clientId}><Glyph e="✕" /> {t(`errors.${f.code}`, { defaultValue: f.message, message: f.message })}</p>)}
           <button type="button" className="mt-1 text-xs underline" onClick={clearFailed}>{t('common.close')}</button>
         </div>
       )}
@@ -75,7 +76,7 @@ export function HistoryPage() {
             <SwipeRow key={w.id} label={t('common.delete')} onSwipe={() => remove.mutate(w.id)}>
             <div className="system-card flex items-center justify-between gap-3">
               <Link to={`/history/${w.id}`} className="min-w-0 flex-1">
-                <p className="font-semibold">{sport?.icon} {sport ? loc(sport.name, lang) : '…'} <StatusBadge w={w} /></p>
+                <p className="font-semibold"><Glyph e={sport?.icon} /> {sport ? loc(sport.name, lang) : '…'} <StatusBadge w={w} /></p>
                 <p className="text-xs text-slate-400">
                   {new Date(w.startedAt).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })} · {formatDuration(w.durationSeconds)}
                   {sets > 0 && ` · ${t('training.setsLogged', { count: sets })}`}
@@ -142,7 +143,7 @@ export function WorkoutDetailPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-3">
       <header className="system-card">
-        <h1 className="text-xl font-bold">{sport?.icon} {sport ? loc(sport.name, lang) : ''} <StatusBadge w={w} /></h1>
+        <h1 className="text-xl font-bold"><Glyph e={sport?.icon} /> {sport ? loc(sport.name, lang) : ''} <StatusBadge w={w} /></h1>
         <p className="text-sm text-slate-400">{new Date(w.startedAt).toLocaleString(lang, { dateStyle: 'full', timeStyle: 'short' })}</p>
         <dl className="mt-2 grid grid-cols-2 gap-1 text-sm sm:grid-cols-4">
           <dt className="text-slate-400">{t('training.duration')}</dt><dd>{formatDuration(w.durationSeconds)}</dd>
@@ -155,10 +156,10 @@ export function WorkoutDetailPage() {
           <dt className="text-slate-400">{t('training.cooldownDone')}</dt><dd>{w.cooldownDone ? '✓' : '—'}</dd>
         </dl>
         {w.reviewReason && <p className="mt-2 text-xs text-amber-200">{t(`training.reviewReason.${w.reviewReason}`, { defaultValue: w.reviewReason })}</p>}
-        {w.notes && <p className="mt-2 whitespace-pre-wrap text-sm">📝 {w.notes}</p>}
+        {w.notes && <p className="mt-2 whitespace-pre-wrap text-sm"><Glyph e="📝" /> {w.notes}</p>}
         <WeatherBadge weather={w.weather} bonusKey={w.weatherBonusKey} />
-        {w.cameraVerified && <p className="mt-1 text-xs text-emerald-300">📷 {t('advanced.camera.verified')}</p>}
-        {w.taggedFromWorkoutId && <p className="mt-1 text-xs text-sky-300">🤝 {t('compete.tags.copy')}</p>}
+        {w.cameraVerified && <p className="mt-1 text-xs text-emerald-300"><Glyph e="📷" /> {t('advanced.camera.verified')}</p>}
+        {w.taggedFromWorkoutId && <p className="mt-1 text-xs text-sky-300"><Glyph e="🤝" /> {t('compete.tags.copy')}</p>}
       </header>
       {w.reward && <RewardCard reward={w.reward} />}
       {w.hasRoute && <WorkoutRoute workoutId={w.id} />}
@@ -174,7 +175,7 @@ export function WorkoutDetailPage() {
                   {s.durationSeconds ? ` ${formatDuration(s.durationSeconds)}` : ''}{s.distanceMeters ? ` ${s.distanceMeters} m` : ''}{s.rpe ? ` · RPE ${s.rpe}` : ''}</li>
               ))}
             </ol>
-            {e.notes && <p className="mt-1 text-xs text-amber-200/80">📝 {e.notes}</p>}
+            {e.notes && <p className="mt-1 text-xs text-amber-200/80"><Glyph e="📝" /> {e.notes}</p>}
           </section>
         )
       })}
@@ -217,7 +218,7 @@ function RewardCard({ reward }: { reward: RewardSummary }) {
       )}
       {reward.records.length > 0 && (
         <ul className="mt-2 text-sm text-amber-100">
-          {reward.records.map((r, i) => <li key={i}>🏆 {t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) })} <ShareCardButton kind="record" detail={`${name(r.kind, r.sourceId)} · ${t(`progress.records.types.${r.type}`)}`} className="system-button-ghost ml-1 px-2 py-0 text-xs" /></li>)}
+          {reward.records.map((r, i) => <li key={i}><Glyph e="🏆" /> {t('progress.reward.record', { name: name(r.kind, r.sourceId), type: t(`progress.records.types.${r.type}`) })} <ShareCardButton kind="record" detail={`${name(r.kind, r.sourceId)} · ${t(`progress.records.types.${r.type}`)}`} className="system-button-ghost ml-1 px-2 py-0 text-xs" /></li>)}
         </ul>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,12 +40,12 @@ export function QuickAddFab() {
           actions={<button type="button" className="system-button-ghost" onClick={() => { setOpen(false); navigate('/train') }}>{t('training.allOptions')}</button>}>
           {last && lastSport && (
             <button type="button" className="system-button w-full" onClick={() => { set(draftFromWorkout(last, lastSport)); go() }}>
-              ↻ {t('training.repeatLast')} · {lastSport.icon} {loc(lastSport.name, i18n.language)}
+              ↻ {t('training.repeatLast')} · <Glyph e={lastSport.icon} /> {loc(lastSport.name, i18n.language)}
             </button>
           )}
           <div className="grid grid-cols-2 gap-2 pt-2">
             {(recent.length ? recent : (sports.data ?? []).slice(0, 6)).map((s) => (
-              <button key={s.id} type="button" className="system-button-ghost" onClick={() => start(s)}>{s.icon} {loc(s.name, i18n.language)}</button>
+              <button key={s.id} type="button" className="system-button-ghost" onClick={() => start(s)}><Glyph e={s.icon} /> {loc(s.name, i18n.language)}</button>
             ))}
           </div>
         </SystemWindow>

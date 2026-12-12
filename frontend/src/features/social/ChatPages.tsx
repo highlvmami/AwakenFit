@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +19,7 @@ import type { Message, MessagePage } from './types'
 /** Spec — said on the chat screens and at registration; never "end-to-end". */
 export function ChatNotice() {
   const { t } = useTranslation()
-  return <p className="rounded-sm border border-amber-400/30 bg-amber-400/5 px-3 py-2 text-xs text-amber-100/90">🔐 {t('social.chat.notice')}</p>
+  return <p className="rounded-sm border border-amber-400/30 bg-amber-400/5 px-3 py-2 text-xs text-amber-100/90"><Glyph e="🔐" /> {t('social.chat.notice')}</p>
 }
 
 export function ChatListPage() {
@@ -149,7 +150,7 @@ export function ChatPage() {
               <div className={`group flex items-end gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
                 {!mine && !m.removed && (
                   <button type="button" className="order-2 text-xs text-slate-600 opacity-60 hover:text-red-300 group-hover:opacity-100" title={t('social.chat.report')}
-                    aria-label={t('social.chat.report')} onClick={() => setReport(m)}>⚑</button>
+                    aria-label={t('social.chat.report')} onClick={() => setReport(m)}><Glyph e="⚑" /></button>
                 )}
                 <p className={`max-w-[80%] rounded-lg px-3 py-1.5 text-sm break-words whitespace-pre-wrap ${m.removed ? 'italic text-slate-500 border border-slate-700'
                   : mine ? 'bg-sky-500/25 text-sky-50 border border-sky-400/40' : 'bg-slate-800/80 text-slate-100 border border-slate-700'}`}>

@@ -630,7 +630,7 @@
     },
     "userMotivation": {
       "title": "{{name}} · görevler",
-      "summary": "🪙 {{gold}} · 💎 {{diamonds}} · seri {{streak}} (en uzun {{longest}}) · {{achievements}} rozet · {{rerolls}} yeniden çekim",
+      "summary": "Altın {{gold}} · Elmas {{diamonds}} · seri {{streak}} (en uzun {{longest}}) · {{achievements}} rozet · {{rerolls}} yeniden çekim",
       "openQuests": "Açık görevler",
       "clearPenalty": "Ceza zindanını kaldır",
       "reroll": "Bugünün görevlerini yeniden çek",
@@ -1015,6 +1015,15 @@
       "eventList": "Etkinlikler",
       "confirmDelete": "Silinsin mi? (Başlamış olanlar silinemez.)",
       "seasonsHelp": "Sezon kartı sınırları ve prestij (gereken seviye, en fazla prestij, XP bonusu, ödül)."
+    },
+    "nav": {
+      "search": "Menüde ara",
+      "overview": "Genel",
+      "people": "Kullanıcılar ve destek",
+      "training": "Antrenman içeriği",
+      "game": "Oyun",
+      "system": "Sistem",
+      "none": "Sonuç yok"
     }
   },
   "errors": {
@@ -2127,7 +2136,7 @@
     "unequip": "Çıkar",
     "use": "Kullan",
     "used": "{{name}} kullanıldı",
-    "sell": "Sat (🪙 {{gold}})",
+    "sell": "Sat ({{gold}} altın)",
     "sellCount": "Satılacak adet",
     "buy": "Satın al",
     "bought": "{{name}} alındı",
@@ -2255,7 +2264,7 @@
     "system": "SİSTEM",
     "accept": "Kabul et",
     "tabs": {
-      "battle": "Kapılar",
+      "battle": "Zindanlar",
       "class": "Sınıf",
       "skills": "Yetenekler",
       "titles": "Unvanlar",

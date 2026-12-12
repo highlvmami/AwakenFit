@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -115,9 +116,9 @@ export function AdminSports() {
           <tbody>
             {q.data?.map((s) => (
               <tr key={s.id} className={s.isActive ? '' : 'opacity-50'}>
-                <td>{s.icon}</td><td>{loc(s.name, i18n.language)}<div className="text-xs text-slate-500">{s.key}</div></td><td>{s.loggingMode}</td>
+                <td><Glyph e={s.icon} /></td><td>{loc(s.name, i18n.language)}<div className="text-xs text-slate-500">{s.key}</div></td><td>{s.loggingMode}</td>
                 <td className="text-xs">{Object.entries(s.statWeights).map(([k, v]) => `${k} ${v}`).join(', ')}</td>
-                <td className="text-xs">{s.requiresPhoto && '📷 '}{s.tracksDistance && '📏 '}{s.isOutdoor && '🌳'}</td>
+                <td className="text-xs">{s.requiresPhoto && <><Glyph e="📷" /> </>}{s.tracksDistance && <><Glyph e="📏" /> </>}{s.isOutdoor && <Glyph e="🌳" />}</td>
                 <td><button type="button" className="system-button-ghost px-2 py-1 text-xs" onClick={() => { const { id, ...v } = s; setEdit({ id, v }) }}>{t('admin.edit')}</button></td>
               </tr>
             ))}
@@ -237,7 +238,7 @@ export function AdminTemplates() {
                   <label className="w-20">{t('admin.training.group')}<input className="system-input" value={it.groupKey ?? ''} onChange={(e) => setItem(i, { groupKey: e.target.value || null })} /></label>
                   <label className="w-28">{t('admin.training.groupType')}<select className="system-input" value={it.groupType} onChange={(e) => setItem(i, { groupType: e.target.value as TemplateItem['groupType'] })}>
                     <option>None</option><option>Superset</option><option>Circuit</option></select></label>
-                  <button type="button" className="system-button-ghost px-2 py-1" onClick={() => setEdit({ ...edit, v: { ...edit.v, items: edit.v.items.filter((_, j) => j !== i) } })}>✕</button>
+                  <button type="button" className="system-button-ghost px-2 py-1" onClick={() => setEdit({ ...edit, v: { ...edit.v, items: edit.v.items.filter((_, j) => j !== i) } })}><Glyph e="✕" /></button>
                 </div>
               ))}
               <button type="button" className="system-button-ghost px-3 py-1" onClick={() => setEdit({ ...edit, v: { ...edit.v, items: [...edit.v.items, blankItem()] } })}>＋ {t('training.addExercise')}</button>
@@ -308,7 +309,7 @@ export function AdminReviews() {
     mutationFn: ({ id, ok }: { id: string; ok: boolean }) => ok ? adminTraining.approve(id) : adminTraining.reject(id, window.prompt(t('admin.reviewsForm.reason')) ?? ''),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['admin', 'reviews'] }); notify({ title: t('common.saved'), variant: 'success' }) },
   })
-  const sportName = (id: string) => { const s = sports.data?.find((x) => x.id === id); return s ? `${s.icon} ${loc(s.name, i18n.language)}` : '' }
+  const sportName = (id: string) => { const s = sports.data?.find((x) => x.id === id); return s ? `${loc(s.name, i18n.language)}` : '' }
   return (
     <div>
       <PageTitle>{t('admin.reviews')}</PageTitle>
@@ -325,7 +326,7 @@ export function AdminReviews() {
             <p className="font-semibold">{sportName(r.sportId)} · {r.userName}</p>
             <p className="text-xs text-slate-400">{new Date(r.startedAt).toLocaleString(i18n.language)} · {formatDuration(r.durationSeconds)}{r.intensity ? ` · ${t(`training.intensity.${r.intensity}`)}` : ''}</p>
             {r.reason && <p className="text-amber-200">{t(`training.reviewReason.${r.reason}`, { defaultValue: r.reason })}</p>}
-            {r.notes && <p className="text-slate-300">📝 {r.notes}</p>}
+            {r.notes && <p className="text-slate-300"><Glyph e="📝" /> {r.notes}</p>}
             <div className="grid grid-cols-2 gap-2">
               {r.photoId && <figure><AuthImage path={`/api/photos/${r.photoId}`} alt={t('admin.reviewsForm.photo')} className="w-full rounded-sm" /><figcaption className="text-xs text-slate-500">{t('admin.reviewsForm.photo')}</figcaption></figure>}
               {r.similarToPhotoId && <figure><AuthImage path={`/api/photos/${r.similarToPhotoId}`} alt={t('admin.reviewsForm.similar')} className="w-full rounded-sm" /><figcaption className="text-xs text-slate-500">{t('admin.reviewsForm.similar')}</figcaption></figure>}

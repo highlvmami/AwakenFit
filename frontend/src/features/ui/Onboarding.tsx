@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -136,7 +137,7 @@ export function Onboarding({ startAt, onDone }: { startAt: OnboardingStep; onDon
                   <button key={s.id} type="button" aria-pressed={on} disabled={!on && favorites.length >= 5}
                     onClick={() => setFavorites(on ? favorites.filter((x) => x !== s.id) : [...favorites, s.id])}
                     className={`rounded-sm border px-2 py-1 text-sm ${on ? 'border-sky-300 bg-sky-400/15 text-sky-100' : 'border-slate-600 text-slate-300'} disabled:opacity-40`}>
-                    {s.icon} {loc(s.name, i18n.language)}
+                    <Glyph e={s.icon} /> {loc(s.name, i18n.language)}
                   </button>
                 )
               })}
@@ -175,7 +176,7 @@ export function Onboarding({ startAt, onDone }: { startAt: OnboardingStep; onDon
             <ul className="grid gap-3">
               {(['train', 'stats', 'quests', 'level'] as const).map((k, i) => (
                 <li key={k} className="flex gap-3 animate-awaken-rise" style={{ animationDelay: `${i * 150}ms` }}>
-                  <span className="text-2xl" aria-hidden>{({ train: '🏋️', stats: '📈', quests: '📜', level: '⬆️' } as const)[k]}</span>
+                  <span className="text-2xl" aria-hidden><Glyph e={({ train: '🏋', stats: '📈', quests: '📜', level: '⬆' } as const)[k]} /></span>
                   <span>
                     <span className="block font-semibold text-sky-100">{t(`onboarding.system.${k}.title`)}</span>
                     <span className="text-sm text-slate-400">{t(`onboarding.system.${k}.body`)}</span>

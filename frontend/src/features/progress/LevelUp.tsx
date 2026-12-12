@@ -99,12 +99,12 @@ export function announceEarned(earned: Earned[] | null | undefined, t: TFunction
   if (!earned?.length) return
   const lang = i18n.language
   earned.forEach((e, i) => {
-    const parts = rewardParts(e.reward, t('progress.xp'), t('progress.pointsShort'))
+    const parts = rewardParts(e.reward, t('progress.xp'), t('progress.pointsShort'), t('quests.gold'), t('quests.diamonds'))
     window.setTimeout(() => {
       void haptic(e.kind === 'achievement' ? 'chest' : 'quest')
       notify({
         variant: 'success',
-        title: `${e.icon} ${t(`quests.earned.${e.kind}`, { defaultValue: t('quests.earned.quest') })}`,
+        title: `${t(`quests.earned.${e.kind}`, { defaultValue: t('quests.earned.quest') })}`,
         message: [e.kind === 'streak' ? t('quests.earned.streakDays', { n: e.detail }) : loc(e.name, lang),
           e.kind === 'achievement' && e.detail ? t(`quests.tiers.${e.detail}`) : null, parts.join(' · ')].filter(Boolean).join('\n'),
         duration: 7000,

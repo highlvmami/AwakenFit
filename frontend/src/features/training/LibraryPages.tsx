@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -92,10 +93,10 @@ export function ExerciseDetailPage() {
             {history.data && history.data.bestE1rm > 0 && <span className="text-sm">{t('training.history.best')}: <b>{toDisplayWeight(history.data.bestE1rm, unit)} {weightLabel(unit)}</b></span>}
           </div>
           <E1rmChart points={history.data?.sessions ?? []} unit={unit} />
-          {e.tracking === 'WeightReps' && <button type="button" className="system-button-ghost mt-2 px-3 py-1 text-sm" onClick={() => setPlates(true)}>⚖ {t('training.plates.title')}</button>}
+          {e.tracking === 'WeightReps' && <button type="button" className="system-button-ghost mt-2 px-3 py-1 text-sm" onClick={() => setPlates(true)}><Glyph e="⚖" /> {t('training.plates.title')}</button>}
         </section>
       )}
-      {history.data?.lastNote && <p className="system-card text-sm text-amber-200">📝 {history.data.lastNote}</p>}
+      {history.data?.lastNote && <p className="system-card text-sm text-amber-200"><Glyph e="📝" /> {history.data.lastNote}</p>}
       {plates && <PlateCalculator initialKg={history.data?.sessions.at(-1)?.bestWeightKg ?? null} onClose={() => setPlates(false)} />}
       <Link to="/library" className="system-button-ghost self-center">{t('training.library.title')}</Link>
     </div>

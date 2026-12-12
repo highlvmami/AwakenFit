@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { ShareCardButton } from '../social/ShareCard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,11 +41,11 @@ export function Chance({ value }: { value: number }) {
 
 export function RewardLine({ reward }: { reward: Reward | null | undefined }) {
   const { t } = useTranslation()
-  const parts = rewardParts(reward, t('progress.xp'), t('progress.pointsShort'))
+  const parts = rewardParts(reward, t('progress.xp'), t('progress.pointsShort'), t('quests.gold'), t('quests.diamonds'))
   const items = Object.entries(reward?.items ?? {})
   if (parts.length === 0 && items.length === 0) return null
   return (
-    <p className="text-xs text-amber-200">🎁 {[...parts, ...items.map(([k, n]) => `${t(`combat.items.${k}`, { defaultValue: k })} ×${n}`)].join(' · ')}</p>
+    <p className="text-xs text-amber-200"><Glyph e="🎁" /> {[...parts, ...items.map(([k, n]) => `${t(`combat.items.${k}`, { defaultValue: k })} ×${n}`)].join(' · ')}</p>
   )
 }
 
@@ -53,7 +54,7 @@ export function RequirementLine({ req }: { req: Requirement }) {
   const label = useMetricLabel()
   return (
     <p className={`text-xs ${req.met ? 'text-emerald-300' : 'text-slate-300'}`}>
-      {req.met ? '✓' : '🏋️'} {label(req.metric, req.filter)}: {progressText(req.progress, req.target)}
+      <Glyph e={req.met ? '✓' : '🏋'} /> {label(req.metric, req.filter)}: {progressText(req.progress, req.target)}
       {req.days > 1 && <span className="text-slate-400"> · {t('combat.lastDays', { n: req.days })}</span>}
     </p>
   )
@@ -63,7 +64,7 @@ export function UnitChip({ unit, hp, defeated, enraged, active }: { unit: Unit; 
   const { i18n } = useTranslation()
   return (
     <div className={`flex min-w-24 flex-1 flex-col items-center gap-1 rounded border p-2 transition ${defeated ? 'opacity-30 grayscale' : ''} ${active ? 'combat-hit border-red-400' : unit.boss ? 'border-amber-400/70' : 'border-slate-700'} ${enraged ? 'combat-enraged' : ''}`}>
-      <span className={unit.boss ? 'text-4xl' : 'text-3xl'} aria-hidden>{unit.icon}</span>
+      <span className={unit.boss ? 'text-4xl' : 'text-3xl'} aria-hidden><Glyph e={unit.icon} /></span>
       <span className="text-center text-[11px] leading-tight text-slate-100">{loc(unit.name, i18n.language)}</span>
       <Bar value={hp ?? unit.maxHp} max={unit.maxHp} color={enraged ? 'bg-orange-500' : 'bg-red-500'} thin />
     </div>
@@ -116,7 +117,7 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
   const heroHit = last && last.target === 'hero' && last.action === 'Attack'
 
   return (
-    <SystemWindow modal title={`${battle.icon} ${loc(battle.name, i18n.language)}`} onClose={onClose} className="max-w-2xl!"
+    <SystemWindow modal title={`${loc(battle.name, i18n.language)}`} onClose={onClose} className="max-w-2xl!"
       actions={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex gap-1" role="group" aria-label={t('combat.speed')}>
@@ -140,7 +141,7 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
         </div>
         <div className={`system-card space-y-1 ${heroHit ? 'combat-hit' : ''}`}>
           <div className="flex items-center gap-2">
-            <span className="text-2xl" aria-hidden>🗡️</span>
+            <span className="text-2xl" aria-hidden><Glyph e="🗡" /></span>
             <span className="font-semibold text-sky-100">{t('combat.you')}</span>
             {battle.hero.rank && <RankBadge rank={battle.hero.rank} size="sm" />}
           </div>
@@ -178,7 +179,7 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
         {done && (
           <div className={`rounded border-2 p-3 text-center ${battle.won ? 'border-emerald-400 bg-emerald-500/10' : 'border-red-500 bg-red-500/10'}`} role="status">
             <p className={`text-2xl font-black tracking-widest ${battle.won ? 'text-emerald-300' : 'text-red-300'}`}>{battle.won ? t('combat.victory') : t('combat.defeat')}</p>
-            <p className="text-xs text-slate-300">{t('combat.turns', { n: battle.turns })}{battle.hpPotionsUsed + battle.mpPotionsUsed > 0 && ` · 🧪 ${battle.hpPotionsUsed + battle.mpPotionsUsed}`}</p>
+            <p className="text-xs text-slate-300">{t('combat.turns', { n: battle.turns })}{battle.hpPotionsUsed + battle.mpPotionsUsed > 0 && ` · ${t('combat.potions')} ${battle.hpPotionsUsed + battle.mpPotionsUsed}`}</p>
             {battle.rankUp && <p className="mt-2 flex items-center gap-2 text-lg font-bold text-amber-200">{t('combat.rankUp', { rank: battle.rankUp })} <ShareCardButton kind="rank" className="system-button-ghost px-2 py-0.5 text-xs" /></p>}
             {battle.won && battle.reward && (
               <div className="mt-2 rounded border border-amber-400/60 bg-amber-400/5 p-2">

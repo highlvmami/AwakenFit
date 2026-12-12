@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -36,20 +37,20 @@ export function HomePage() {
           <p className="text-xs tracking-[0.3em] text-sky-300 uppercase">[{t('home.system')}]</p>
           <h1 className="text-2xl font-bold text-sky-100">{t(`home.greet.${greet}`, { name: user?.userName })}</h1>
         </div>
-        <Link to="/train" className="system-button px-5 py-2">🏋️ {t('home.startWorkout')}</Link>
+        <Link to="/train" className="system-button px-5 py-2"><Glyph e="🏋" /> {t('home.startWorkout')}</Link>
       </header>
 
       {today && <MessageOfDay today={today} />}
       <EventAlert />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t('home.summary')}>
-        <Tile label={t('home.tiles.streak')} value={today ? `🔥 ${today.streak.current}` : '—'}
+        <Tile label={t('home.tiles.streak')} value={today ? `${today.streak.current}` : '—'}
           sub={today ? (today.streak.trainedToday ? t('home.tiles.trainedToday') : t('home.tiles.notYet')) : ''} to="/quests" warn={!!today && !today.streak.trainedToday && today.streak.current > 0} />
         <Tile label={t('home.tiles.xpToday')} value={progress ? `${progress.xpToday}` : '—'} sub={progress ? `/ ${progress.dailyXpCap} XP` : ''} to="/history"
           bar={progress ? [progress.xpToday, progress.dailyXpCap] : undefined} />
         <Tile label={t('home.tiles.rank')} value={combat ? combat.rank : '—'} color={combat ? rankColor(combat.rank) : undefined}
           sub={combat?.nextRank ? t('home.tiles.nextRank', { rank: combat.nextRank }) : ''} to="/combat" />
-        <Tile label={t('home.tiles.quests')} value={today ? `${done} / ${today.daily.length}` : '—'} sub={today?.bonus.available ? `🎁 ${t('quests.bonus.open')}` : ''} to="/quests"
+        <Tile label={t('home.tiles.quests')} value={today ? `${done} / ${today.daily.length}` : '—'} sub={today?.bonus.available ? t('quests.bonus.open') : ''} to="/quests"
           bar={today ? [done, today.daily.length] : undefined} />
       </section>
 
@@ -73,7 +74,7 @@ export function HomePage() {
           <section className="system-card grid grid-cols-2 gap-2" aria-label={t('home.shortcuts')}>
             {[['/combat', '⚔️', 'nav.combat'], ['/character', '🧍', 'nav.character'], ['/inventory', '🎒', 'nav.inventory'], ['/market', '🏪', 'nav.market'], ['/train/plan', '🗺️', 'nav.plan'], ['/quests/report', '📊', 'quests.tabs.report']].map(([to, icon, key]) => (
               <Link key={to} to={to} className="flex flex-col items-center gap-1 rounded-sm border border-slate-700/70 py-3 text-sm text-slate-200 hover:border-sky-400/60 hover:text-sky-100">
-                <span className="text-xl" aria-hidden>{icon}</span>{t(key)}
+                <span className="text-xl text-sky-300" aria-hidden><Glyph e={icon} /></span>{t(key)}
               </Link>
             ))}
           </section>
@@ -106,7 +107,7 @@ function QuestRow({ q, danger }: { q: Quest; danger?: boolean }) {
   const pct = Math.min(q.progress, q.target)
   return (
     <div className={`flex items-center gap-3 rounded-sm border px-3 py-2 ${danger ? 'border-red-500/50 bg-red-500/5' : doneQ ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-700/70'}`}>
-      <span className="text-xl" aria-hidden>{q.icon}</span>
+      <span className="text-xl" aria-hidden><Glyph e={q.icon} /></span>
       <div className="min-w-0 flex-1 space-y-1">
         <p className={`truncate text-sm ${doneQ ? 'text-emerald-200 line-through decoration-emerald-400/50' : danger ? 'text-red-200' : 'text-slate-100'}`}>{loc(q.name, i18n.language)}</p>
         <Bar value={pct} max={Math.max(1, q.target)} label={loc(q.name, i18n.language)} height="h-1" color={danger ? 'red' : 'sky'} />
@@ -125,7 +126,7 @@ function BossCard() {
     <Link to="/combat" className="system-card block space-y-2 hover:border-red-400/60" style={{ borderColor: `${rankColor(b.rank)}66` }}>
       <p className="text-[11px] tracking-widest text-red-300 uppercase">{t('home.boss')}</p>
       <div className="flex items-center gap-3">
-        <span className="text-4xl drop-shadow-[0_0_10px_#ef4444aa]" aria-hidden>{b.icon}</span>
+        <span className="text-4xl drop-shadow-[0_0_10px_#ef4444aa]" aria-hidden><Glyph e={b.icon} /></span>
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-100">{loc(b.name, i18n.language)}</p>
           <p className="text-xs text-slate-400">
@@ -156,7 +157,7 @@ function FriendsActivity() {
           const x = text(i)
           return (
             <li key={i.id} className="flex items-center gap-2 py-2 text-sm">
-              <span aria-hidden>{x.icon}</span>
+              <span aria-hidden><Glyph e={x.icon} /></span>
               <span className="min-w-0 flex-1 truncate"><Link to={`/u/${encodeURIComponent(i.user.userName)}`} className="font-semibold text-sky-200 hover:underline">{i.user.userName}</Link> <span className="text-slate-300">{x.text}</span></span>
             </li>
           )
@@ -181,7 +182,7 @@ function LatestNotifications() {
       <ul className="divide-y divide-slate-800">
         {items.map((n) => (
           <li key={n.id} className={`flex items-start gap-2 py-2 text-sm ${n.read ? 'opacity-70' : ''}`}>
-            <span aria-hidden>{TYPE_ICONS[n.type] ?? '📢'}</span>
+            <span aria-hidden><Glyph e={TYPE_ICONS[n.type] ?? '📢'} /></span>
             <Link to={n.link ?? '/notifications'} className="min-w-0 flex-1">
               <span className="block truncate font-semibold text-slate-100">{n.title}</span>
               <span className="block truncate text-xs text-slate-400">{n.body}</span>

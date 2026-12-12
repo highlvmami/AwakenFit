@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -104,7 +105,8 @@ export function LoginPage() {
           )}
           {demo.data?.enabled && (
             <button type="button" className="system-button-ghost w-full" disabled={busy} onClick={() => void run(opsApi.demoLogin)}>
-              🎮 {t('ops.demo.try')}
+              
+              <Glyph e="🎮" /> {t('ops.demo.try')}
             </button>
           )}
         </form>

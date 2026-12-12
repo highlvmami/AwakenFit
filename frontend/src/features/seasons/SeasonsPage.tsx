@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -72,7 +73,7 @@ function SeasonPass({ progress, ended = false }: { progress: SeasonProgress; end
   const last = s.tiers.length
   const pct = s.xpPerTier > 0 ? Math.min(100, (progress.xpIntoTier / s.xpPerTier) * 100) : 0
   return (
-    <SystemWindow title={`${s.icon} ${loc(s.name, i18n.language)}${ended ? ` — ${t('seasons.ended')}` : ''}`}>
+    <SystemWindow title={`${loc(s.name, i18n.language)}${ended ? ` — ${t('seasons.ended')}` : ''}`}>
       <div className="flex flex-col gap-3 text-sm">
         {loc(s.description, i18n.language) && <p className="text-slate-300">{loc(s.description, i18n.language)}</p>}
         <p className="text-xs text-slate-400">
@@ -88,7 +89,7 @@ function SeasonPass({ progress, ended = false }: { progress: SeasonProgress; end
             const state = progress.claimed.includes(key) ? 'claimed' : progress.claimable.includes(key) ? 'ready' : tier.tier <= progress.tier ? 'ready' : 'locked'
             return (
               <li key={tier.tier} className={`min-w-28 shrink-0 rounded-sm border p-2 text-xs ${state === 'claimed' ? 'border-emerald-500/50 opacity-70' : state === 'ready' ? 'border-amber-400' : 'border-slate-700 opacity-60'}`}>
-                <p className="font-bold">{t('seasons.tierShort', { tier: tier.tier })} {state === 'claimed' ? '✓' : state === 'locked' ? '🔒' : '🎁'}</p>
+                <p className="font-bold">{t('seasons.tierShort', { tier: tier.tier })} <Glyph e={state === 'claimed' ? '✓' : state === 'locked' ? '🔒' : '🎁'} /></p>
                 <RewardLine reward={tier.reward} />
               </li>
             )
@@ -110,14 +111,14 @@ function EventCard({ event }: { event: SeasonEvent }) {
   const lb = useQuery({ queryKey: ['event-board', event.key], queryFn: () => seasonsApi.eventBoard(event.key), enabled: board })
   return (
     <section className="system-card text-sm" style={{ borderColor: event.color }}>
-      <h2 className={h2}>{event.icon} {loc(event.name, i18n.language)} <span className="text-xs text-slate-400">· {t(`seasons.eventStatus.${event.status}`)}</span></h2>
+      <h2 className={h2}><Glyph e={event.icon} /> {loc(event.name, i18n.language)} <span className="text-xs text-slate-400">· {t(`seasons.eventStatus.${event.status}`)}</span></h2>
       {loc(event.description, i18n.language) && <p className="mb-2 text-slate-300">{loc(event.description, i18n.language)}</p>}
       <p className="text-xs text-slate-400">{new Date(event.startsAt).toLocaleString(i18n.language)} – {new Date(event.endsAt).toLocaleString(i18n.language)}
         {event.xpMultiplier > 1 && ` · XP ×${event.xpMultiplier}`}{event.participated && ` · ✓ ${t('seasons.participated')}`}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {event.quests.map((q) => (
           <li key={q.key}>
-            <p>{q.icon} {loc(q.name, i18n.language)} — {Math.floor(q.progress)} / {q.target} {q.completed && '✓'}</p>
+            <p><Glyph e={q.icon} /> {loc(q.name, i18n.language)} — {Math.floor(q.progress)} / {q.target} {q.completed && '✓'}</p>
             <div className="h-1.5 rounded-sm bg-slate-800"><div className="h-1.5 rounded-sm bg-emerald-400" style={{ width: `${Math.min(100, (q.progress / Math.max(1, q.target)) * 100)}%` }} /></div>
             <RewardLine reward={q.reward} />
           </li>
@@ -155,7 +156,7 @@ function PrestigeCard({ prestige }: { prestige: Prestige }) {
           {p.canPrestige ? t('seasons.prestige.go') : t('seasons.prestige.needs', { level: p.requiredLevel, now: p.level })}
         </button>
         {p.history.length > 0 && (
-          <ul className="text-xs text-slate-400">{p.history.map((h) => <li key={h.prestige}>✦{h.prestige} · {new Date(h.at).toLocaleDateString(i18n.language)} · {h.xp.toLocaleString(i18n.language)} XP</li>)}</ul>
+          <ul className="text-xs text-slate-400">{p.history.map((h) => <li key={h.prestige}><Glyph e="✦" />{h.prestige} · {new Date(h.at).toLocaleDateString(i18n.language)} · {h.xp.toLocaleString(i18n.language)} XP</li>)}</ul>
         )}
       </div>
     </SystemWindow>

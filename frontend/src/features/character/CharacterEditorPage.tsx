@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -79,7 +80,7 @@ export function CharacterEditorPage() {
       <button key={p.key} type="button" disabled={!!lock} aria-pressed={worn} title={lock ? t(lock.key, lock.values) : undefined}
         className={`rounded border px-3 py-2 text-left text-sm ${worn ? 'border-sky-300 bg-sky-950/60 text-sky-100' : 'border-slate-700 hover:border-slate-500'} disabled:cursor-not-allowed disabled:opacity-50`}
         onClick={() => set(wear(draft, slot, p.key))}>
-        {lock && <span aria-hidden>🔒 </span>}{loc(p.name, i18n.language)}
+        {lock && <span aria-hidden><Glyph e="🔒" /> </span>}{loc(p.name, i18n.language)}
         {lock && <span className="block text-[11px] text-slate-400">{t(lock.key, lock.values)}</span>}
       </button>
     )
@@ -128,7 +129,7 @@ export function CharacterEditorPage() {
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className="system-button" disabled={!dirty || save.isPending} onClick={submit}>{t('common.save')}</button>
           <button type="button" className="system-button-ghost" disabled={!dirty} onClick={() => setDraft(c.appearance)}>{t('character.revert')}</button>
-          <button type="button" className="system-button-ghost" onClick={() => setPhoto(true)}>📸 {t('character.photo.open')}</button>
+          <button type="button" className="system-button-ghost" onClick={() => setPhoto(true)}><Glyph e="📸" /> {t('character.photo.open')}</button>
           <Link className="system-button-ghost" to="/profile">{t('character.toProfile')}</Link>
         </div>
         <ErrorText error={save.error ?? saveLook.error ?? applyLook.error ?? deleteLook.error} />

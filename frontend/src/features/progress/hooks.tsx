@@ -69,7 +69,7 @@ export function useSourceName() {
     if (kind === 'admin') return t('progress.sources.admin')
     if (kind === 'sport') {
       const s = sports.data?.find((x) => x.id === id)
-      return s ? `${s.icon} ${loc(s.name, i18n.language)}` : t('progress.sources.unknown')
+      return s ? `${loc(s.name, i18n.language)}` : t('progress.sources.unknown')
     }
     const e = id ? map.get(id) : undefined
     return e ? loc(e.name, i18n.language) : t('progress.sources.unknown')

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,7 +31,7 @@ export function useInvalidateMotivation() {
 
 function useRewardText() {
   const { t } = useTranslation()
-  return (r: Reward | null | undefined) => rewardParts(r, t('progress.xp'), t('progress.pointsShort')).join(' · ')
+  return (r: Reward | null | undefined) => rewardParts(r, t('progress.xp'), t('progress.pointsShort'), t('quests.gold'), t('quests.diamonds')).join(' · ')
 }
 
 /** A9 — "50 reps of Pull-ups", "3 workouts", "Run 5 km"… */
@@ -43,7 +44,7 @@ export function useMetricLabel() {
     const ex = filter?.exerciseId ? map.get(filter.exerciseId) : undefined
     const sport = filter?.sportId ? sports.data?.find((s) => s.id === filter.sportId) : undefined
     const scope = ex ? loc(ex.name, i18n.language)
-      : sport ? `${sport.icon} ${loc(sport.name, i18n.language)}`
+      : sport ? `${loc(sport.name, i18n.language)}`
         : filter?.muscle ? t(`training.muscles.${filter.muscle}`, { defaultValue: filter.muscle })
           : filter?.category ? t(`quests.categories.${filter.category}`, { defaultValue: filter.category }) : null
     return scope ? `${base} · ${scope}` : base
@@ -75,8 +76,8 @@ function Wallet({ gold, diamonds }: { gold: number; diamonds: number }) {
   const { t } = useTranslation()
   return (
     <div className="flex gap-3 text-sm" aria-label={t('quests.wallet')}>
-      <span className="rounded border border-amber-400/40 px-2 py-0.5 text-amber-200" title={t('quests.gold')}>🪙 {gold.toLocaleString()}</span>
-      <span className="rounded border border-cyan-300/40 px-2 py-0.5 text-cyan-200" title={t('quests.diamonds')}>💎 {diamonds.toLocaleString()}</span>
+      <span className="rounded border border-amber-400/40 px-2 py-0.5 text-amber-200" title={t('quests.gold')}><Glyph e="🪙" /> {gold.toLocaleString()}</span>
+      <span className="rounded border border-cyan-300/40 px-2 py-0.5 text-cyan-200" title={t('quests.diamonds')}><Glyph e="💎" /> {diamonds.toLocaleString()}</span>
     </div>
   )
 }
@@ -97,7 +98,7 @@ function QuestRow({ q }: { q: Quest }) {
     <li className={`rounded border p-3 ${done ? 'border-emerald-400/50 bg-emerald-400/5' : failed ? 'border-red-400/40 opacity-70' : 'border-slate-700'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold text-sky-100"><span aria-hidden="true">{q.icon} </span>{loc(q.name, i18n.language)}</p>
+          <p className="font-semibold text-sky-100"><span aria-hidden="true"><Glyph e={q.icon} /> </span>{loc(q.name, i18n.language)}</p>
           <p className="text-xs text-slate-400">{label(q.metric, q.filter)}</p>
         </div>
         <span className={`shrink-0 text-xs font-semibold tracking-wider uppercase ${done ? 'text-emerald-300' : failed ? 'text-red-300' : 'text-slate-300'}`}>
@@ -124,7 +125,7 @@ function QuestList({ title, quests, extra }: { title: string; quests: Quest[]; e
 function LockedNote({ lock }: { lock: FeatureLock | undefined }) {
   const { t, i18n } = useTranslation()
   if (!lock || lock.unlocked) return null
-  return <p className="text-sm text-slate-400">🔒 {t('quests.locked', { name: loc(lock.name, i18n.language), level: lock.minLevel })}</p>
+  return <p className="text-sm text-slate-400"><Glyph e="🔒" /> {t('quests.locked', { name: loc(lock.name, i18n.language), level: lock.minLevel })}</p>
 }
 
 /** A1/A2/A3/A10/C3/J3 — today's quests, streak, login bonus, rest day, sleep and status effects. */
@@ -165,7 +166,7 @@ export function QuestsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Wallet gold={d.gold} diamonds={d.diamonds} />
             {d.bonus.available && (
-              <button type="button" className="system-button animate-pulse" onClick={() => setBonusOpen(true)}>🎁 {t('quests.bonus.open')}</button>
+              <button type="button" className="system-button animate-pulse" onClick={() => setBonusOpen(true)}><Glyph e="🎁" /> {t('quests.bonus.open')}</button>
             )}
           </div>
           <MessageOfDay today={d} />
@@ -180,7 +181,7 @@ export function QuestsPage() {
           <section className="system-card grid gap-3 sm:grid-cols-3" aria-label={t('quests.streak.title')}>
             <div>
               <p className="text-xs tracking-widest text-slate-400 uppercase">{t('quests.streak.title')}</p>
-              <p className="text-3xl font-bold text-amber-200 drop-shadow-[0_0_8px_#f59e0b]">🔥 {d.streak.current}</p>
+              <p className="text-3xl font-bold text-amber-200 drop-shadow-[0_0_8px_#f59e0b]"><Glyph e="🔥" /> {d.streak.current}</p>
               <p className="text-xs text-slate-400">{t('quests.streak.longest', { n: d.streak.longest })}</p>
             </div>
             <div className="text-sm text-slate-300">
@@ -191,7 +192,8 @@ export function QuestsPage() {
             <div className="flex flex-col gap-2 text-sm">
               <button type="button" className="system-button-ghost" disabled={d.streak.restToday || d.streak.restDaysLeft <= 0 || d.streak.trainedToday}
                 onClick={() => setConfirmRest(true)}>
-                😴 {t('quests.rest.declare', { n: d.streak.restDaysLeft })}
+                
+                <Glyph e="😴" /> {t('quests.rest.declare', { n: d.streak.restDaysLeft })}
               </button>
               <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const h = Number(sleep); if (h > 0) logSleep.mutate(h) }}>
                 <label className="sr-only" htmlFor="sleep-hours">{t('quests.sleep.label')}</label>
@@ -229,13 +231,13 @@ export function QuestsPage() {
                 <li key={h.id} className={`rounded border p-3 text-sm ${h.done ? 'border-emerald-400/50' : 'border-dashed border-slate-600'}`}>
                   {h.done ? (
                     <>
-                      <p className="font-semibold text-emerald-200">{h.icon} {loc(h.name, i18n.language)}</p>
+                      <p className="font-semibold text-emerald-200"><Glyph e={h.icon} /> {loc(h.name, i18n.language)}</p>
                       <p className="text-xs text-slate-400">{loc(h.description, i18n.language)}</p>
                       <p className="text-xs text-amber-200/80">{reward(h.reward)}</p>
                     </>
                   ) : (
                     <>
-                      <p className="font-semibold text-slate-300">❔ {t('quests.hidden.unknown')}</p>
+                      <p className="font-semibold text-slate-300"><Glyph e="❔" /> {t('quests.hidden.unknown')}</p>
                       <p className="text-xs text-slate-400 italic">{loc(h.hint, i18n.language)}</p>
                     </>
                   )}
@@ -249,7 +251,7 @@ export function QuestsPage() {
             <ul className="grid gap-1 text-sm sm:grid-cols-2">
               {d.locks.map((l) => (
                 <li key={l.feature} className={l.unlocked ? 'text-sky-100' : 'text-slate-500'}>
-                  {l.unlocked ? '✓' : '🔒'} {loc(l.name, i18n.language)} <span className="text-xs">({t('progress.lvShort')} {l.minLevel})</span>
+                  <Glyph e={l.unlocked ? '✓' : '🔒'} /> {loc(l.name, i18n.language)} <span className="text-xs">({t('progress.lvShort')} {l.minLevel})</span>
                 </li>
               ))}
             </ul>
@@ -271,7 +273,7 @@ export function QuestsPage() {
               return (
                 <li key={day} className={`rounded border p-2 text-center text-xs ${state === 'next' ? 'border-amber-300 bg-amber-300/10 text-amber-100' : state === 'past' ? 'border-emerald-400/40 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>
                   <p className="font-semibold">{t('quests.bonus.day', { n: day })}</p>
-                  {state === 'past' ? <p className="mt-1 text-lg">✓</p> : rewardParts(r, t('progress.xp'), t('progress.pointsShort')).map((x) => <p key={x} className="whitespace-nowrap">{x}</p>)}
+                  {state === 'past' ? <p className="mt-1 text-lg"><Glyph e="✓" /></p> : rewardParts(r, t('progress.xp'), t('progress.pointsShort'), t('quests.gold'), t('quests.diamonds')).map((x) => <p key={x} className="whitespace-nowrap">{x}</p>)}
                 </li>
               )
             })}
@@ -317,7 +319,7 @@ export function AchievementsPage() {
             <li key={a.id}>
               <button type="button" onClick={() => setOpen(a)}
                 className={`flex w-full flex-col items-center gap-1 rounded border p-3 text-center ${best ? tierColor[best.tier] + ' bg-slate-900/60' : 'border-slate-700 text-slate-500 grayscale'}`}>
-                <span className="text-3xl" aria-hidden="true">{hidden ? '❔' : a.icon}</span>
+                <span className="text-3xl" aria-hidden="true"><Glyph e={hidden ? '❔' : a.icon} /></span>
                 <span className="text-xs leading-tight">{hidden ? '???' : loc(a.name, i18n.language)}</span>
                 <span className="text-[10px] tracking-wider">{a.tiers.map((x) => (x.unlocked ? '★' : '☆')).join('')}</span>
               </button>
@@ -326,7 +328,7 @@ export function AchievementsPage() {
         })}
       </ul>
       {open && (
-        <SystemWindow modal title={open.secret && earned(open) === 0 ? '???' : `${open.icon} ${loc(open.name, i18n.language)}`} onClose={() => setOpen(null)}
+        <SystemWindow modal title={open.secret && earned(open) === 0 ? '???' : `${loc(open.name, i18n.language)}`} onClose={() => setOpen(null)}
           actions={<button type="button" className="system-button" onClick={() => setOpen(null)}>{t('common.close')}</button>}>
           {open.secret && earned(open) === 0 ? <p className="text-sm">{t('quests.achievements.secret')}</p> : (
             <>
@@ -364,8 +366,8 @@ export function ChainsPage() {
         {q.data?.map((c: Chain) => (
           <section key={c.id} className={`system-card ${c.locked ? 'opacity-60' : ''}`} aria-label={loc(c.name, i18n.language)}>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="font-semibold text-sky-100">{c.icon} {loc(c.name, i18n.language)}</h2>
-              <span className="text-xs text-slate-400">{c.locked ? `🔒 ${t('progress.lvShort')} ${c.minLevel}` : t('quests.chains.step', { n: Math.min(c.currentStep + 1, c.steps.length), total: c.steps.length })}</span>
+              <h2 className="font-semibold text-sky-100"><Glyph e={c.icon} /> {loc(c.name, i18n.language)}</h2>
+              <span className="text-xs text-slate-400">{c.locked ? `${t('progress.lvShort')} ${c.minLevel}` : t('quests.chains.step', { n: Math.min(c.currentStep + 1, c.steps.length), total: c.steps.length })}</span>
             </div>
             <p className="mb-3 text-sm text-slate-400">{loc(c.description, i18n.language)}</p>
             <ol className="relative grid gap-2 border-l border-sky-400/30 pl-4">
@@ -538,10 +540,10 @@ export function ReportPage() {
               {Object.entries(r.statGains).filter(([, v]) => v > 0).map(([k, v]) => <span key={k} className="rounded bg-sky-400/10 px-2 py-0.5 text-sky-200">{k} +{v}</span>)}
               {Object.entries(r.sports).map(([id, n]) => {
                 const s = sports.data?.find((x) => x.id === id)
-                return <span key={id} className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">{s ? `${s.icon} ${loc(s.name, i18n.language)}` : '?'} ×{n}</span>
+                return <span key={id} className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">{s ? `${loc(s.name, i18n.language)}` : '?'} ×{n}</span>
               })}
-              <span className="rounded bg-amber-400/10 px-2 py-0.5 text-amber-200">🔥 {r.streakAtEnd}</span>
-              {r.records > 0 && <span className="rounded bg-emerald-400/10 px-2 py-0.5 text-emerald-200">🏆 {t('quests.report.records', { n: r.records })}</span>}
+              <span className="rounded bg-amber-400/10 px-2 py-0.5 text-amber-200"><Glyph e="🔥" /> {r.streakAtEnd}</span>
+              {r.records > 0 && <span className="rounded bg-emerald-400/10 px-2 py-0.5 text-emerald-200"><Glyph e="🏆" /> {t('quests.report.records', { n: r.records })}</span>}
               <span className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">{t('quests.report.quests', { n: r.this.questsCompleted })}</span>
             </div>
           </>

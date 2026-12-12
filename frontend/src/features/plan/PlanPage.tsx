@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -76,7 +77,7 @@ export function PlanPage() {
                 </>
               ) : (
                 <>
-                  <p className="font-semibold">😴 {t('plan.rest')}</p>
+                  <p className="font-semibold"><Glyph e="😴" /> {t('plan.rest')}</p>
                   <p className="text-xs text-slate-400">{t(`plan.reason.${d.reason}`)}</p>
                 </>
               )}

@@ -9,13 +9,13 @@ export function questPercent(q: Pick<Quest, 'progress' | 'target' | 'status'>): 
 
 const trim = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(n < 10 ? 1 : 0))
 
-/** "+45 XP · 30 🪙 · STR +1" — the parts of a reward that are not zero. */
-export function rewardParts(r: Reward | null | undefined, xpLabel = 'XP', pointsLabel = 'pts'): string[] {
+/** "+45 XP · 30 Gold · STR +1" — the parts of a reward that are not zero. */
+export function rewardParts(r: Reward | null | undefined, xpLabel = 'XP', pointsLabel = 'pts', goldLabel = 'gold', diamondsLabel = 'gems'): string[] {
   if (!r) return []
   const parts: string[] = []
   if (r.xp) parts.push(`+${r.xp} ${xpLabel}`)
-  if (r.gold) parts.push(`${r.gold} 🪙`)
-  if (r.diamonds) parts.push(`${r.diamonds} 💎`)
+  if (r.gold) parts.push(`${r.gold} ${goldLabel}`)
+  if (r.diamonds) parts.push(`${r.diamonds} ${diamondsLabel}`)
   for (const [k, v] of Object.entries(r.stats ?? {})) if (v) parts.push(`${k} +${trim(v)}`)
   if (r.bonusPoints) parts.push(`+${r.bonusPoints} ${pointsLabel}`)
   return parts

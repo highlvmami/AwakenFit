@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useTranslation } from 'react-i18next'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { GRAPHICS_MODES, MOTION_MODES, PALETTES, TEXT_SIZES, THEMES, useUiPrefs } from '../../system-ui/prefs'
@@ -114,7 +115,7 @@ export function AppearancePage() {
       </section>
 
       <section className="system-card" aria-label={t('appearance.health')}>
-        <h2 className="mb-2 text-sm font-semibold tracking-widest text-amber-300 uppercase">⚠ {t('appearance.health')}</h2>
+        <h2 className="mb-2 text-sm font-semibold tracking-widest text-amber-300 uppercase"><Glyph e="⚠" /> {t('appearance.health')}</h2>
         <p className="text-sm text-slate-300">{state.data ? loc(state.data.healthNotice, i18n.language) : t('onboarding.healthFallback')}</p>
         <button type="button" className="system-button-ghost mt-3 px-3 py-1 text-sm" onClick={replay}>{t('appearance.replayOnboarding')}</button>
       </section>

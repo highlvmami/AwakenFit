@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export function BodyProgressPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <MeasurementsSection />
       <PhotosSection />
-      <p className="text-center text-xs text-slate-500">🔒 {t('body.privacy')}</p>
+      <p className="text-center text-xs text-slate-500"><Glyph e="🔒" /> {t('body.privacy')}</p>
     </div>
   )
 }
@@ -157,7 +158,7 @@ function MeasurementsSection() {
               <li key={m.measuredOn} className="flex items-center gap-2 py-1">
                 <span className="w-24 shrink-0 text-slate-400">{new Date(m.measuredOn).toLocaleDateString(i18n.language)}</span>
                 <span className="flex-1">{FIELDS.filter((f) => m[f] != null).map((f) => `${t(`body.fields.${f}`)} ${m[f]}`).join(' · ')}{m.note ? ` — ${m.note}` : ''}</span>
-                <button type="button" aria-label={t('common.delete')} className="text-slate-400 hover:text-red-300" onClick={() => remove.mutate(m.measuredOn)}>✕</button>
+                <button type="button" aria-label={t('common.delete')} className="text-slate-400 hover:text-red-300" onClick={() => remove.mutate(m.measuredOn)}><Glyph e="✕" /></button>
               </li>
             ))}
           </ul>
@@ -227,7 +228,7 @@ function PhotosSection() {
                 <PhotoImage id={p.id} alt={t(`body.poses.${p.pose}`)} />
                 <span>{new Date(p.takenOn).toLocaleDateString(i18n.language)} · {t(`body.poses.${p.pose}`)}</span>
                 <button type="button" aria-label={t('common.delete')} className="absolute top-1 right-1 rounded-full bg-slate-900/80 px-1.5 text-red-300"
-                  onClick={() => window.confirm(t('body.photos.confirmDelete')) && remove.mutate(p.id)}>✕</button>
+                  onClick={() => window.confirm(t('body.photos.confirmDelete')) && remove.mutate(p.id)}><Glyph e="✕" /></button>
               </li>
             ))}
           </ul>

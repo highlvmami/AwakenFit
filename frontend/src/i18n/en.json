@@ -630,7 +630,7 @@
     },
     "userMotivation": {
       "title": "{{name}} · quests",
-      "summary": "🪙 {{gold}} · 💎 {{diamonds}} · streak {{streak}} (longest {{longest}}) · {{achievements}} badges · {{rerolls}} re-rolls",
+      "summary": "Gold {{gold}} · Diamonds {{diamonds}} · streak {{streak}} (longest {{longest}}) · {{achievements}} badges · {{rerolls}} re-rolls",
       "openQuests": "Open quests",
       "clearPenalty": "Clear Penalty Dungeon",
       "reroll": "Re-roll today's quests",
@@ -1015,6 +1015,15 @@
       "eventList": "Events",
       "confirmDelete": "Delete? (Started ones cannot be deleted.)",
       "seasonsHelp": "Season pass limits and prestige (required level, max prestige, XP bonus, reward)."
+    },
+    "nav": {
+      "search": "Search menu",
+      "overview": "Overview",
+      "people": "People and support",
+      "training": "Training content",
+      "game": "Game",
+      "system": "System",
+      "none": "No results"
     }
   },
   "errors": {
@@ -2127,7 +2136,7 @@
     "unequip": "Unequip",
     "use": "Use",
     "used": "{{name}} used",
-    "sell": "Sell (🪙 {{gold}})",
+    "sell": "Sell ({{gold}} gold)",
     "sellCount": "Amount to sell",
     "buy": "Buy",
     "bought": "Bought {{name}}",
@@ -2255,7 +2264,7 @@
     "system": "SYSTEM",
     "accept": "Accept",
     "tabs": {
-      "battle": "Gates",
+      "battle": "Dungeons",
       "class": "Class",
       "skills": "Skills",
       "titles": "Titles",

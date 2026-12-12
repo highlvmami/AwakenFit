@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { ShareCardButton } from '../social/ShareCard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -109,7 +110,7 @@ export function ProfilePage() {
           <h2 className="mb-2 text-sm font-semibold tracking-widest text-sky-300 uppercase">{t('progress.about')}</h2>
           <p className="text-sm text-slate-200">{p.bio ?? <span className="text-slate-500">{t('progress.noBio')}</span>}</p>
           <div className="mt-2 flex flex-wrap gap-1">
-            {favorites.map((s) => <span key={s.id} className="rounded-full border border-sky-400/40 px-2 py-0.5 text-xs">{s.icon} {loc(s.name, i18n.language)}</span>)}
+            {favorites.map((s) => <span key={s.id} className="rounded-full border border-sky-400/40 px-2 py-0.5 text-xs"><Glyph e={s.icon} /> {loc(s.name, i18n.language)}</span>)}
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -199,7 +200,7 @@ function StatRow({ stat, pending, canAdd, onChange }: { stat: Stat; pending: num
   const { t } = useTranslation()
   return (
     <li className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2">
-      <span className="whitespace-nowrap text-sm font-bold text-sky-200" title={t(`progress.statNames.${stat.code}`)}>{STAT_ICONS[stat.code]}{stat.code}</span>
+      <span className="whitespace-nowrap text-sm font-bold text-sky-200" title={t(`progress.statNames.${stat.code}`)}><Glyph e={STAT_ICONS[stat.code]} /> {stat.code}</span>
       <div>
         <div className="flex items-baseline justify-between text-xs">
           <span className="text-slate-300">{t(`progress.statNames.${stat.code}`)}</span>
@@ -269,7 +270,7 @@ function BadgeShowcase() {
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {earned.map(({ a, best }) => (
             <li key={a.id} className={`flex flex-col items-center gap-1 rounded border bg-slate-900/60 p-2 text-center ${TIER_STYLE[best.tier]}`} title={loc(a.description, i18n.language)}>
-              <span className="text-2xl" aria-hidden="true">{a.icon}</span>
+              <span className="text-2xl" aria-hidden="true"><Glyph e={a.icon} /></span>
               <span className="text-[11px] leading-tight">{loc(a.name, i18n.language)}</span>
               <span className="text-[10px]">{'★'.repeat(TIER_RANK[best.tier])}</span>
             </li>

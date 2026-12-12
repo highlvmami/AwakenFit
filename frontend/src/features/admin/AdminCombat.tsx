@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -107,8 +108,8 @@ function Simulator() {
           <div className="system-card"><p className="text-xs text-slate-400">{t('admin.combat.winRate')}</p><p className={`text-2xl font-bold ${CHANCE_COLORS[chanceTone(r.winRate)]}`}>{r.winRate}%</p></div>
           <div className="system-card"><p className="text-xs text-slate-400">{t('admin.combat.avgTurns')}</p><p className="text-lg font-bold">{r.averageTurns}</p></div>
           <div className="system-card"><p className="text-xs text-slate-400">{t('admin.combat.hpLeft')}</p><p className="text-lg font-bold">{r.averageHpLeft}%</p></div>
-          <div className="system-card text-xs"><p className="text-slate-400">{t('admin.combat.hero')}</p><p>HP {r.hero.maxHp} · ⚔ {r.hero.damage} · 🛡 {r.hero.defense}</p></div>
-          <p className="text-xs text-slate-400 sm:col-span-4">{r.waves.map((w, i) => `${i + 1}: ${w.map((u) => `${u.icon} ${u.maxHp}/${u.damage}`).join(' ')}`).join(' — ')}</p>
+          <div className="system-card text-xs"><p className="text-slate-400">{t('admin.combat.hero')}</p><p>HP {r.hero.maxHp}  · <Glyph e="⚔" /> {r.hero.damage}  · <Glyph e="🛡" /> {r.hero.defense}</p></div>
+          <p className="text-xs text-slate-400 sm:col-span-4">{r.waves.map((w, i) => `${i + 1}: ${w.map((u) => `${u.maxHp}/${u.damage}`).join(' ')}`).join(' — ')}</p>
         </div>
       )}
     </section>
@@ -173,7 +174,7 @@ export function AdminUserCombatPanel({ userId, userName, onClose }: { userId: st
           <p className="text-xs text-slate-300">{t('admin.combat.record', { wins: d.wins, losses: d.losses, codex: d.codexFound, points: d.skillPoints })}</p>
           <p className="text-xs text-slate-400">{Object.entries(d.skills).map(([k, v]) => `${k} ${v}`).join(' · ') || '—'}</p>
           <ul className="text-xs">
-            {d.battles.slice(0, 8).map((b) => <li key={b.id}>{b.icon} {loc(b.name, i18n.language)} · <span className={b.won ? 'text-emerald-300' : 'text-red-300'}>{b.won ? t('combat.victory') : t('combat.defeat')}</span> · {new Date(b.createdAt).toLocaleString(i18n.language)}</li>)}
+            {d.battles.slice(0, 8).map((b) => <li key={b.id}><Glyph e={b.icon} /> {loc(b.name, i18n.language)} · <span className={b.won ? 'text-emerald-300' : 'text-red-300'}>{b.won ? t('combat.victory') : t('combat.defeat')}</span> · {new Date(b.createdAt).toLocaleString(i18n.language)}</li>)}
           </ul>
           <form className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
             <label className="text-xs">{t('admin.combat.rank')}

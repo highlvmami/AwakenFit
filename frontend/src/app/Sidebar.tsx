@@ -1,3 +1,4 @@
+import { Glyph } from '../system-ui/Glyph'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router-dom'
 import { isStaff, type User } from '../features/auth/authStore'
@@ -78,7 +79,7 @@ export function Sidebar({ user, onLogout }: { user: User | null; onLogout: () =>
                     <NavLink to={i.to} end={i.end}
                       className={({ isActive }) => `flex items-center gap-3 rounded-sm px-2 py-1.5 text-sm transition ${isActive
                         ? 'bg-sky-400/15 text-sky-100 shadow-[inset_3px_0_0_var(--glow)]' : 'text-slate-300 hover:bg-slate-800/60 hover:text-sky-100'}`}>
-                      <span aria-hidden className="w-5 text-center">{i.icon}</span>
+                      <span aria-hidden className="w-5 text-center"><Glyph e={i.icon} /></span>
                       <span className="flex-1">{i.label}</span>
                       {!!i.badge && <span className="rounded-full bg-red-500 px-1.5 text-[10px] leading-4 font-bold text-white">{i.badge > 99 ? '99+' : i.badge}</span>}
                     </NavLink>
@@ -127,8 +128,8 @@ function HunterCard({ userName }: { userName: string }) {
           <Bar value={levelPercent(progress)} max={100} label={t('progress.xp')} height="h-1.5" />
           <div className="flex items-center justify-between text-xs">
             <Link to="/market" className="flex gap-2" aria-label={t('economy.openMarket')}>
-              <span className="text-amber-200">🪙 {compact(progress.gold ?? 0)}</span>
-              <span className="text-cyan-200">💎 {compact(progress.diamonds ?? 0)}</span>
+              <span className="text-amber-200"><Glyph e="🪙" /> {compact(progress.gold ?? 0)}</span>
+              <span className="text-cyan-200"><Glyph e="💎" /> {compact(progress.diamonds ?? 0)}</span>
             </Link>
             {progress.freePoints > 0 && <Link to="/profile" className="text-amber-300 hover:underline">+{progress.freePoints} {t('progress.pointsShort')}</Link>}
           </div>

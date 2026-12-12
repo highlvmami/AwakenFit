@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -91,7 +92,7 @@ export function AdminFlags() {
                   <p className="text-xs text-slate-400">{f.description} · {f.rolloutPercent}%{f.allowedRoles.length ? ` · ${f.allowedRoles.join(', ')}` : ''}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" className="system-button-ghost px-2 py-1 text-xs" onClick={() => setEditing(f.key)}>✎</button>
+                  <button type="button" className="system-button-ghost px-2 py-1 text-xs" onClick={() => setEditing(f.key)}><Glyph e="✎" /></button>
                   <button type="button" className="system-button-danger px-2 py-1 text-xs"
                     onClick={() => window.confirm(t('admin.flagsForm.deleteConfirm', { key: f.key })) && remove.mutate(f.key)}>
                     {t('common.delete')}

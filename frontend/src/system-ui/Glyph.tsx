@@ -19,7 +19,7 @@ const MAP: Record<string, LucideIcon> = {
   '🪙': Coins, '💎': Gem, '🔹': Gem, '🎁': Gift, '🏆': Trophy, '🏅': Medal, '🎖': Medal, '🥇': Medal, '🥈': Medal, '🥉': Medal, '⭐': Star, '🌟': Star,
   '★': Star, '✨': Sparkles, '💯': Award, '🎉': Sparkles, '📦': Package, '🧰': Package,
   // status marks
-  '👑': Crown, '🦴': Bone, '✓': Check, '✕': X, '✦': Sparkles, '❔': CircleHelp, '🔒': Lock, '⚑': Flag, '📌': Pin, '➕': Plus, '⬆': ArrowUp, '⚖': Scale, '🛟': LifeBuoy,
+  '👑': Crown, '👏': Hand, '😎': Smile, '🍀': Sprout, '⏰': Clock, '🔍': Compass, '🗂': Scroll, '📣': Megaphone, '🔐': Lock, '🐛': Bug, '🔷': Gem, '👤': Users, '💻': Settings, '✎': Pin, '⚒': Hammer, '○': Circle, '☆': Star, '🏙': Building2, '🏫': Landmark, '⛅': Cloud, '🦴': Bone, '✓': Check, '✕': X, '✦': Sparkles, '❔': CircleHelp, '🔒': Lock, '⚑': Flag, '📌': Pin, '➕': Plus, '⬆': ArrowUp, '⚖': Scale, '🛟': LifeBuoy,
   // combat and gear
   '⚔': Swords, '🗡': Sword, '🔪': Sword, '🛡': Shield, '⛑': HardHat, '🪖': HardHat, '🧤': Hand, '🤲': Hand, '🦿': Shield, '🦵': Shield, '👟': Footprints,
   '🥾': Footprints, '👕': Shirt, '🎽': Shirt, '🧥': Shirt, '👖': Shirt, '🥷': Ghost, '🪓': Axe, '⛏': Pickaxe, '🏹': Target, '🔱': Sword, '💍': Gem,
@@ -53,8 +53,9 @@ export function hasGlyph(e: string) {
   return e.replace(CLEAN, '') in MAP
 }
 
-export function Glyph({ e, className = '', size = '1em' }: { e: string; className?: string; size?: number | string }) {
-  const key = e.replace(CLEAN, '').trim()
+export function Glyph({ e: emoji, className = '', size = '1em' }: { e?: string | null; className?: string; size?: number | string }) {
+  const key = (emoji ?? '').replace(CLEAN, '').trim()
+  if (!key) return null
   const Cmp = MAP[key]
   if (!Cmp) {
     // plain text (a letter, a number) is shown as it is; unknown symbols become a neutral dot

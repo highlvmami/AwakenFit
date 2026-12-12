@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +29,7 @@ export function SupportPage() {
               {list.data!.map((x) => (
                 <li key={x.id}>
                   <Link to={`/support/${x.id}`} className="flex items-center gap-3 py-2 hover:text-sky-200">
-                    <span aria-hidden>{x.kind === 'Bug' ? '🐞' : x.kind === 'Suggestion' ? '💡' : '✉️'}</span>
+                    <span aria-hidden><Glyph e={x.kind === 'Bug' ? '🐛' : x.kind === 'Suggestion' ? '✨' : '💬'} /></span>
                     <span className="min-w-0 flex-1 truncate">{x.subject}</span>
                     {x.unread && <span className="rounded-full bg-sky-400 px-2 text-xs text-slate-900">{t('ops.support.newReply')}</span>}
                     <span className={`text-xs ${statusColor[x.status]}`}>{t(`ops.support.status.${x.status}`)}</span>

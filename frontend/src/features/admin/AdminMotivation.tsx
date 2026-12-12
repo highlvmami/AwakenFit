@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -77,9 +78,9 @@ const OPTIONAL_OBJECTS: Record<string, Json> = {
 }
 
 function specTitle(type: ContentType, spec: Record<string, unknown>, lang: string) {
-  if (type === 'offer') return `🏷️ ${String(spec.item ?? '')}`
+  if (type === 'offer') return String(spec.item ?? '')
   const name = (type === 'message' ? spec.text : spec.name) as Localized | undefined
-  const icon = typeof spec.icon === 'string' ? `${spec.icon} ` : ''
+  const icon = typeof spec.icon === 'string' ? `` : ''
   return `${icon}${loc(name, lang)}`
 }
 
@@ -93,12 +94,12 @@ function specInfo(type: ContentType, spec: Record<string, unknown>) {
     case 'lock': return `${spec.feature} · Lv ${spec.minLevel}`
     case 'part': {
       const u = spec.unlock as { kind?: string; level?: number; achievement?: string; rank?: string } | null
-      const lock = !u || u.kind === 'None' ? '' : ` · 🔒 ${u.kind} ${u.level || u.achievement || u.rank || ''}`
+      const lock = !u || u.kind === 'None' ? '' : ` · ${u.kind} ${u.level || u.achievement || u.rank || ''}`
       return `${spec.slot} · ${spec.shape}${spec.isDefault ? ' · default' : ''}${spec.itemOnly ? ' · item' : ''}${lock}`
     }
-    case 'item': return `${spec.kind} · ${spec.rarity}${spec.slot ? ` · ${spec.slot}` : ''} · ${spec.value} 🪙${Number(spec.minLevel) > 1 ? ` · Lv ${spec.minLevel}` : ''}`
+    case 'item': return `${spec.kind} · ${spec.rarity}${spec.slot ? ` · ${spec.slot}` : ''} · ${spec.value} G${Number(spec.minLevel) > 1 ? ` · Lv ${spec.minLevel}` : ''}`
     case 'set': return `${(spec.pieces as string[] | undefined)?.length ?? 0} pieces · ${(spec.tiers as { pieces: number }[] | undefined)?.map((x) => x.pieces).join('/')}`
-    case 'offer': return `${spec.item} ×${spec.quantity} · ${spec.priceGold} 🪙 ${Number(spec.priceDiamonds) > 0 ? `${spec.priceDiamonds} 💎 ` : ''}· ${spec.kind} · ${spec.category}`
+    case 'offer': return `${spec.item} ×${spec.quantity} · ${spec.priceGold} G ${Number(spec.priceDiamonds) > 0 ? `${spec.priceDiamonds} D ` : ''}· ${spec.kind} · ${spec.category}`
   }
 }
 
@@ -121,7 +122,7 @@ export function AdminContent() {
   const classContent = useQuery({ queryKey: ['admin', 'content', 'class'], queryFn: () => adminQuestsApi.content('class'), enabled: type === 'skill' })
   const skillContent = useQuery({ queryKey: ['admin', 'content', 'skill'], queryFn: () => adminQuestsApi.content('skill'), enabled: type === 'skill' })
   const pickers = {
-    sports: (sports.data ?? []).map((x) => ({ id: x.id, label: `${x.icon} ${loc(x.name, i18n.language)}` })),
+    sports: (sports.data ?? []).map((x) => ({ id: x.id, label: `${loc(x.name, i18n.language)}` })),
     exercises: [...exerciseMap.values()].map((x) => ({ id: x.id, label: loc(x.name, i18n.language) })).sort((a, b) => a.label.localeCompare(b.label)),
     items: (itemContent.data ?? []).map((x) => ({ id: x.key, label: `${String(x.spec.icon ?? '')} ${loc(x.spec.name as Localized, i18n.language)}` })),
     parts: (partContent.data ?? []).filter((x) => x.spec.itemOnly || ['head', 'torso', 'hands', 'legs', 'feet'].includes(String(x.spec.slot)))
@@ -325,7 +326,7 @@ export function JsonFields({ value, onChange, path }: { value: Json; onChange: (
               <div className="grid flex-1 gap-2 sm:grid-cols-3">
                 <JsonFields value={item} path={`${path}.${i}`} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
               </div>
-              <button type="button" className="system-button-ghost mt-4 px-2 py-0.5 text-xs" aria-label={t('common.delete')} onClick={() => onChange(value.filter((_, j) => j !== i))}>✕</button>
+              <button type="button" className="system-button-ghost mt-4 px-2 py-0.5 text-xs" aria-label={t('common.delete')} onClick={() => onChange(value.filter((_, j) => j !== i))}><Glyph e="✕" /></button>
             </li>
           ))}
         </ol>
@@ -482,7 +483,7 @@ export function AdminUserMotivationPanel({ userId, userName, onClose }: { userId
               {d.openQuests.length === 0 && <li className="text-slate-500">—</li>}
               {d.openQuests.map((x) => (
                 <li key={x.id} className={x.kind === 'Penalty' ? 'text-red-300' : 'text-slate-200'}>
-                  [{t(`quests.kinds.${x.kind}`)}] {x.icon} {loc(x.name, i18n.language)} — {progressText(x.progress, x.target)} ({t(`quests.status.${x.status}`)})
+                  [{t(`quests.kinds.${x.kind}`)}] <Glyph e={x.icon} /> {loc(x.name, i18n.language)} — {progressText(x.progress, x.target)} ({t(`quests.status.${x.status}`)})
                 </li>
               ))}
             </ul>
@@ -500,8 +501,8 @@ export function AdminUserMotivationPanel({ userId, userName, onClose }: { userId
           <form className="grid gap-2 sm:grid-cols-4" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
             <h3 className="text-xs tracking-widest text-sky-300 uppercase sm:col-span-4">{t('admin.userMotivation.grant')}</h3>
             <label className="text-sm">XP<input className="system-input" type="number" min={0} value={grant.xp} onChange={(e) => setGrant({ ...grant, xp: Number(e.target.value) })} /></label>
-            <label className="text-sm">🪙 {t('quests.gold')}<input className="system-input" type="number" min={0} value={grant.gold} onChange={(e) => setGrant({ ...grant, gold: Number(e.target.value) })} /></label>
-            <label className="text-sm">💎 {t('quests.diamonds')}<input className="system-input" type="number" min={0} value={grant.diamonds} onChange={(e) => setGrant({ ...grant, diamonds: Number(e.target.value) })} /></label>
+            <label className="text-sm"><Glyph e="🪙" /> {t('quests.gold')}<input className="system-input" type="number" min={0} value={grant.gold} onChange={(e) => setGrant({ ...grant, gold: Number(e.target.value) })} /></label>
+            <label className="text-sm"><Glyph e="💎" /> {t('quests.diamonds')}<input className="system-input" type="number" min={0} value={grant.diamonds} onChange={(e) => setGrant({ ...grant, diamonds: Number(e.target.value) })} /></label>
             <label className="text-sm">{t('admin.progress.reason')}<input className="system-input" maxLength={200} value={grant.reason} onChange={(e) => setGrant({ ...grant, reason: e.target.value })} /></label>
             <div className="sm:col-span-4"><button type="submit" className="system-button" disabled={send.isPending || grant.xp + grant.gold + grant.diamonds <= 0}>{t('admin.userMotivation.send')}</button></div>
           </form>

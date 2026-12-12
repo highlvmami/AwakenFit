@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,8 +51,8 @@ export function SocialBadges() {
   )
   return (
     <span className="flex items-center gap-3">
-      <Link to="/chat" className="relative text-lg" aria-label={t('social.badges.chat', { count: chat })}>💬{badge(chat)}</Link>
-      <Link to="/notifications" className="relative text-lg" aria-label={t('social.badges.notifications', { count: notes })}>🔔{badge(notes)}</Link>
+      <Link to="/chat" className="relative text-lg" aria-label={t('social.badges.chat', { count: chat })}><Glyph e="💬" />{badge(chat)}</Link>
+      <Link to="/notifications" className="relative text-lg" aria-label={t('social.badges.notifications', { count: notes })}><Glyph e="🔔" />{badge(notes)}</Link>
     </span>
   )
 }

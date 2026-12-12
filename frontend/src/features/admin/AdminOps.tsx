@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -70,7 +71,7 @@ export function AdminStats() {
               <table className={tableClass}>
                 <thead><tr><th>{t('admin.ops.stats.sport')}</th><th>{t('admin.ops.stats.workouts')}</th><th>{t('admin.ops.stats.trainers')}</th><th>{t('admin.ops.stats.minutes')}</th></tr></thead>
                 <tbody>{s.popularSports.map((p) => (
-                  <tr key={p.sportId}><td>{p.icon} {i18n.language === 'en' && p.name.en ? p.name.en : p.name.tr}</td><td>{p.workouts}</td><td>{p.users}</td><td>{p.minutes}</td></tr>
+                  <tr key={p.sportId}><td><Glyph e={p.icon} /> {i18n.language === 'en' && p.name.en ? p.name.en : p.name.tr}</td><td>{p.workouts}</td><td>{p.users}</td><td>{p.minutes}</td></tr>
                 ))}</tbody>
               </table>
             )}
@@ -279,7 +280,7 @@ export function AdminBulkGrants() {
             <th>{t('admin.ops.recipients')}</th><th /></tr></thead>
           <tbody>{list.data.items.map((g) => (
             <tr key={g.id}>
-              <td>{[g.gold && `${g.gold} 🪙`, g.diamonds && `${g.diamonds} 💎`, g.itemKey && `${g.itemQuantity}× ${g.itemKey}`].filter(Boolean).join(' · ')}</td>
+              <td>{[g.gold && `${g.gold} ${t('quests.gold')}`, g.diamonds && `${g.diamonds} ${t('quests.diamonds')}`, g.itemKey && `${g.itemQuantity}× ${g.itemKey}`].filter(Boolean).join(' · ')}</td>
               <td>{g.reason}<span className="block text-xs text-slate-500">{g.createdBy} · {fmt(g.createdAt)}</span></td>
               <td className={jobColor[g.status]}>{t(`admin.ops.jobStatus.${g.status}`)}</td>
               <td>{g.recipients} / {g.processed}</td>
@@ -352,7 +353,7 @@ export function UserModerationPanel({ userId, userName }: { userId: string; user
         <form className="flex flex-wrap gap-2 border-t border-slate-700 pt-2" onSubmit={(e) => { e.preventDefault(); viewAs.mutate() }}>
           <input className="system-input min-w-48 flex-1" required maxLength={300} placeholder={t('admin.ops.viewAs.reason')} value={viewReason}
             onChange={(e) => setViewReason(e.target.value)} aria-label={t('admin.ops.viewAs.reason')} />
-          <button type="submit" className="system-button-ghost" disabled={viewAs.isPending}>👁️ {t('admin.ops.viewAs.button', { user: userName })}</button>
+          <button type="submit" className="system-button-ghost" disabled={viewAs.isPending}><Glyph e="👁" /> {t('admin.ops.viewAs.button', { user: userName })}</button>
           <ErrorText error={viewAs.error} />
         </form>
       )}

@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router-dom'
@@ -133,7 +134,7 @@ export function ComparePage() {
               return (
                 <tr key={s.code} className="border-t border-slate-800">
                   <td className={`py-1.5 text-right font-bold ${a > b ? 'text-emerald-300' : 'text-slate-300'}`}>{a}</td>
-                  <td className="px-2 py-1.5 text-center text-xs text-slate-400">{STAT_ICONS[s.code]} {t(`progress.statNames.${s.code}`)}</td>
+                  <td className="px-2 py-1.5 text-center text-xs text-slate-400"><Glyph e={STAT_ICONS[s.code]} /> {t(`progress.statNames.${s.code}`)}</td>
                   <td className={`py-1.5 font-bold ${b > a ? 'text-emerald-300' : 'text-slate-300'}`}>{b}</td>
                 </tr>
               )

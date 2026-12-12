@@ -43,6 +43,28 @@ public sealed class CombatApiTests : IClassFixture<AwakenFactory>
     private static JsonNode Gate(JsonNode overview, string key) => overview["gates"]!.AsArray().First(g => g!["key"]!.GetValue<string>() == key)!;
 
     [Fact]
+    public async Task Dungeons_are_grouped_by_class_and_end_with_a_boss_wave()
+    {
+        var (u, _, _) = await HunterAsync("cb_dungeon");
+        var ov = await Read(await u.GetAsync("/api/combat/overview"));
+        var gates = ov["gates"]!.AsArray();
+        Assert.Contains(gates, g => g!["rank"]!.GetValue<string>() == "F");
+        foreach (var rank in new[] { "F", "E", "D", "C", "B", "A", "S" })
+            Assert.True(gates.Count(g => g!["rank"]!.GetValue<string>() == rank) >= 3, $"class {rank} should have at least 3 dungeons");
+        foreach (var g in gates)
+        {
+            var waves = g!["waves"]!.AsArray();
+            Assert.Equal(3, waves.Count);
+            Assert.True(waves[^1]![0]!["boss"]!.GetValue<bool>(), g["key"] + " ends with its boss");
+            Assert.Equal(1, waves[^1]!.AsArray().Count);
+        }
+        var forest = Gate(ov, "gate-f-silent-forest");
+        Assert.Equal(6, forest["rankEntriesMax"]!.GetValue<int>());
+        Assert.Equal(6, forest["rankEntriesLeft"]!.GetValue<int>());
+        Assert.Equal("Cüce köyü", Gate(ov, "gate-c-dwarf-village")["name"]!["tr"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task A_gate_opens_after_training_and_its_battle_can_be_replayed()
     {
         var (u, _, _) = await HunterAsync("cb_gate");
@@ -60,7 +82,7 @@ public sealed class CombatApiTests : IClassFixture<AwakenFactory>
 
         var battle = await Read(await u.PostAsync("/api/combat/gates/gate-e-cave/enter", null));
         Assert.Equal("gate", battle["kind"]!.GetValue<string>());
-        Assert.Equal(4, battle["waves"]!.AsArray().Count);
+        Assert.Equal(3, battle["waves"]!.AsArray().Count);
         var log = battle["log"]!.AsArray();
         Assert.NotEmpty(log);
         Assert.Equal("Wave", log[0]!["action"]!.GetValue<string>());

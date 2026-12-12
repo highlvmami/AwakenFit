@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,7 +44,7 @@ export function StatDetailPage() {
       <Back />
       <SystemWindow title={`${t('progress.inspect')}: ${t(`progress.statNames.${s.code}`)}`}>
         <div className="flex items-center gap-4">
-          <span className="text-5xl">{STAT_ICONS[s.code]}</span>
+          <span className="text-5xl text-sky-300"><Glyph e={STAT_ICONS[s.code]} /></span>
           <div>
             <p className="text-5xl font-black text-sky-100 drop-shadow-[0_0_12px_var(--glow)]"><CountUp value={s.total} /></p>
             <p className="text-sm text-slate-400">{t(`progress.statHelp.${s.code}`)}</p>
@@ -246,7 +247,7 @@ export function ProfileEditPage() {
               {(sports.data ?? []).map((s) => (
                 <button key={s.id} type="button" aria-pressed={favs.includes(s.id)} onClick={() => toggle(s.id)}
                   className={`rounded-full border px-2.5 py-1 text-xs ${favs.includes(s.id) ? 'border-sky-300 bg-sky-400/20 text-sky-100' : 'border-slate-600 text-slate-300'}`}>
-                  {s.icon} {loc(s.name, i18n.language)}
+                  <Glyph e={s.icon} /> {loc(s.name, i18n.language)}
                 </button>
               ))}
             </div>

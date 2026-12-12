@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SystemWindow } from '../../system-ui/SystemWindow'
@@ -77,7 +78,7 @@ export function PhotoMode({ appearance, character, quality, onClose }: {
               {select(t('character.slots.expression'), expression, unlocked('expression').map((p) => ({ value: p.shape, label: loc(p.name, i18n.language) })), setExpression)}
               {select(t('character.photo.camera'), camera, (Object.keys(CAMERA_PRESETS) as CameraPreset[]).map((c) => ({ value: c, label: t(`character.cameras.${c}`) })), setCamera)}
               {select(t('character.photo.size'), size, (Object.keys(PHOTO_SIZES) as PhotoSize[]).map((s) => ({ value: s, label: `${t(`character.photo.sizes.${s}`)} · ${PHOTO_SIZES[s].join('×')}` })), setSize)}
-              <button type="button" className="system-button" onClick={take}>📸 {t('character.photo.take')}</button>
+              <button type="button" className="system-button" onClick={take}><Glyph e="📸" /> {t('character.photo.take')}</button>
             </>
           )}
           {shot && (

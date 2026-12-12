@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { TFunction } from 'i18next'
@@ -22,8 +23,8 @@ export function WalletBadge() {
   if (!data) return null
   return (
     <Link to="/market" className="flex items-center gap-2 rounded border border-amber-400/30 px-2 py-1 text-sm hover:border-amber-300" aria-label={t('economy.openMarket')}>
-      <span className="text-amber-200" title={t('quests.gold')}>🪙 {compact(data.gold ?? 0)}</span>
-      <span className="text-cyan-200" title={t('quests.diamonds')}>💎 {compact(data.diamonds ?? 0)}</span>
+      <span className="text-amber-200" title={t('quests.gold')}><Glyph e="🪙" /> {compact(data.gold ?? 0)}</span>
+      <span className="text-cyan-200" title={t('quests.diamonds')}><Glyph e="💎" /> {compact(data.diamonds ?? 0)}</span>
     </Link>
   )
 }
@@ -32,8 +33,8 @@ export function Wallet({ gold, diamonds }: { gold: number; diamonds: number }) {
   const { t } = useTranslation()
   return (
     <div className="flex gap-2 text-sm" aria-label={t('quests.wallet')}>
-      <span className="rounded border border-amber-400/40 px-2 py-0.5 text-amber-200" title={t('quests.gold')}>🪙 {gold.toLocaleString()}</span>
-      <span className="rounded border border-cyan-300/40 px-2 py-0.5 text-cyan-200" title={t('quests.diamonds')}>💎 {diamonds.toLocaleString()}</span>
+      <span className="rounded border border-amber-400/40 px-2 py-0.5 text-amber-200" title={t('quests.gold')}><Glyph e="🪙" /> {gold.toLocaleString()}</span>
+      <span className="rounded border border-cyan-300/40 px-2 py-0.5 text-cyan-200" title={t('quests.diamonds')}><Glyph e="💎" /> {diamonds.toLocaleString()}</span>
     </div>
   )
 }
@@ -45,9 +46,9 @@ export function PriceTag({ price, base, short }: { price: Price; base?: Price; s
   const fmt = (n: number) => (short ? compact(n) : n.toLocaleString())
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2">
-      {price.gold > 0 && <span className="text-amber-200">🪙 {fmt(price.gold)}</span>}
-      {price.diamonds > 0 && <span className="text-cyan-200">💎 {fmt(price.diamonds)}</span>}
-      {cut && <s className="text-xs text-slate-500">{base.gold > 0 ? `🪙 ${fmt(base.gold)}` : `💎 ${fmt(base.diamonds)}`}</s>}
+      {price.gold > 0 && <span className="text-amber-200"><Glyph e="🪙" /> {fmt(price.gold)}</span>}
+      {price.diamonds > 0 && <span className="text-cyan-200"><Glyph e="💎" /> {fmt(price.diamonds)}</span>}
+      {cut && <s className="text-xs text-slate-500"><Glyph e={base.gold > 0 ? '🪙' : '💎'} /> {base.gold > 0 ? fmt(base.gold) : fmt(base.diamonds)}</s>}
     </span>
   )
 }
@@ -67,7 +68,7 @@ export function ItemTile({ item, quantity, enhancement, badge, onClick, selected
   const name = item ? loc(item.name, i18n.language) : '?'
   const body = (
     <>
-      <span className="text-3xl leading-none" aria-hidden>{item?.icon ?? '📦'}</span>
+      <span className="text-3xl leading-none" aria-hidden><Glyph e={item?.icon ?? '📦'} /></span>
       <span className="line-clamp-2 text-center text-xs leading-tight text-slate-200">{name}{enhancement ? ` +${enhancement}` : ''}</span>
       {quantity !== undefined && quantity > 1 && <span className="absolute right-1 bottom-1 rounded bg-slate-900/80 px-1 text-[10px] text-slate-200">×{quantity}</span>}
       {badge && <span className="absolute top-1 left-1 rounded bg-sky-500/80 px-1 text-[10px] font-bold text-slate-950">{badge}</span>}
@@ -104,15 +105,15 @@ export function ChestOddsTable({ itemKey }: { itemKey: string }) {
     <div className="space-y-1 text-sm">
       <p className="text-xs text-slate-400">
         {t('economy.chest.rolls', { n: data.rolls })}
-        {data.goldMax > 0 && <> · 🪙 {data.goldMin}–{data.goldMax}</>}
-        {data.diamondsMax > 0 && <> · 💎 {data.diamondsMin}–{data.diamondsMax}</>}
+        {data.goldMax > 0 && <>  · <Glyph e="🪙" /> {data.goldMin}–{data.goldMax}</>}
+        {data.diamondsMax > 0 && <>  · <Glyph e="💎" /> {data.diamondsMin}–{data.diamondsMax}</>}
       </p>
       <table className="w-full text-left">
         <thead><tr className="text-xs text-sky-300 uppercase"><th>{t('economy.chest.item')}</th><th className="text-right">{t('economy.chest.chance')}</th></tr></thead>
         <tbody>
           {data.odds.map((o) => (
             <tr key={o.itemKey} className="border-t border-slate-700/50">
-              <td className="py-1"><span aria-hidden>{o.icon}</span> <span style={{ color: rarityColor(o.rarity) }}>{loc(o.name, i18n.language)}</span>{o.max > 1 && <span className="text-xs text-slate-400"> ×{o.min}–{o.max}</span>}</td>
+              <td className="py-1"><span aria-hidden><Glyph e={o.icon} /></span> <span style={{ color: rarityColor(o.rarity) }}>{loc(o.name, i18n.language)}</span>{o.max > 1 && <span className="text-xs text-slate-400"> ×{o.min}–{o.max}</span>}</td>
               <td className="text-right tabular-nums">%{o.percent.toFixed(o.percent < 1 ? 2 : 1)}</td>
             </tr>
           ))}
@@ -169,15 +170,15 @@ export function ChestReveal({ result, catalog, onClose }: { result: ChestResult;
           </>
         )}
         <span className={`relative text-7xl ${stage === 'shake' ? 'chest-shake' : ''}`} style={{ filter: `drop-shadow(0 0 ${stage === 'open' ? 24 : 6}px ${color})` }}>
-          {chest?.icon ?? '🎁'}
+          <Glyph e={chest?.icon ?? '🎁'} />
         </span>
       </div>
       {stage === 'open' && (
         <div className="space-y-3">
           <p className="text-center text-sm">{t('economy.chest.best')} <RarityLabel rarity={result.best} /></p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-live="polite">
-            {result.gold > 0 && <li className="loot-in system-card flex flex-col items-center py-2 text-amber-200"><span className="text-2xl">🪙</span>{result.gold.toLocaleString()}</li>}
-            {result.diamonds > 0 && <li className="loot-in system-card flex flex-col items-center py-2 text-cyan-200" style={{ animationDelay: '120ms' }}><span className="text-2xl">💎</span>{result.diamonds.toLocaleString()}</li>}
+            {result.gold > 0 && <li className="loot-in system-card flex flex-col items-center py-2 text-amber-200"><span className="text-2xl"><Glyph e="🪙" /></span>{result.gold.toLocaleString()}</li>}
+            {result.diamonds > 0 && <li className="loot-in system-card flex flex-col items-center py-2 text-cyan-200" style={{ animationDelay: '120ms' }}><span className="text-2xl"><Glyph e="💎" /></span>{result.diamonds.toLocaleString()}</li>}
             {result.items.map((d, i) => (
               <li key={`${d.itemKey}-${i}`} className="loot-in" style={{ animationDelay: `${240 + i * 160}ms` }}>
                 <ItemTile item={catalog[d.itemKey]} quantity={d.quantity} />
@@ -220,7 +221,7 @@ export function TryOn({ itemKey, inventory, onClose }: { itemKey: string; invent
             : <p className="p-4 text-sm text-slate-400">{t('common.loading')}</p>}
         </div>
         <div className="space-y-2 text-sm">
-          {item && <p className="font-semibold" style={{ color: rarityColor(item.rarity) }}>{item.icon} {loc(item.name, i18n.language)}</p>}
+          {item && <p className="font-semibold" style={{ color: rarityColor(item.rarity) }}><Glyph e={item.icon} /> {loc(item.name, i18n.language)}</p>}
           {preview.data && !preview.data.slot && <p className="text-slate-400">{t('economy.tryOn.noSlot')}</p>}
           {lines.length === 0 && preview.data?.slot && <p className="text-slate-400">{t('economy.tryOn.noChange')}</p>}
           <ul className="space-y-0.5">

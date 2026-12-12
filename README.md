@@ -441,6 +441,7 @@ Proje 14 aşamada geliştiriliyor.
 | 13 | Yönetim ve operasyon: hedefli ve zamanlanmış duyurular, toplu altın/elmas/eşya gönderimi, askıya alma ve yasaklama, istatistikler, kullanıcı gözünden salt okunur bakış, destek talepleri, günlük yedekleme | Tamamlandı |
 | 14 | Son cila: Android ana ekran widget'ı, Google girişinin tamamlanması, veri dışa aktarma ve hesap silme, demo modu, çoklu dil, performans | Tamamlandı |
 | 15 | Ek özellikler: haftalık antrenman planı önerisi, yeni eşya/canavar/boss/kapılar, 11 yeni başarım ve profilde rozet vitrini, haftalık özet paylaşım kartı, ayrıntılı kas ve yüz modeli | Tamamlandı |
+| 16 | Zindanlar sınıflara ayrıldı (F-S, üç dalga ve boss, günlük giriş hakkı), yeni canavarlar ve yoldaşlar, daha güçlü ve pahalı ekipman kademeleri, çantada karşılaştırma ve filtre, vücut ölçüsü grafiği, gün sayısına göre program önerisi, savaş hızı seviyeye bağlı, emoji yerine çizgi ikonlar | Tamamlandı |
 
 ---
 

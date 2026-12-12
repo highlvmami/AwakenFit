@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,8 +34,8 @@ function Dashboard() {
   const d = q.data
   const maxDay = Math.max(1, ...d.days.map((x) => Math.max(x.goldEarned, x.goldSpent)))
   const tiles = [
-    [t('admin.economy.goldTotal'), `🪙 ${d.goldInCirculation.toLocaleString()}`],
-    [t('admin.economy.diamondsTotal'), `💎 ${d.diamondsInCirculation.toLocaleString()}`],
+    [t('admin.economy.goldTotal'), d.goldInCirculation.toLocaleString()],
+    [t('admin.economy.diamondsTotal'), d.diamondsInCirculation.toLocaleString()],
     [t('admin.economy.average'), Math.round(d.averageGold).toLocaleString()],
     [t('admin.economy.median'), Math.round(d.medianGold).toLocaleString()],
     [t('admin.economy.inflation'), `${d.weeklyGoldInflation >= 0 ? '+' : ''}${(d.weeklyGoldInflation * 100).toFixed(1)}%`],
@@ -62,14 +63,14 @@ function Dashboard() {
         <div className="system-card overflow-x-auto">
           <p className="mb-1 text-xs text-slate-400">{t('admin.economy.topItems')}</p>
           <table className={tableClass}>
-            <thead><tr><th>{t('admin.economy.item')}</th><th>{t('admin.economy.count')}</th><th>🪙</th><th>💎</th></tr></thead>
+            <thead><tr><th>{t('admin.economy.item')}</th><th>{t('admin.economy.count')}</th><th><Glyph e="🪙" /></th><th><Glyph e="💎" /></th></tr></thead>
             <tbody>{d.topItems.map((i) => <tr key={i.ref}><td className="font-mono text-xs">{i.ref}</td><td>{i.count}</td><td>{i.gold.toLocaleString()}</td><td>{i.diamonds}</td></tr>)}</tbody>
           </table>
         </div>
         <div className="system-card">
           <p className="mb-1 text-xs text-slate-400">{t('admin.economy.spentBy')}</p>
           <ul className="text-sm">
-            {Object.entries(d.spentByReason).map(([k, v]) => <li key={k} className="flex justify-between"><span>{t(`admin.economy.reasons.${k}`, { defaultValue: k })}</span><span>🪙 {v.toLocaleString()}</span></li>)}
+            {Object.entries(d.spentByReason).map(([k, v]) => <li key={k} className="flex justify-between"><span>{t(`admin.economy.reasons.${k}`, { defaultValue: k })}</span><span><Glyph e="🪙" /> {v.toLocaleString()}</span></li>)}
           </ul>
           <p className="mt-2 text-xs text-slate-500">{t('admin.economy.holders', { n: d.holders })}</p>
         </div>
@@ -170,7 +171,7 @@ export function AdminUserInventoryPanel({ userId, userName, onClose }: { userId:
       <ErrorText error={q.error ?? giveM.error ?? removeM.error ?? walletM.error} />
       {inv && (
         <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1 text-sm">
-          <p>🪙 {inv.gold.toLocaleString()} · 💎 {inv.diamonds.toLocaleString()} · {t('progress.lvShort')} {inv.level}</p>
+          <p><Glyph e="🪙" /> {inv.gold.toLocaleString()}  · <Glyph e="💎" /> {inv.diamonds.toLocaleString()} · {t('progress.lvShort')} {inv.level}</p>
           <table className={tableClass}>
             <thead><tr><th>{t('admin.economy.item')}</th><th>{t('admin.economy.count')}</th><th>+</th><th /></tr></thead>
             <tbody>
@@ -178,7 +179,7 @@ export function AdminUserInventoryPanel({ userId, userName, onClose }: { userId:
                 const item = inv.catalog[e.itemKey]
                 return (
                   <tr key={e.id}>
-                    <td><span style={{ color: rarityColor(item?.rarity) }}>{item?.icon} {item ? loc(item.name, i18n.language) : e.itemKey}</span>{(e.equippedSlot || e.cosmeticSlot || e.isCompanion) && <span className="text-xs text-sky-300"> · {t('economy.wornShort')}</span>}</td>
+                    <td><span style={{ color: rarityColor(item?.rarity) }}><Glyph e={item?.icon} /> {item ? loc(item.name, i18n.language) : e.itemKey}</span>{(e.equippedSlot || e.cosmeticSlot || e.isCompanion) && <span className="text-xs text-sky-300"> · {t('economy.wornShort')}</span>}</td>
                     <td>{e.quantity}</td>
                     <td>{e.enhancement || ''}</td>
                     <td className="text-right"><button type="button" className="system-button-danger px-2 py-0.5 text-xs" disabled={removeM.isPending} onClick={() => removeM.mutate(e.id)}>{t('common.delete')}</button></td>
@@ -191,7 +192,7 @@ export function AdminUserInventoryPanel({ userId, userName, onClose }: { userId:
             <label className="text-xs sm:col-span-2">{t('admin.economy.giveItem')}
               <select className="system-input" required value={give.itemKey} onChange={(e) => setGive({ ...give, itemKey: e.target.value })}>
                 <option value="">—</option>
-                {catalog.map((c) => <option key={c.key} value={c.key}>{c.icon} {loc(c.name, i18n.language)} ({c.key})</option>)}
+                {catalog.map((c) => <option key={c.key} value={c.key}><Glyph e={c.icon} /> {loc(c.name, i18n.language)} ({c.key})</option>)}
               </select>
             </label>
             <label className="text-xs">{t('admin.economy.count')}
@@ -203,10 +204,10 @@ export function AdminUserInventoryPanel({ userId, userName, onClose }: { userId:
             <button className="system-button sm:col-span-4" disabled={giveM.isPending || !give.itemKey}>{t('admin.economy.give')}</button>
           </form>
           <form className="grid gap-2 sm:grid-cols-4" onSubmit={(e) => { e.preventDefault(); walletM.mutate() }}>
-            <label className="text-xs">🪙 ±
+            <label className="text-xs"><Glyph e="🪙" /> ±
               <input className="system-input" type="number" value={wallet.gold} onChange={(e) => setWallet({ ...wallet, gold: Number(e.target.value) })} />
             </label>
-            <label className="text-xs">💎 ±
+            <label className="text-xs"><Glyph e="💎" /> ±
               <input className="system-input" type="number" value={wallet.diamonds} onChange={(e) => setWallet({ ...wallet, diamonds: Number(e.target.value) })} />
             </label>
             <label className="text-xs sm:col-span-2">{t('admin.economy.reason')}

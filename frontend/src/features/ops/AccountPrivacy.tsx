@@ -1,3 +1,4 @@
+import { Glyph } from '../../system-ui/Glyph'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +42,7 @@ function GoogleSection() {
       <h2 className={sectionTitle}>{t('ops.google.title')}</h2>
       {user?.googleLinked ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-emerald-300">✓ {t('ops.google.linked')}</span>
+          <span className="text-emerald-300"><Glyph e="✓" /> {t('ops.google.linked')}</span>
           <button type="button" className="system-button-ghost px-2 py-1" disabled={unlink.isPending} onClick={() => unlink.mutate()}>{t('ops.google.unlink')}</button>
         </div>
       ) : (
