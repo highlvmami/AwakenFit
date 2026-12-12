@@ -1,4 +1,5 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { ItemArt } from './ItemArt'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -86,7 +87,7 @@ function OfferGrid({ offers, market, onPick }: { offers: Offer[]; market: Market
               className={`relative flex h-full w-full flex-col items-center gap-1 rounded border-2 bg-slate-900/60 p-2 text-center transition hover:brightness-125 ${rarityIndex(o.item.rarity) >= 3 ? 'rarity-glow' : ''} ${block === 'locked' || block === 'owned' || block === 'limit' ? 'opacity-55' : ''}`}
               style={{ borderColor: rarityColor(o.item.rarity), '--rarity': rarityColor(o.item.rarity) } as React.CSSProperties}>
               {cut > 0 && <span className="absolute top-1 right-1 rounded bg-emerald-500/90 px-1 text-[10px] font-bold text-slate-950">−%{cut}</span>}
-              <span className="text-3xl" aria-hidden><Glyph e={o.item.icon} /></span>
+              <span aria-hidden><ItemArt item={o.item} size={56} /></span>
               <span className="text-xs leading-tight text-slate-100">{loc(o.item.name, i18n.language)}{o.quantity > 1 && ` ×${o.quantity}`}</span>
               <RarityLabel rarity={o.item.rarity} />
               <span className="text-xs"><PriceTag price={o.price} short /></span>
@@ -127,7 +128,7 @@ function BuyWindow({ offer, market, onTry, onClose }: { offer: Offer; market: Ma
       </>}>
       <div className="space-y-3 text-sm">
         <div className="flex items-start gap-3">
-          <span className="rounded border-2 p-2 text-4xl" style={{ borderColor: rarityColor(item.rarity) }} aria-hidden><Glyph e={item.icon} /></span>
+          <span className="rounded" aria-hidden><ItemArt item={item} size={96} /></span>
           <div className="space-y-0.5">
             <RarityLabel rarity={item.rarity} />
             <p className="text-xs text-slate-400">{t(`economy.kinds.${item.kind}`)}{item.slot && ` · ${t(`economy.slots.${item.slot}`)}`}{offer.quantity > 1 && ` · ×${offer.quantity}`}</p>

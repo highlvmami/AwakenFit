@@ -1,4 +1,5 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { ItemArt } from './ItemArt'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { TFunction } from 'i18next'
@@ -68,7 +69,7 @@ export function ItemTile({ item, quantity, enhancement, badge, onClick, selected
   const name = item ? loc(item.name, i18n.language) : '?'
   const body = (
     <>
-      <span className="text-3xl leading-none" aria-hidden><Glyph e={item?.icon ?? '📦'} /></span>
+      <span className="leading-none" aria-hidden>{item ? <ItemArt item={item} size={64} /> : <Glyph e="📦" />}</span>
       <span className="line-clamp-2 text-center text-xs leading-tight text-slate-200">{name}{enhancement ? ` +${enhancement}` : ''}</span>
       {quantity !== undefined && quantity > 1 && <span className="absolute right-1 bottom-1 rounded bg-slate-900/80 px-1 text-[10px] text-slate-200">×{quantity}</span>}
       {badge && <span className="absolute top-1 left-1 rounded bg-sky-500/80 px-1 text-[10px] font-bold text-slate-950">{badge}</span>}

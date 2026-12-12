@@ -1,4 +1,5 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { ItemArt } from './ItemArt'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +16,7 @@ import { loc } from '../training/types'
 import { ChestOddsTable, ChestReveal, CompareBlock, companionText, ItemStats, ItemTile, RarityLabel, TryOn, Wallet } from './components'
 import { economyApi } from './economyApi'
 import { useEconomyRefresh, useInventory, useInventoryMutation } from './hooks'
-import { activeEffects, bonusText, effectAmount, groupInventory, isWorn, rarityColor, remaining } from './logic'
+import { activeEffects, bonusText, effectAmount, groupInventory, isWorn, remaining } from './logic'
 import { EQUIP_SLOTS, ITEM_KINDS, RARITIES, type ChestResult, type Inventory, type InventoryEntry } from './types'
 
 export function EconomyNav() {
@@ -261,7 +262,7 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
       {item && (
         <div className="space-y-3 text-sm">
           <div className="flex items-start gap-3">
-            <span className="rounded border-2 p-2 text-4xl" style={{ borderColor: rarityColor(item.rarity) }} aria-hidden><Glyph e={item.icon} /></span>
+            <span className="rounded" aria-hidden><ItemArt item={item} size={96} /></span>
             <div className="space-y-0.5">
               <RarityLabel rarity={item.rarity} />
               <p className="text-xs text-slate-400">{t(`economy.kinds.${item.kind}`)}{item.slot && ` · ${t(`economy.slots.${item.slot}`)}`}{entry.quantity > 1 && ` · ×${entry.quantity}`}</p>
