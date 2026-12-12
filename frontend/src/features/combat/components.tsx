@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { playSound } from '../../system-ui/sound'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { haptic } from '../progress/haptics'
+import { useProgress } from '../progress/hooks'
 import { rewardParts, progressText } from '../quests/logic'
 import { useMetricLabel } from '../quests/QuestsPages'
 import type { Reward } from '../quests/types'
@@ -69,12 +70,17 @@ export function UnitChip({ unit, hp, defeated, enraged, active }: { unit: Unit; 
   )
 }
 
+/** Playback speeds and the player level that unlocks each. */
+const SPEED_UNLOCKS: ReadonlyArray<readonly [number, number]> = [[1, 1], [2, 5], [4, 20]]
+
 /** Spec §7 — the replay of a server-computed battle, line by line, with skip and speed controls. */
 export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () => void }) {
   const { t, i18n } = useTranslation()
   const frames = useMemo(() => buildFrames(battle), [battle])
   const [at, setAt] = useState(0)
   const [speed, setSpeed] = useState(1)
+  const [ready, setReady] = useState(false)
+  const level = useProgress().data?.level ?? 1
   const done = at >= frames.length - 1
   const frame = frames[at]
   const logRef = useRef<HTMLOListElement>(null)
@@ -86,17 +92,25 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
       return
     }
     const next = frames[at + 1]?.event ?? null
+    // Dungeons: stop before the boss wave until the hunter says they are ready.
+    if (battle.kind === 'gate' && !ready && next?.action === 'Wave' && next.wave === battle.waves.length && battle.waves.length >= 3 && battle.waves[battle.waves.length - 1].some((u) => u.boss)) return
     const id = window.setTimeout(() => {
       setAt((x) => x + 1)
       if (next && (next.action === 'Attack' || next.action === 'Skill') && next.crit) playSound('hit')
     }, stepDelay(next, speed))
     return () => window.clearTimeout(id)
-  }, [at, done, frames, speed, battle.won])
+  }, [at, done, frames, speed, battle.won, ready, battle.kind, battle.waves])
 
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }) }, [at])
 
+  const nextEv = frames[at + 1]?.event ?? null
+  const bossGate = battle.kind === 'gate' && battle.waves.length >= 3 && (battle.waves[battle.waves.length - 1] ?? []).some((u) => u.boss)
+  const waitingBoss = bossGate && !ready && !done && nextEv?.action === 'Wave' && nextEv.wave === battle.waves.length
   const wave = battle.waves[Math.max(0, frame.wave - 1)] ?? []
   const lines = battle.log.slice(0, at).filter((e) => e.action !== 'Regen')
+  const isLoot = (e: (typeof lines)[number]) => e.action === 'Wave' || e.action === 'Defeat'
+  const loot = lines.filter(isLoot)
+  const damage = lines.filter((e) => !isLoot(e))
   const last = frame.event
   const struck = last && last.actor === 'hero' ? last.target : null
   const heroHit = last && last.target === 'hero' && last.action === 'Attack'
@@ -106,12 +120,15 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
       actions={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex gap-1" role="group" aria-label={t('combat.speed')}>
-            {[1, 2, 4].map((s) => (
-              <button key={s} type="button" className={`px-2 py-1 text-xs ${speed === s ? 'system-button' : 'system-button-ghost'}`} onClick={() => setSpeed(s)}>×{s}</button>
+            {SPEED_UNLOCKS.map(([s, need]) => (
+              <button key={s} type="button" disabled={level < need} title={level < need ? t('combat.speedLocked', { level: need }) : undefined}
+                className={`px-2 py-1 text-xs ${speed === s ? 'system-button' : 'system-button-ghost'}`} onClick={() => setSpeed(s)}>
+                ×{s}{level < need && <span className="ml-1 text-[10px] text-slate-500">Lv{need}</span>}
+              </button>
             ))}
           </div>
           <div className="flex gap-2">
-            {!done && <button type="button" className="system-button-ghost" onClick={() => setAt(frames.length - 1)}>{t('combat.skip')}</button>}
+            {!done && <button type="button" className="system-button-ghost" onClick={() => { setReady(true); setAt(frames.length - 1) }}>{t('combat.skip')}</button>}
             <button type="button" className="system-button" onClick={onClose}>{t('common.close')}</button>
           </div>
         </div>
@@ -130,19 +147,45 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
           <Bar value={frame.heroHp} max={battle.hero.maxHp} color="bg-emerald-500" label={t('combat.hp')} />
           {battle.hero.maxMp > 0 && <Bar value={frame.heroMp} max={battle.hero.maxMp} color="bg-sky-500" label={t('combat.mp')} thin />}
         </div>
-        <ol ref={logRef} className="h-36 space-y-0.5 overflow-y-auto rounded border border-slate-800 bg-slate-950/60 p-2 font-mono text-[11px]" aria-live="polite">
-          {lines.map((e, i) => (
-            <li key={i} className={e.action === 'Wave' ? 'text-sky-300' : e.action === 'Defeat' ? 'text-emerald-300' : e.crit ? 'text-amber-300' : e.action === 'Enrage' ? 'text-orange-400' : e.target === 'hero' ? 'text-red-300' : 'text-slate-300'}>
-              {describe(e, battle, i18n.language, (k, o) => t(k, o ?? {}))}
-            </li>
-          ))}
-        </ol>
+        {waitingBoss && (
+          <div className="rounded border-2 border-amber-400 bg-amber-400/10 p-3 text-center" role="alert">
+            <p className="text-lg font-black tracking-widest text-amber-200 uppercase">{t('combat.ready')}</p>
+            <p className="text-xs text-slate-300">{t('combat.readyText')}</p>
+            <button type="button" className="system-button mt-2" onClick={() => setReady(true)}>{t('combat.readyGo')}</button>
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <h3 className="mb-1 text-[10px] tracking-widest text-amber-300 uppercase">{t('combat.logLoot')}</h3>
+            <ol className="h-36 space-y-0.5 overflow-y-auto rounded border border-slate-800 bg-slate-950/60 p-2 font-mono text-[11px]">
+              {loot.map((e, i) => (
+                <li key={i} className={e.action === 'Wave' ? 'text-sky-300' : 'text-emerald-300'}>{describe(e, battle, i18n.language, (k, o) => t(k, o ?? {}))}</li>
+              ))}
+              {done && battle.won && battle.reward && <li className="text-amber-200"><RewardLine reward={battle.reward} /></li>}
+            </ol>
+          </div>
+          <div>
+            <h3 className="mb-1 text-[10px] tracking-widest text-red-300 uppercase">{t('combat.logDamage')}</h3>
+            <ol ref={logRef} className="h-36 space-y-0.5 overflow-y-auto rounded border border-slate-800 bg-slate-950/60 p-2 font-mono text-[11px]" aria-live="polite">
+              {damage.map((e, i) => (
+                <li key={i} className={e.crit ? 'text-amber-300' : e.action === 'Enrage' ? 'text-orange-400' : e.target === 'hero' ? 'text-red-300' : 'text-slate-300'}>
+                  {describe(e, battle, i18n.language, (k, o) => t(k, o ?? {}))}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
         {done && (
           <div className={`rounded border-2 p-3 text-center ${battle.won ? 'border-emerald-400 bg-emerald-500/10' : 'border-red-500 bg-red-500/10'}`} role="status">
             <p className={`text-2xl font-black tracking-widest ${battle.won ? 'text-emerald-300' : 'text-red-300'}`}>{battle.won ? t('combat.victory') : t('combat.defeat')}</p>
             <p className="text-xs text-slate-300">{t('combat.turns', { n: battle.turns })}{battle.hpPotionsUsed + battle.mpPotionsUsed > 0 && ` · 🧪 ${battle.hpPotionsUsed + battle.mpPotionsUsed}`}</p>
             {battle.rankUp && <p className="mt-2 flex items-center gap-2 text-lg font-bold text-amber-200">{t('combat.rankUp', { rank: battle.rankUp })} <ShareCardButton kind="rank" className="system-button-ghost px-2 py-0.5 text-xs" /></p>}
-            {battle.won && battle.reward && <div className="mt-1"><RewardLine reward={battle.reward} /></div>}
+            {battle.won && battle.reward && (
+              <div className="mt-2 rounded border border-amber-400/60 bg-amber-400/5 p-2">
+                {battle.kind === 'gate' && <p className="mb-1 text-[10px] tracking-widest text-amber-300 uppercase">{t('combat.chest')}</p>}
+                <RewardLine reward={battle.reward} />
+              </div>
+            )}
             {battle.won && !battle.reward && <p className="mt-1 text-xs text-slate-400">{t('combat.noReward')}</p>}
             {!battle.won && <p className="mt-1 text-xs text-slate-300">{t('combat.defeatHint')}</p>}
           </div>

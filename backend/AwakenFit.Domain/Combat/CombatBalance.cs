@@ -28,6 +28,8 @@ public sealed record CombatBalance
     public int ExamAttemptsPerDay { get; init; } = 1;
     /// <summary>A3 — gate entries per day on top of its clears (losses still cost an entry).</summary>
     public int GateExtraAttempts { get; init; } = 2;
+    /// <summary>Dungeon entries per day for each dungeon class, wins and losses together.</summary>
+    public Dictionary<string, int> DungeonEntriesPerDay { get; init; } = new() { ["F"] = 6, ["E"] = 5, ["D"] = 4, ["C"] = 4, ["B"] = 3, ["A"] = 3, ["S"] = 2 };
     /// <summary>A6 — awakening level and the diamond price of changing class later.</summary>
     public int AwakeningLevel { get; init; } = 20;
     public int ClassChangeDiamonds { get; init; } = 50;
@@ -91,6 +93,7 @@ public sealed record CombatBalance
         if (EventUntilHour <= EventFromHour) throw new DomainException("Event hours: from must be before until", "COMBAT_INVALID");
         if (CodexMilestones.Count > 10 || CodexMilestones.Any(m => m is < 1 or > 100)) throw new DomainException("Codex milestones 1-100", "COMBAT_INVALID");
         CodexReward.Validate("codexReward");
+        if (DungeonEntriesPerDay.Any(kv => !DungeonRanks.IsKnown(kv.Key) || kv.Value is < 1 or > 50)) throw new DomainException("Dungeon entries: known class, 1-50", "COMBAT_INVALID");
         if (Exams.Count > HunterRanks.All.Count - 1) throw new DomainException("One exam per rank above E", "COMBAT_INVALID");
         foreach (var e in Exams)
         {

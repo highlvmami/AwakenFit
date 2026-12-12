@@ -166,17 +166,17 @@ function StatsPanel({ progress }: { progress: Progress }) {
       <ul className="flex flex-col gap-1.5">
         {progress.stats.map((s) => <StatRow key={s.code} stat={s} pending={pending[s.code] ?? 0} canAdd={left > 0} onChange={(d) => change(s.code, d)} />)}
       </ul>
-      {used > 0 && (
-        <div className="mt-3 rounded border border-amber-400/40 bg-amber-400/5 p-2 text-sm">
+      {progress.freePoints > 0 && (
+        <div className="mt-3 flex h-56 flex-col rounded border border-amber-400/40 bg-amber-400/5 p-2 text-sm">
           <p className="mb-1 text-xs text-amber-200">{t('progress.allocate.preview')}</p>
-          <ul className="grid grid-cols-2 gap-x-3 text-xs">
+          <ul className="grid min-h-0 flex-1 grid-cols-2 content-start gap-x-3 overflow-y-auto text-xs">
             {Object.entries(preview).map(([k, v]) => {
               const unit = progress.derived.find((d) => d.key === k)?.unit ?? ''
               return <li key={k}>{t(`progress.derived.${k}`)} <span className="text-emerald-300">+{formatDerived(v, unit)}</span></li>
             })}
           </ul>
           <div className="mt-2 flex gap-2">
-            <button type="button" className="system-button px-3 py-1" onClick={() => setConfirming(true)}>{t('progress.allocate.confirm')}</button>
+            <button type="button" className="system-button px-3 py-1" disabled={used === 0} onClick={() => setConfirming(true)}>{t('progress.allocate.confirm')}</button>
             <button type="button" className="system-button-ghost px-3 py-1" onClick={() => setPending({})}>{t('progress.allocate.undo')}</button>
           </div>
         </div>

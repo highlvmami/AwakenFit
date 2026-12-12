@@ -55,8 +55,8 @@ export function Companion({ look, quality, still }: { look: CompanionLook; quali
           <mesh ref={wingR} position={[-0.08, 0.01, 0]}><boxGeometry args={[0.12, 0.02, 0.07]} />{m(dark)}</mesh>
         </>
       )}
-      {(look.shape === 'cat' || look.shape === 'wolf') && (() => {
-        const big = look.shape === 'wolf' ? 1.5 : 1
+      {(look.shape === 'cat' || look.shape === 'wolf' || look.shape === 'bear' || look.shape === 'fox') && (() => {
+        const big = look.shape === 'bear' ? 1.9 : look.shape === 'wolf' ? 1.5 : look.shape === 'fox' ? 1.2 : 1
         return (
           <group scale={big}>
             <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><capsuleGeometry args={[0.055, 0.14, 4, seg]} />{m(c)}</mesh>
@@ -64,10 +64,13 @@ export function Companion({ look, quality, still }: { look: CompanionLook; quali
               <mesh key={i} position={[x, 0.04, z]}><cylinderGeometry args={[0.015, 0.015, 0.09, 6]} />{m(dark)}</mesh>
             ))}
             <mesh position={[0, 0.2, 0.12]}><sphereGeometry args={[0.06, seg, seg]} />{m(c)}</mesh>
-            {look.shape === 'wolf' && <mesh position={[0, 0.18, 0.18]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.03, 0.07, 6]} />{m(c)}</mesh>}
-            {[1, -1].map((s) => <mesh key={s} position={[s * 0.035, 0.26, 0.11]}><coneGeometry args={[0.018, 0.045, 4]} />{m(dark)}</mesh>)}
+            {(look.shape === 'wolf' || look.shape === 'fox') && <mesh position={[0, 0.18, 0.18]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.03, 0.07, 6]} />{m(c)}</mesh>}
+            {look.shape === 'bear'
+              ? [1, -1].map((s) => <mesh key={s} position={[s * 0.04, 0.255, 0.1]}><sphereGeometry args={[0.02, 8, 8]} />{m(dark)}</mesh>)
+              : [1, -1].map((s) => <mesh key={s} position={[s * 0.035, 0.26, 0.11]}><coneGeometry args={[0.018, 0.045, 4]} />{m(dark)}</mesh>)}
+            {look.shape === 'bear' && <mesh position={[0, 0.185, 0.175]}><sphereGeometry args={[0.025, 8, 8]} />{m('#d6b48c')}</mesh>}
             {eyes(0.215, 0.17, 0.025, 0.012, look.shape === 'wolf' ? '#38bdf8' : '#a3e635')}
-            <mesh position={[0, 0.17, -0.14]} rotation={[-0.8, 0, 0]}><capsuleGeometry args={[0.012, 0.12, 4, 6]} />{m(c)}</mesh>
+            <mesh position={[0, 0.17, -0.14]} rotation={[-0.8, 0, 0]}><capsuleGeometry args={[look.shape === 'fox' ? 0.022 : 0.012, look.shape === 'fox' ? 0.16 : 0.12, 4, 6]} />{m(look.shape === 'fox' ? '#fde68a' : c)}</mesh>
           </group>
         )
       })()}

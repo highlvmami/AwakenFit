@@ -11,11 +11,11 @@ import { CharacterView } from '../character/CharacterView'
 import { useCharacter, useQuality } from '../character/hooks'
 import { haptic } from '../progress/haptics'
 import { loc } from '../training/types'
-import { ChestOddsTable, ChestReveal, ItemStats, ItemTile, RarityLabel, TryOn, Wallet } from './components'
+import { ChestOddsTable, ChestReveal, CompareBlock, companionText, ItemStats, ItemTile, RarityLabel, TryOn, Wallet } from './components'
 import { economyApi } from './economyApi'
 import { useEconomyRefresh, useInventory, useInventoryMutation } from './hooks'
 import { activeEffects, bonusText, effectAmount, groupInventory, isWorn, rarityColor, remaining } from './logic'
-import { EQUIP_SLOTS, type ChestResult, type Inventory, type InventoryEntry } from './types'
+import { EQUIP_SLOTS, ITEM_KINDS, RARITIES, type ChestResult, type Inventory, type InventoryEntry } from './types'
 
 export function EconomyNav() {
   const { t } = useTranslation()
@@ -34,6 +34,10 @@ export function InventoryPage() {
   const character = useCharacter()
   const quality = useQuality()
   const [selected, setSelected] = useState<string | null>(null)
+  const [fKind, setFKind] = useState('')
+  const [fSlot, setFSlot] = useState('')
+  const [fRarity, setFRarity] = useState('')
+  const [fText, setFText] = useState('')
   const showGear = useInventoryMutation((show: boolean) => economyApi.showGear(show))
 
   if (inventory.isLoading || !inventory.data) {
@@ -43,6 +47,15 @@ export function InventoryPage() {
   const entry = inv.items.find((e) => e.id === selected)
   const byId = new Map(inv.items.map((e) => [e.id, e]))
   const groups = groupInventory(inv)
+    .map(([k, list]) => [k, list.filter((e) => {
+      const it = inv.catalog[e.itemKey]
+      if (!it) return true
+      if (fSlot && it.slot !== fSlot) return false
+      if (fRarity && it.rarity !== fRarity) return false
+      if (fText && !`${it.name.tr} ${it.name.en}`.toLowerCase().includes(fText.toLowerCase())) return false
+      return true
+    })] as [typeof k, typeof list])
+    .filter(([k, l]) => l.length > 0 && (!fKind || k === fKind))
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
@@ -94,6 +107,22 @@ export function InventoryPage() {
         </section>
 
         <section className="space-y-4" aria-label={t('economy.items')}>
+          <div className="system-card flex flex-wrap items-center gap-2 text-xs" role="search" aria-label={t('economy.filter.title')}>
+            <input type="search" value={fText} onChange={(e) => setFText(e.target.value)} placeholder={t('economy.filter.search')} className="system-input w-36" />
+            <select value={fKind} onChange={(e) => setFKind(e.target.value)} className="system-input" aria-label={t('economy.filter.kind')}>
+              <option value="">{t('economy.filter.allKinds')}</option>
+              {ITEM_KINDS.map((k) => <option key={k} value={k}>{t(`economy.kinds.${k}`)}</option>)}
+            </select>
+            <select value={fSlot} onChange={(e) => setFSlot(e.target.value)} className="system-input" aria-label={t('economy.filter.slot')}>
+              <option value="">{t('economy.filter.allSlots')}</option>
+              {EQUIP_SLOTS.map((k) => <option key={k} value={k}>{t(`economy.slots.${k}`)}</option>)}
+            </select>
+            <select value={fRarity} onChange={(e) => setFRarity(e.target.value)} className="system-input" aria-label={t('economy.filter.rarity')}>
+              <option value="">{t('economy.filter.allRarities')}</option>
+              {RARITIES.map((k) => <option key={k} value={k}>{t(`economy.rarity.${k}`, { defaultValue: k })}</option>)}
+            </select>
+            {(fKind || fSlot || fRarity || fText) && <button type="button" className="system-button-ghost px-2 py-1" onClick={() => { setFKind(''); setFSlot(''); setFRarity(''); setFText('') }}>{t('economy.filter.clear')}</button>}
+          </div>
           {groups.length === 0 && <p className="system-card text-sm text-slate-400">{t('economy.emptyInventory')}</p>}
           {groups.map(([kind, list]) => (
             <div key={kind} className="system-card space-y-2">
@@ -217,6 +246,8 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
   const usable = item?.kind === 'Consumable' && !!item.effect && item.effect.type !== 'HpPotion' && item.effect.type !== 'MpPotion'
   const worn = !!entry.equippedSlot || !!entry.cosmeticSlot
   const next = entry.nextEnhance
+  const wornId = item?.slot ? inv.loadout.equipped[item.slot] : undefined
+  const wornEntry = wornId ? inv.items.find((e) => e.id === wornId) : undefined
   const maxSell = item?.stackable ? entry.quantity : 1
   const setName = useMemo(() => inv.sets.find((s) => s.key === item?.set), [inv.sets, item?.set])
 
@@ -239,9 +270,12 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
           </div>
           {loc(item.description, i18n.language) && <p className="text-slate-300">{loc(item.description, i18n.language)}</p>}
           <ItemStats stats={entry.stats} bonuses={entry.bonuses} />
+          {item.kind === 'Equipment' && !worn && wornEntry && (
+            <CompareBlock now={entry} worn={wornEntry} wornName={loc(inv.catalog[wornEntry.itemKey]?.name, i18n.language) + (wornEntry.enhancement ? ` +${wornEntry.enhancement}` : '')} />
+          )}
           {item.kind === 'Cosmetic' && <p className="text-xs text-slate-400">{t('economy.cosmeticNote')}</p>}
           {item.effect && <p className="text-emerald-300">{t(`economy.effects.types.${item.effect.type}`, { amount: effectAmount(item.effect.type, item.effect.amount) })}{item.effect.hours > 0 && ` · ${t('economy.effects.hours', { n: item.effect.hours })}`}</p>}
-          {item.companion && <p className="text-emerald-300">{t('economy.companion.grows', { stat: t(`progress.statNames.${item.companion.stat}`), max: item.companion.maxBonus })}{entry.companionLevel != null && ` · ${t('economy.companion.level', { level: entry.companionLevel })}`}</p>}
+          {item.companion && <p className="text-emerald-300">{companionText(item.companion, t)}{entry.companionLevel != null && ` · ${t('economy.companion.level', { level: entry.companionLevel })}`}</p>}
           {item.kind === 'Chest' && <ChestOddsTable itemKey={item.key} />}
 
           {next && (

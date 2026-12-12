@@ -242,8 +242,17 @@ public sealed partial class CombatService(
         return new Lineup(fighters, units);
     }
 
-    private static Lineup GateLineup(GateSpec g, CombatCatalog cat) =>
-        Build(g.Waves.Select(w => (IReadOnlyList<(string, bool)>)w.Select(k => (k, false)).ToList()).ToList(), cat);
+    private static Lineup GateLineup(GateSpec g, CombatCatalog cat)
+    {
+        var waves = g.Waves.Select(w => (IReadOnlyList<(string, bool)>)w.Select(k => (k, false)).ToList()).ToList();
+        if (!string.IsNullOrWhiteSpace(g.Boss)) waves.Add([(g.Boss, true)]);
+        return Build(waves, cat);
+    }
+
+    private static int RankEntries(Ctx c, string rank) =>
+        c.Today.Count(x => x.Kind == BattleKinds.Gate && c.Catalog.Gates.TryGetValue(x.SourceKey, out var g) && g.Rank == rank);
+
+    private static int RankEntriesMax(Ctx c, string rank) => c.Balance.DungeonEntriesPerDay.TryGetValue(rank, out var n) ? n : 3;
 
     private static Lineup BossLineup(string key, BossSpec b, CombatCatalog cat)
     {
@@ -271,10 +280,11 @@ public sealed partial class CombatService(
     private string? GateBlock(Ctx c, string key, GateSpec g)
     {
         if (c.Level < g.MinLevel) return "GATE_LEVEL";
-        if (HunterRanks.Index(c.State.Rank) < HunterRanks.Index(g.Rank) - 1) return "GATE_RANK";
+        if (DungeonRanks.Index(c.State.Rank) < DungeonRanks.Index(g.Rank) - 1) return "GATE_RANK";
         var today = c.Today.Where(x => x.Kind == BattleKinds.Gate && x.SourceKey == key).ToList();
         if (today.Count(x => x.Won) >= g.DailyClears) return "GATE_CLEARED";
         if (today.Count >= MaxGateAttempts(g, c.Balance)) return "GATE_ATTEMPTS";
+        if (RankEntries(c, g.Rank) >= RankEntriesMax(c, g.Rank)) return "GATE_RANK_LIMIT";
         if (!Requirements.Met(g.Requirement, c.Activity.Facts, c.Day, c.DawnHour, c.NightHour)) return "GATE_REQUIREMENT";
         return null;
     }
@@ -285,7 +295,8 @@ public sealed partial class CombatService(
         var lineup = GateLineup(g, c.Catalog);
         var today = c.Today.Where(x => x.Kind == BattleKinds.Gate && x.SourceKey == key).ToList();
         return new GateDto(key, g.Name, g.Description, g.Icon, g.Rank, g.MinLevel, Requirement(g.Requirement, c), lineup.Units, g.Reward, g.DailyClears,
-            today.Count(x => x.Won), today.Count, MaxGateAttempts(g, c.Balance), GateBlock(c, key, g), Chance(hero, lineup, potions, c.Balance));
+            today.Count(x => x.Won), today.Count, MaxGateAttempts(g, c.Balance), GateBlock(c, key, g), Chance(hero, lineup, potions, c.Balance),
+            Math.Max(0, RankEntriesMax(c, g.Rank) - RankEntries(c, g.Rank)), RankEntriesMax(c, g.Rank));
     }
 
     public Task<BattleDto> EnterGateAsync(string gateKey, CancellationToken ct = default)

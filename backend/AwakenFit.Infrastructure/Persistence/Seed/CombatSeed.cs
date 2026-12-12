@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.Json;
 using AwakenFit.Application.Motivation;
 using AwakenFit.Domain.Catalog;
@@ -48,6 +49,40 @@ public static class CombatSeed
         ("cave-troll", M("Mağara trolü", "Cave troll", "🧌", "C", 520, 30, 10, dr: 8, speed: 0.7)),
         ("fire-imp", M("Ateş cini", "Fire imp", "🔥", "B", 480, 40, 10, crit: 14, speed: 1.3)),
         ("storm-drake", M("Fırtına ejderi", "Storm drake", "⚡", "A", 900, 58, 22, crit: 12, enrage: 0.3)),
+        // Dungeon monsters (F-S) and dungeon bosses.
+        ("giant-rat", M("Dev fare", "Giant rat", "🐀", "E", 18, 3, 0, hit: 80, dodge: 8, speed: 1.1)),
+        ("spore-mushroom", M("Spor mantarı", "Spore mushroom", "🍄", "E", 24, 3, 0, hit: 75, dodge: 0, speed: 0.8)),
+        ("cave-bat", M("Mağara yarasası", "Cave bat", "🦇", "E", 16, 3, 0, dodge: 14, speed: 1.4)),
+        ("fairy", M("Peri", "Fairy", "🧚", "E", 55, 7, 1, hit: 90, dodge: 18, crit: 10, speed: 1.2)),
+        ("dwarf-guard", M("Cüce muhafız", "Dwarf guard", "🪓", "C", 300, 26, 10, dr: 6)),
+        ("minotaur", M("Minotor", "Minotaur", "🐂", "B", 620, 44, 14, crit: 10, enrage: 0.3, speed: 0.9)),
+        ("dark-giant", M("Kara dev", "Dark giant", "🦍", "A", 1000, 56, 24, dr: 8, speed: 0.8, enrage: 0.3)),
+        ("boss-forest-warden", M("Orman bekçisi", "Forest warden", "🌳", "E", 80, 6, 1, enrage: 0.3)),
+        ("boss-rat-king", M("Fare kralı", "Rat king", "👑", "E", 90, 6, 1, speed: 1.1, enrage: 0.3)),
+        ("boss-mold-mother", M("Küf ana", "Mold mother", "🍄", "E", 85, 5, 2, dr: 5, enrage: 0.3)),
+        ("boss-goblin-chief", M("Goblin şefi", "Goblin chief", "👺", "E", 150, 9, 2, enrage: 0.3)),
+        ("boss-bone-lord", M("Kemik lordu", "Bone lord", "💀", "E", 165, 10, 3, enrage: 0.3)),
+        ("boss-fairy-queen", M("Peri kraliçesi", "Fairy queen", "🧚", "E", 160, 11, 2, dodge: 18, crit: 12, speed: 1.2, enrage: 0.3)),
+        ("boss-quarry-brute", M("Ocak canavarı", "Quarry brute", "🪨", "E", 185, 10, 4, dr: 5, enrage: 0.3)),
+        ("boss-swamp-serpent", M("Bataklık yılanı", "Swamp serpent", "🐍", "D", 320, 17, 5, crit: 10, enrage: 0.3)),
+        ("boss-harpy-matriarch", M("Harpi matriyarkı", "Harpy matriarch", "🦅", "D", 300, 16, 4, dodge: 16, speed: 1.3, enrage: 0.3)),
+        ("boss-mine-overseer", M("Maden gözcüsü", "Mine overseer", "⛏️", "D", 340, 18, 6, dr: 6, enrage: 0.3)),
+        ("boss-forest-witch", M("Orman cadısı", "Forest witch", "🧙", "D", 310, 18, 4, crit: 14, enrage: 0.3)),
+        ("boss-frost-giant", M("Buz devi", "Frost giant", "🧊", "C", 700, 34, 12, dr: 8, speed: 0.8, enrage: 0.3)),
+        ("boss-orc-warlord", M("Ork savaş lordu", "Orc warlord", "👹", "C", 740, 36, 12, crit: 10, enrage: 0.3)),
+        ("boss-troll-king", M("Troll kralı", "Troll king", "🧌", "C", 780, 35, 12, dr: 10, speed: 0.8, enrage: 0.3)),
+        ("boss-dwarf-king", M("Cüce kral", "Dwarf king", "👑", "C", 800, 36, 15, dr: 10, enrage: 0.3)),
+        ("boss-leviathan", M("Batık leviathan", "Sunken leviathan", "🐙", "B", 1150, 52, 18, enrage: 0.3)),
+        ("boss-forge-titan", M("Demirhane titanı", "Forge titan", "🔥", "B", 1250, 55, 20, crit: 12, enrage: 0.3)),
+        ("boss-minotaur-lord", M("Minotor lordu", "Minotaur lord", "🐂", "B", 1300, 56, 20, crit: 12, enrage: 0.3)),
+        ("boss-dark-giant", M("Kara dev kral", "Dark giant king", "🦍", "B", 1400, 58, 22, dr: 10, speed: 0.8, enrage: 0.3)),
+        ("boss-ant-queen", M("Karınca kraliçesi", "Ant queen", "🐜", "A", 1600, 68, 26, speed: 1.2, enrage: 0.3)),
+        ("boss-storm-lord", M("Fırtına lordu", "Storm lord", "⚡", "A", 1650, 72, 26, crit: 14, enrage: 0.3)),
+        ("boss-ruin-sovereign", M("Yıkık krallık hükümdarı", "Ruined sovereign", "👑", "A", 1800, 74, 28, dr: 8, enrage: 0.3)),
+        ("boss-magma-wyrm", M("Magma ejderi", "Magma wyrm", "🌋", "A", 1900, 76, 28, crit: 14, enrage: 0.3)),
+        ("boss-abyss-king", M("Uçurum kralı", "Abyss king", "🔥", "S", 2700, 112, 38, dr: 10, enrage: 0.3)),
+        ("boss-void-reaver", M("Boşluk biçici", "Void reaver", "🌑", "S", 2900, 118, 40, dodge: 15, speed: 1.1, enrage: 0.3)),
+        ("boss-shadow-monarch", M("Gölge hükümdar", "Shadow monarch", "👑", "S", 3300, 124, 42, dodge: 12, crit: 18, enrage: 0.25)),
         // A5 exam bosses.
         ("exam-d", M("Sınav muhafızı (D)", "Exam warden (D)", "🛡️", "D", 520, 17, 5, enrage: 0.3)),
         ("exam-c", M("Sınav muhafızı (C)", "Exam warden (C)", "🛡️", "C", 1100, 30, 10, enrage: 0.3)),
@@ -104,6 +139,68 @@ public static class CombatSeed
             "⛈️", "A", 55, Req(QuestMetric.Minutes, 50), [["storm-drake", "dragonkin"], ["storm-drake", "storm-drake"]],
             new Reward { Xp = 700, Gold = 1000, Diamonds = 3, Items = I(("chest-golden", 1)) })),
     ];
+
+    /// <summary>Dungeons are fought in three waves: two of monsters, then the boss (see <see cref="GateSpec.Boss"/>).</summary>
+    public static readonly (string Key, GateSpec Spec)[] NewGates =
+    [
+        ("gate-f-silent-forest", D("Sessiz orman", "Silent forest", "Kuşlar susmuş. Bir antrenman yap ve ormana gir.", "The birds went quiet. Train once and enter the forest.",
+            "🌲", "F", 1, Req(QuestMetric.Workouts, 1), [["giant-rat", "giant-rat"], ["spore-mushroom", "cave-bat"]], "boss-forest-warden",
+            new Reward { Xp = 25, Gold = 40, Items = I(("chest-wooden", 1)) })),
+        ("gate-f-sewers", D("Eski kanalizasyon", "Old sewers", "10 dakika hareket et, kapak açılsın.", "Move for 10 minutes and the hatch opens.",
+            "🕳️", "F", 1, Req(QuestMetric.Minutes, 10), [["giant-rat", "giant-rat", "giant-rat"], ["cave-bat", "cave-bat"]], "boss-rat-king",
+            new Reward { Xp = 30, Gold = 45, Items = I(("chest-wooden", 1)) })),
+        ("gate-f-cellar", D("Nemli depo", "Damp cellar", "Bugün bir antrenman yeter.", "One workout today is enough.",
+            "🏚️", "F", 2, Req(QuestMetric.Workouts, 1), [["spore-mushroom", "spore-mushroom"], ["giant-rat", "cave-bat"]], "boss-mold-mother",
+            new Reward { Xp = 35, Gold = 50, Items = I(("chest-wooden", 1)) })),
+        ("gate-e-fairy-glade", D("Peri vadisi", "Fairy glade", "20 dakika çalış, vadinin sisi dağılsın.", "Train 20 minutes to lift the mist.",
+            "🧚", "E", 4, Req(QuestMetric.Minutes, 20), [["fairy", "fairy"], ["fairy", "wolf"]], "boss-fairy-queen",
+            new Reward { Xp = 70, Gold = 100, Items = I(("chest-wooden", 1), ("potion-hp", 1)) })),
+        ("gate-e-quarry", D("Terk edilmiş taş ocağı", "Abandoned quarry", "Son 2 günde 2 antrenman yap.", "Train twice in the last 2 days.",
+            "⛏️", "E", 6, Req(QuestMetric.Workouts, 2, 2), [["goblin", "skeleton"], ["skeleton", "skeleton"]], "boss-quarry-brute",
+            new Reward { Xp = 80, Gold = 120, Items = I(("chest-wooden", 1), ("mat-stone", 1)) })),
+        ("gate-d-mine", D("Karanlık maden", "Dark mine", "25 dakika çalış, fenerini yak.", "Train 25 minutes and light your lantern.",
+            "🔦", "D", 11, Req(QuestMetric.Minutes, 25), [["giant-spider", "orc"], ["orc", "lizardman"]], "boss-mine-overseer",
+            new Reward { Xp = 130, Gold = 190, Items = I(("chest-iron", 1)) })),
+        ("gate-d-witch-wood", D("Cadı ormanı", "Witch wood", "Bugün bir antrenman yap.", "Do one workout today.",
+            "🌲", "D", 14, Req(QuestMetric.Workouts, 1), [["fairy", "giant-spider"], ["harpy", "fairy"]], "boss-forest-witch",
+            new Reward { Xp = 140, Gold = 200, Items = I(("chest-iron", 1)) })),
+        ("gate-c-dwarf-village", D("Cüce köyü", "Dwarf village", "30 dakika çalış, köyün kapıları açılsın.", "Train 30 minutes and the village gates open.",
+            "🏘️", "C", 22, Req(QuestMetric.Minutes, 30), [["dwarf-guard", "dwarf-guard"], ["dwarf-guard", "stone-golem"]], "boss-dwarf-king",
+            new Reward { Xp = 260, Gold = 360, Items = I(("chest-iron", 1), ("mat-stone", 2)) })),
+        ("gate-b-labyrinth", D("Minotor labirenti", "Minotaur labyrinth", "45 dakika çalış, labirentin ağzı açılsın.", "Train 45 minutes to open the labyrinth.",
+            "🌀", "B", 38, Req(QuestMetric.Minutes, 45), [["naga", "fire-imp"], ["minotaur", "minotaur"]], "boss-minotaur-lord",
+            new Reward { Xp = 450, Gold = 650, Items = I(("chest-golden", 1)) })),
+        ("gate-b-dark-keep", D("Kara şato", "Dark keep", "Son 3 günde 3 antrenman yap.", "Train 3 times in the last 3 days.",
+            "🏰", "B", 44, Req(QuestMetric.Workouts, 3, 3), [["demon-knight", "minotaur"], ["demon-knight", "fire-imp"]], "boss-dark-giant",
+            new Reward { Xp = 500, Gold = 720, Items = I(("chest-golden", 1)) })),
+        ("gate-a-ruins", D("Yıkık krallık", "Ruined kingdom", "Bugün 55 dakika antrenman.", "55 minutes of training today.",
+            "🏛️", "A", 52, Req(QuestMetric.Minutes, 55), [["dragonkin", "minotaur"], ["dark-giant", "dragonkin"]], "boss-ruin-sovereign",
+            new Reward { Xp = 800, Gold = 1200, Diamonds = 2, Items = I(("chest-golden", 1)) })),
+        ("gate-a-volcano", D("Volkan çekirdeği", "Volcano core", "Bugün 60 dakika antrenman.", "60 minutes of training today.",
+            "🌋", "A", 58, Req(QuestMetric.Minutes, 60), [["fire-imp", "fire-imp", "storm-drake"], ["dark-giant", "dark-giant"]], "boss-magma-wyrm",
+            new Reward { Xp = 900, Gold = 1350, Diamonds = 3, Items = I(("chest-golden", 1)) })),
+        ("gate-s-void", D("Boşluk kapısı", "Void gate", "Bugün 70 dakika. Geri dönüş yok.", "70 minutes today. There is no way back.",
+            "🌑", "S", 72, Req(QuestMetric.Minutes, 70), [["shadow-wraith", "shadow-wraith"], ["abyss-guard", "dark-giant"]], "boss-void-reaver",
+            new Reward { Xp = 1300, Gold = 2000, Diamonds = 6, Items = I(("chest-golden", 2)) })),
+        ("gate-s-throne", D("Gölge taht", "Shadow throne", "Bugün 80 dakika. Taht seni bekliyor.", "80 minutes today. The throne awaits.",
+            "👑", "S", 80, Req(QuestMetric.Minutes, 80), [["abyss-guard", "abyss-guard"], ["shadow-wraith", "dark-giant"]], "boss-shadow-monarch",
+            new Reward { Xp = 1600, Gold = 2600, Diamonds = 10, Items = I(("chest-golden", 2)) })),
+    ];
+
+    /// <summary>The older gates got a boss wave too, so every dungeon ends the same way.</summary>
+    private static readonly Dictionary<string, string> LegacyBosses = new()
+    {
+        ["gate-e-cave"] = "boss-goblin-chief", ["gate-e-crypt"] = "boss-bone-lord", ["gate-d-swamp"] = "boss-swamp-serpent",
+        ["gate-d-aerie"] = "boss-harpy-matriarch", ["gate-c-glacier"] = "boss-frost-giant", ["gate-c-fortress"] = "boss-orc-warlord",
+        ["gate-c-troll"] = "boss-troll-king", ["gate-b-temple"] = "boss-leviathan", ["gate-b-forge"] = "boss-forge-titan",
+        ["gate-a-hive"] = "boss-ant-queen", ["gate-a-storm"] = "boss-storm-lord", ["gate-s-abyss"] = "boss-abyss-king",
+    };
+
+    private static GateSpec D(string tr, string en, string dtr, string den, string icon, string rank, int level, TrainingRequirement req,
+        List<List<string>> waves, string boss, Reward reward) => G(tr, en, dtr, den, icon, rank, level, req, waves, reward) with { Boss = boss };
+
+    private static IEnumerable<(string Key, GateSpec Spec)> AllGates() =>
+        Gates.Select(g => (g.Key, g.Spec with { Boss = LegacyBosses.GetValueOrDefault(g.Key, "") })).Concat(NewGates);
 
     private static BossSpec Boss(string tr, string en, string dtr, string den, string icon, string rank, double hp, double dmg, double def,
         List<string> minions, Reward reward, double crit = 8, double speed = 1, int level = 5) => new()
@@ -302,7 +399,18 @@ public static class CombatSeed
             db.ContentDefinitions.Add(ContentDefinition.Create(type, key, json, true, order, now));
         }
         foreach (var (k, s) in Monsters) Add(ContentTypes.Monster, k, s);
-        foreach (var (k, s) in Gates) Add(ContentTypes.Gate, k, s);
+        foreach (var (k, s) in AllGates()) Add(ContentTypes.Gate, k, s);
+        await db.SaveChangesAsync(ct);
+        // Gates seeded before the boss wave existed get their boss once (an admin who already set one is left alone).
+        var legacy = await db.ContentDefinitions.Where(c => c.Type == ContentTypes.Gate).ToListAsync(ct);
+        foreach (var row in legacy)
+        {
+            if (!LegacyBosses.TryGetValue(row.Key, out var boss)) continue;
+            var node = JsonNode.Parse(row.Json) as JsonObject;
+            if (node is null || !string.IsNullOrWhiteSpace(node["boss"]?.GetValue<string>())) continue;
+            node["boss"] = boss;
+            row.Update(node.ToJsonString(), row.IsActive, row.SortOrder, now);
+        }
         foreach (var (k, s) in Bosses) Add(ContentTypes.Boss, k, s);
         foreach (var (k, s) in Classes) Add(ContentTypes.Class, k, s);
         foreach (var (k, s) in Skills) Add(ContentTypes.Skill, k, s);

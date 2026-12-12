@@ -42,9 +42,12 @@ public sealed class EconomyApiTests : IClassFixture<AwakenFactory>
         Assert.Equal(5000, market["gold"]!.GetValue<long>());
         Assert.Contains(market["offers"]!.AsArray(), o => o!["key"]!.GetValue<string>() == "offer-wooden-sword");
 
+        var offersNow = market["offers"]!.AsArray().ToDictionary(o => o!["key"]!.GetValue<string>(), o => o!["basePrice"]!["gold"]!.GetValue<long>());
+        Assert.Equal(240, offersNow["offer-wooden-sword"]);
+        Assert.Equal(360, offersNow["offer-trainee-shirt"]);
         await Read(await u.PostAsJsonAsync("/api/market/offer-wooden-sword/buy", new { count = 1 }));
         var inv = await Read(await u.PostAsJsonAsync("/api/market/offer-trainee-shirt/buy", new { count = 1 }));
-        Assert.Equal(5000 - 80 - 120, inv["gold"]!.GetValue<long>());
+        Assert.Equal(5000 - 240 - 360, inv["gold"]!.GetValue<long>());
 
         var sword = Item(inv, "gear-wooden-sword")["id"]!.GetValue<Guid>();
         var shirt = Item(inv, "trainee-shirt")["id"]!.GetValue<Guid>();
@@ -181,7 +184,7 @@ public sealed class EconomyApiTests : IClassFixture<AwakenFactory>
         await Read(await u.PostAsJsonAsync("/api/market/offer-chest-wooden/buy", new { count = 2 }));
 
         var board = await Read(await admin.GetAsync("/api/admin/economy/dashboard"));
-        Assert.True(board["goldInCirculation"]!.GetValue<long>() >= 700);
+        Assert.True(board["goldInCirculation"]!.GetValue<long>() >= 400);
         Assert.Equal(14, board["days"]!.AsArray().Count);
         Assert.Contains(board["topItems"]!.AsArray(), t => t!["ref"]!.GetValue<string>() == "offer-chest-wooden" && t["count"]!.GetValue<int>() == 2);
 
@@ -189,7 +192,7 @@ public sealed class EconomyApiTests : IClassFixture<AwakenFactory>
         balance["priceMultiplier"] = 2;
         await Read(await admin.PutAsJsonAsync("/api/admin/economy/balance", balance));
         var market = await Read(await u.GetAsync("/api/market"));
-        Assert.Equal(300, market["offers"]!.AsArray().First(o => o!["key"]!.GetValue<string>() == "offer-chest-wooden")!["basePrice"]!["gold"]!.GetValue<long>());
+        Assert.Equal(600, market["offers"]!.AsArray().First(o => o!["key"]!.GetValue<string>() == "offer-chest-wooden")!["basePrice"]!["gold"]!.GetValue<long>());
         balance["priceMultiplier"] = 1;
         await Read(await admin.PutAsJsonAsync("/api/admin/economy/balance", balance));
         balance["sellRatio"] = 5;

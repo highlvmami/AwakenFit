@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { SystemWindow } from '../../system-ui/SystemWindow'
@@ -236,5 +237,44 @@ export function TryOn({ itemKey, inventory, onClose }: { itemKey: string; invent
         </div>
       </div>
     </SystemWindow>
+  )
+}
+
+
+/** What a companion gives at its cap: the stat plus its extra bonuses. */
+export function companionText(c: NonNullable<Item['companion']>, t: TFunction) {
+  const extra = Object.entries(c.bonuses ?? {}).map(([k, v]) => `${t(`progress.derived.${k}`, { defaultValue: k })} ${bonusText(v)}`)
+  return [t('economy.companion.grows', { stat: t(`progress.statNames.${c.stat}`), max: c.maxBonus }), ...extra].join(' · ')
+}
+
+/** Side-by-side of the item with the one worn in the same slot; the differences are coloured. */
+export function CompareBlock({ now, worn, wornName }: { now: { stats: Record<string, number>; bonuses: Record<string, number> }; worn: { stats: Record<string, number>; bonuses: Record<string, number> }; wornName: string }) {
+  const { t } = useTranslation()
+  const rows: { label: string; a: number; b: number; bonus: boolean }[] = []
+  for (const k of new Set([...Object.keys(now.stats), ...Object.keys(worn.stats)])) rows.push({ label: t(`progress.statNames.${k}`, { defaultValue: k }), a: now.stats[k] ?? 0, b: worn.stats[k] ?? 0, bonus: false })
+  for (const k of new Set([...Object.keys(now.bonuses), ...Object.keys(worn.bonuses)])) rows.push({ label: t(`progress.derived.${k}`, { defaultValue: k }), a: now.bonuses[k] ?? 0, b: worn.bonuses[k] ?? 0, bonus: true })
+  const shown = rows.filter((r) => r.a !== 0 || r.b !== 0)
+  if (shown.length === 0) return null
+  const fmt = (v: number, bonus: boolean) => (bonus ? bonusText(v) : v > 0 ? `+${v}` : String(v))
+  return (
+    <div className="rounded border border-slate-700 p-2 text-xs">
+      <p className="mb-1 text-slate-400">{t('economy.compare.title', { name: wornName })}</p>
+      <table className="w-full">
+        <thead><tr className="text-slate-500"><th className="text-left font-normal" /><th className="text-right font-normal">{t('economy.compare.worn')}</th><th className="text-right font-normal">{t('economy.compare.this')}</th><th className="text-right font-normal">Δ</th></tr></thead>
+        <tbody>
+          {shown.map((r) => {
+            const d = Math.round((r.a - r.b) * 100) / 100
+            return (
+              <tr key={r.label}>
+                <td className="text-slate-300">{r.label}</td>
+                <td className="text-right text-slate-400">{fmt(r.b, r.bonus)}</td>
+                <td className="text-right text-slate-200">{fmt(r.a, r.bonus)}</td>
+                <td className={`text-right font-semibold ${d > 0 ? 'text-emerald-300' : d < 0 ? 'text-red-300' : 'text-slate-500'}`}>{d === 0 ? '=' : fmt(d, r.bonus)}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
   )
 }

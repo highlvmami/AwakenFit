@@ -7,7 +7,7 @@ import { SkeletonGrid } from '../../system-ui/states'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { haptic } from '../progress/haptics'
 import { loc } from '../training/types'
-import { ChestOddsTable, ItemStats, PriceTag, RarityLabel, TryOn, Wallet } from './components'
+import { ChestOddsTable, companionText, ItemStats, PriceTag, RarityLabel, TryOn, Wallet } from './components'
 import { economyApi } from './economyApi'
 import { useInventory, useInventoryMutation, useMarket } from './hooks'
 import { countdown, discountPercent, effectAmount, groupOffers, offerBlock, rarityColor, rarityIndex } from './logic'
@@ -136,7 +136,7 @@ function BuyWindow({ offer, market, onTry, onClose }: { offer: Offer; market: Ma
         {loc(item.description, i18n.language) && <p className="text-slate-300">{loc(item.description, i18n.language)}</p>}
         <ItemStats stats={item.stats} bonuses={item.bonuses} />
         {item.effect && <p className="text-emerald-300">{t(`economy.effects.types.${item.effect.type}`, { amount: effectAmount(item.effect.type, item.effect.amount) })}{item.effect.hours > 0 && ` · ${t('economy.effects.hours', { n: item.effect.hours })}`}</p>}
-        {item.companion && <p className="text-emerald-300">{t('economy.companion.grows', { stat: t(`progress.statNames.${item.companion.stat}`), max: item.companion.maxBonus })}</p>}
+        {item.companion && <p className="text-emerald-300">{companionText(item.companion, t)}</p>}
         {item.kind === 'Chest' && <ChestOddsTable itemKey={item.key} />}
         {item.kind === 'Cosmetic' && <p className="text-xs text-slate-400">{t('economy.cosmeticNote')}</p>}
         {item.look && <button type="button" className="system-button-ghost" onClick={onTry}>👁️ {t('economy.tryOn.button')}</button>}

@@ -9,6 +9,9 @@ export const TRAIN_OFFSETS: Record<number, number[]> = {
   6: [0, 1, 2, 4, 5, 6],
 }
 
+/** Which built-in program suits N sessions a week: few days need whole-body sessions, many days can split the body up. */
+export const PROGRAM_FOR: Record<number, string> = { 2: 'fullbody', 3: 'fullbody', 4: 'upper-lower', 5: 'split5', 6: 'ppl' }
+
 export interface PlanDay {
   offset: number
   rest: boolean
@@ -64,10 +67,13 @@ export interface PlanInput {
 export function buildPlan(input: PlanInput): PlanDay[] {
   const sessions = Math.min(6, Math.max(2, Math.round(input.sessionsPerWeek)))
   const exercises = new Map(input.exercises.map((e) => [e.id, e]))
-  const pool = input.templates
+  const all = input.templates
     .filter((t) => t.isActive && t.items.length > 0 && (!input.sportIds?.length || input.sportIds.includes(t.sportId)))
     .map((t) => ({ t, w: templateMuscles(t, exercises) }))
     .filter((x) => Object.keys(x.w).length > 0)
+  // The program that fits the number of days comes first; other templates are the fallback when it is not installed.
+  const preferred = all.filter((x) => x.t.programKey === PROGRAM_FOR[sessions])
+  const pool = preferred.length > 0 ? preferred : all
   const offsets = [...TRAIN_OFFSETS[sessions]]
   const days: PlanDay[] = []
   let fatigue = { ...input.fatigue }

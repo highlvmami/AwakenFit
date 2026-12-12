@@ -1,7 +1,10 @@
 import { loc } from '../training/types'
 import type { Battle, CombatEvent, Skill, Unit } from './types'
 
-export const RANK_COLORS: Record<string, string> = { E: '#9ca3af', D: '#22c55e', C: '#3b82f6', B: '#a855f7', A: '#ef4444', S: '#facc15' }
+export const RANK_COLORS: Record<string, string> = { F: '#78716c', E: '#9ca3af', D: '#22c55e', C: '#3b82f6', B: '#a855f7', A: '#ef4444', S: '#facc15' }
+/** Dungeon classes, lowest first. */
+export const DUNGEON_RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'] as const
+
 export const rankColor = (rank: string | null | undefined) => RANK_COLORS[rank ?? 'E'] ?? RANK_COLORS.E
 
 /** State of the battlefield after a log line, so the player can jump to any point. */

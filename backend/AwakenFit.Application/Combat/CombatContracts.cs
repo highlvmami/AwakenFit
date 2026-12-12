@@ -22,7 +22,7 @@ public sealed record RequirementDto(QuestMetric Metric, MetricFilter Filter, dou
 
 public sealed record GateDto(string Key, LocalizedText Name, LocalizedText Description, string Icon, string Rank, int MinLevel,
     RequirementDto Requirement, IReadOnlyList<IReadOnlyList<UnitDto>> Waves, Reward Reward, int DailyClears, int ClearsToday, int AttemptsToday,
-    int MaxAttempts, string? Blocked, double WinChance);
+    int MaxAttempts, string? Blocked, double WinChance, int RankEntriesLeft = 0, int RankEntriesMax = 0);
 
 public sealed record BossDto(string Key, LocalizedText Name, LocalizedText Description, string Icon, string Rank, int MinLevel, UnitDto Unit,
     IReadOnlyList<UnitDto> Minions, Reward Reward, string Week, DateOnly WeekEnds, int AttemptsToday, int AttemptsPerDay, bool WonThisWeek,

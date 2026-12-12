@@ -71,6 +71,10 @@ export function SystemWindow({ title, children, variant = 'info', actions, modal
       <span aria-hidden className={`pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 ${style.border}`} />
       <span aria-hidden className={`pointer-events-none absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 ${style.border}`} />
 
+      {onClose && (
+        <button type="button" aria-label="×" onClick={onClose}
+          className="absolute top-1.5 right-2 z-10 rounded px-2 text-xl leading-none text-slate-400 hover:text-white">×</button>
+      )}
       <h2 id={titleId} className={`mb-3 text-center text-lg font-bold tracking-[0.2em] uppercase ${style.title}`}>
         [{title}]
       </h2>

@@ -64,6 +64,8 @@ public static class Gear
         {
             var points = CompanionBonus(c.Spec, c.Level);
             if (points > 0) pet[StatMap.Code(c.Spec.Stat)] = points;
+            if (points > 0 && c.Spec.MaxBonus > 0)
+                foreach (var (k, v) in c.Spec.Bonuses) AddBonus(k, Math.Round(v * points / c.Spec.MaxBonus, 2));
         }
         return new GearTotals(stats, bonuses, pet, progress);
     }

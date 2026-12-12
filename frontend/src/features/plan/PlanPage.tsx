@@ -8,7 +8,7 @@ import { progressApi } from '../progress/progressApi'
 import { useExercises, useSports, useTemplates } from '../training/catalog'
 import { draftFromTemplate, useDraftStore } from '../training/draft'
 import { loc, type Template } from '../training/types'
-import { buildPlan } from './logic'
+import { buildPlan, PROGRAM_FOR } from './logic'
 
 const STORAGE = 'af-plan-sessions'
 const readSessions = () => {
@@ -32,6 +32,10 @@ export function PlanPage() {
     return buildPlan({ templates: templates.data, exercises: exercises.data, fatigue: body.data.fatigue, halfLifeHours: body.data.halfLifeHours, sessionsPerWeek: sessions })
   }, [templates.data, exercises.data, body.data, sessions])
 
+  const programName = (() => {
+    const tpl = templates.data?.find((x) => x.programKey === PROGRAM_FOR[sessions] && x.programName)
+    return tpl?.programName ? loc(tpl.programName, i18n.language) : null
+  })()
   const sportById = new Map((sports.data ?? []).map((s) => [s.id, s]))
   const start = (tpl: Template) => {
     const sport = sportById.get(tpl.sportId)
@@ -57,6 +61,7 @@ export function PlanPage() {
             <button key={n} type="button" role="radio" aria-checked={sessions === n} className={sessions === n ? 'system-button px-3 py-1' : 'system-button-ghost px-3 py-1'} onClick={() => pick(n)}>{n}</button>
           ))}
         </div>
+        {programName && <p className="mt-2 text-sm text-sky-200">{t('plan.program', { name: programName })}</p>}
       </SystemWindow>
       {!plan && <SkeletonList rows={4} />}
       <ul className="flex flex-col gap-2">

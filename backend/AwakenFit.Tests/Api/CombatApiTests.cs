@@ -60,7 +60,7 @@ public sealed class CombatApiTests : IClassFixture<AwakenFactory>
 
         var battle = await Read(await u.PostAsync("/api/combat/gates/gate-e-cave/enter", null));
         Assert.Equal("gate", battle["kind"]!.GetValue<string>());
-        Assert.Equal(3, battle["waves"]!.AsArray().Count);
+        Assert.Equal(4, battle["waves"]!.AsArray().Count);
         var log = battle["log"]!.AsArray();
         Assert.NotEmpty(log);
         Assert.Equal("Wave", log[0]!["action"]!.GetValue<string>());

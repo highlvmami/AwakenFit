@@ -1266,7 +1266,8 @@
     "VOICE_INVALID": "Sesli komut anlaşılamadı.",
     "WEATHER_INVALID": "Hava durumu ayarları geçersiz.",
     "WORLD_BOSS_INVALID": "Dünya bossu bilgileri geçersiz.",
-    "WORLD_BOSS_OVERLAP": "Bu zamanda başka bir dünya bossu var."
+    "WORLD_BOSS_OVERLAP": "Bu zamanda başka bir dünya bossu var.",
+    "GATE_RANK_LIMIT": "Bu sınıfta bugünkü zindan hakkın bitti."
   },
   "notFound": {
     "title": "Kapı Bulunamadı",
@@ -2227,6 +2228,22 @@
       "button": "Dene",
       "noSlot": "Bu eşya kuşanılmaz.",
       "noChange": "Statların değişmez."
+    },
+    "filter": {
+      "title": "Filtre",
+      "search": "Ara",
+      "kind": "Tür",
+      "allKinds": "Tüm türler",
+      "slot": "Bölge",
+      "allSlots": "Tüm bölgeler",
+      "rarity": "Nadirlik",
+      "allRarities": "Tüm nadirlikler",
+      "clear": "Temizle"
+    },
+    "compare": {
+      "title": "Şu an takılı: {{name}}",
+      "worn": "Takılı",
+      "this": "Bu"
     }
   },
   "combat": {
@@ -2367,7 +2384,20 @@
       "boss": "Bosslar"
     },
     "noBattles": "Henüz savaş yok. İlk kapına gir!",
-    "replay": "İzle"
+    "replay": "İzle",
+    "logLoot": "Kazanç",
+    "logDamage": "Hasar",
+    "speedLocked": "Seviye {{level}} gerekli",
+    "dungeons": "Zindanlar",
+    "dungeonsHelp": "Önce sınıfı seç, sonra o sınıfın zindanlarına gir. Her zindan 3 dalgadır: son dalgada zindan bossu seni bekler. Sınıf başına günlük giriş hakkın sınırlıdır.",
+    "rankEntries": "Bugün kalan hak: {{n}}/{{max}}",
+    "noDungeons": "Bu sınıfta zindan yok.",
+    "ready": "Hazır mısın?",
+    "readyText": "Zindanın bossu seni bekliyor. Hazırsan savaşa gir.",
+    "readyGo": "Hazırım",
+    "chest": "Zindan kasası",
+    "dungeonClass": "{{rank}} sınıfı",
+    "bossWave": "Boss"
   },
   "social": {
     "title": "Sosyal",
@@ -3012,6 +3042,7 @@
       "recovery": "Kasların hâlâ yorgun, bugün dinlen.",
       "rest": "Kasların toparlanması için dinlen.",
       "noTemplates": "Plan için şablon bulunamadı. Antrenman sayfasından bir program ya da şablon ekle."
-    }
+    },
+    "program": "Önerilen program: {{name}}"
   }
 }

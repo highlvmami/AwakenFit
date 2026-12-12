@@ -16,7 +16,7 @@ export type EffectType = (typeof EFFECT_TYPES)[number]
 export type OfferCategory = (typeof OFFER_CATEGORIES)[number]
 
 export interface ConsumableEffect { type: EffectType; amount: number; hours: number; isTimed?: boolean }
-export interface CompanionSpec { shape: string; color: string; stat: string; perLevel: number; maxBonus: number }
+export interface CompanionSpec { shape: string; color: string; stat: string; perLevel: number; maxBonus: number; bonuses?: Record<string, number> }
 export interface ItemLook { part: string; color: string | null }
 
 export interface Item {

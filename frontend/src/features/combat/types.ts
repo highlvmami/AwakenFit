@@ -35,6 +35,7 @@ export interface Requirement { metric: QuestMetric; filter: MetricFilter; target
 export interface Gate {
   key: string; name: Localized; description: Localized; icon: string; rank: string; minLevel: number; requirement: Requirement; waves: Unit[][]
   reward: Reward; dailyClears: number; clearsToday: number; attemptsToday: number; maxAttempts: number; blocked: string | null; winChance: number
+  rankEntriesLeft: number; rankEntriesMax: number
 }
 
 export interface Boss {

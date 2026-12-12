@@ -9,7 +9,7 @@ import { loc } from '../training/types'
 import { combatApi } from './combatApi'
 import { Bar, BattlePlayer, Chance, RankBadge, RequirementLine, RewardLine, UnitChip } from './components'
 import { useBattles, useClasses, useCodex, useCombatMutation, useCombatOverview, useSkills, useTitles } from './hooks'
-import { moveSkill, rankColor, skillTiers } from './logic'
+import { DUNGEON_RANKS, moveSkill, rankColor, skillTiers } from './logic'
 import type { Battle, Boss, ClassInfo, CombatOverview, Exam, Gate, Skill } from './types'
 
 const TABS = ['battle', 'class', 'skills', 'titles', 'codex', 'history'] as const
@@ -103,14 +103,40 @@ function BattleTab({ o, onBattle }: { o: CombatOverview; onBattle: (b: Battle) =
       {o.exam && <ExamCard exam={o.exam} rank={o.rank} busy={fight.isPending} onFight={() => fight.mutate(combatApi.exam)} />}
       {o.boss && <BossCard boss={o.boss} busy={fight.isPending} onFight={() => fight.mutate(combatApi.fightBoss)} />}
 
-      <section className="space-y-2" aria-label={t('combat.gates')}>
-        <h2 className="text-sm tracking-widest text-sky-300 uppercase">🌀 {t('combat.gates')}</h2>
-        <p className="text-xs text-slate-400">{t('combat.gatesHelp')}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {o.gates.map((g) => <GateCard key={g.key} gate={g} busy={fight.isPending} onEnter={() => fight.mutate(() => combatApi.enterGate(g.key))} />)}
-        </div>
-      </section>
+      <DungeonSection o={o} busy={fight.isPending} onEnter={(key) => fight.mutate(() => combatApi.enterGate(key))} />
     </div>
+  )
+}
+
+/** Dungeons: pick a class (F to S), then the dungeons of that class are listed below. */
+function DungeonSection({ o, busy, onEnter }: { o: CombatOverview; busy: boolean; onEnter: (key: string) => void }) {
+  const { t } = useTranslation()
+  const [rank, setRank] = useState<string>(o.rank)
+  const list = o.gates.filter((g) => g.rank === rank)
+  const info = o.gates.find((g) => g.rank === rank)
+  return (
+    <section className="space-y-3" aria-label={t('combat.dungeons')}>
+      <h2 className="text-sm tracking-widest text-sky-300 uppercase">{t('combat.dungeons')}</h2>
+      <p className="text-xs text-slate-400">{t('combat.dungeonsHelp')}</p>
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t('combat.dungeons')}>
+        {DUNGEON_RANKS.map((r) => {
+          const n = o.gates.filter((g) => g.rank === r).length
+          const on = rank === r
+          return (
+            <button key={r} type="button" role="tab" aria-selected={on} onClick={() => setRank(r)}
+              className={`flex h-12 w-12 flex-col items-center justify-center rounded border-2 text-lg font-black leading-none transition ${on ? 'bg-slate-800' : 'opacity-70 hover:opacity-100'}`}
+              style={{ borderColor: rankColor(r), color: rankColor(r), boxShadow: on ? `0 0 14px ${rankColor(r)}88` : undefined }}>
+              {r}<span className="mt-0.5 text-[9px] font-normal text-slate-400">{n}</span>
+            </button>
+          )
+        })}
+      </div>
+      {info && <p className="text-xs text-slate-300">{t('combat.dungeonClass', { rank })} · {t('combat.rankEntries', { n: info.rankEntriesLeft, max: info.rankEntriesMax })}</p>}
+      {list.length === 0 && <p className="system-card text-sm text-slate-400">{t('combat.noDungeons')}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {list.map((g) => <GateCard key={g.key} gate={g} busy={busy} onEnter={() => onEnter(g.key)} />)}
+      </div>
+    </section>
   )
 }
 

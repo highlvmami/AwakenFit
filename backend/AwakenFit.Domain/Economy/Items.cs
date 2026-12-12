@@ -123,10 +123,14 @@ public sealed record CompanionSpec
     /// <summary>Stat points per companion level (rounded down), capped by <see cref="MaxBonus"/>.</summary>
     public double PerLevel { get; init; } = 0.2;
     public int MaxBonus { get; init; } = 10;
+    /// <summary>Extra derived bonuses (max HP, attack speed...) that grow together with the stat and reach these values at the cap.</summary>
+    public Dictionary<string, double> Bonuses { get; init; } = new();
 
     public void Validate()
     {
         StatMap.Code(Stat);
+        if (Bonuses.Count > 6 || Bonuses.Any(kv => !GearBonusKeys.All.Contains(kv.Key) || double.IsNaN(kv.Value) || kv.Value is < 0 or > 1000))
+            throw new DomainException("Companion bonuses: known keys, 0-1000", "CONTENT_INVALID");
         if (string.IsNullOrWhiteSpace(Shape) || Shape.Length > 30 || !Character.CharacterAppearance.IsColor(Color))
             throw new DomainException("Companion shape and colour are required", "CONTENT_INVALID");
         if (PerLevel is < 0 or > 5 || MaxBonus is < 0 or > 100) throw new DomainException("Companion bonus is out of range", "CONTENT_INVALID");

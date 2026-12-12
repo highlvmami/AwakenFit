@@ -19,6 +19,19 @@ public static class HunterRanks
     }
 }
 
+/// <summary>Dungeon classes, lowest first: F is below the lowest hunter rank (E).</summary>
+public static class DungeonRanks
+{
+    public static readonly IReadOnlyList<string> All = ["F", "E", "D", "C", "B", "A", "S"];
+    public static int Index(string? rank) => Math.Max(0, All.ToList().IndexOf(rank ?? "F"));
+    public static bool IsKnown(string? rank) => rank is not null && All.Contains(rank);
+
+    public static void Require(string? rank, string field)
+    {
+        if (!IsKnown(rank)) throw new DomainException($"{field}: rank must be one of {string.Join(", ", All)}", "CONTENT_INVALID");
+    }
+}
+
 /// <summary>Combat numbers of an enemy. Percentages are whole numbers (85 = 85 %).</summary>
 public sealed record MonsterStats
 {
@@ -101,11 +114,13 @@ public sealed record GateSpec
     public Reward Reward { get; init; } = new();
     /// <summary>How many times it can be cleared per day.</summary>
     public int DailyClears { get; init; } = 1;
+    /// <summary>Monster key of the dungeon boss; fought alone as the final wave (empty = no boss wave).</summary>
+    public string Boss { get; init; } = "";
 
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(Name.Tr)) throw new DomainException("Gate name is required", "CONTENT_INVALID");
-        HunterRanks.Require(Rank, "rank");
+        DungeonRanks.Require(Rank, "rank");
         Requirement.Validate("requirement");
         if (Waves.Count is < 1 or > 10 || Waves.Any(w => w.Count is < 1 or > 5 || w.Any(string.IsNullOrWhiteSpace)))
             throw new DomainException("1-10 waves of 1-5 monsters", "CONTENT_INVALID");

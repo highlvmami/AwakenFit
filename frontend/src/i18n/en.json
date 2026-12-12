@@ -1266,7 +1266,8 @@
     "VOICE_INVALID": "The voice command was not understood.",
     "WEATHER_INVALID": "Weather settings are invalid.",
     "WORLD_BOSS_INVALID": "The world boss is invalid.",
-    "WORLD_BOSS_OVERLAP": "Another world boss is scheduled then."
+    "WORLD_BOSS_OVERLAP": "Another world boss is scheduled then.",
+    "GATE_RANK_LIMIT": "No dungeon entries left for this class today."
   },
   "notFound": {
     "title": "Gate Not Found",
@@ -2227,6 +2228,22 @@
       "button": "Try on",
       "noSlot": "This item cannot be worn.",
       "noChange": "Your stats would not change."
+    },
+    "filter": {
+      "title": "Filter",
+      "search": "Search",
+      "kind": "Type",
+      "allKinds": "All types",
+      "slot": "Slot",
+      "allSlots": "All slots",
+      "rarity": "Rarity",
+      "allRarities": "All rarities",
+      "clear": "Clear"
+    },
+    "compare": {
+      "title": "Currently worn: {{name}}",
+      "worn": "Worn",
+      "this": "This"
     }
   },
   "combat": {
@@ -2367,7 +2384,20 @@
       "boss": "Bosses"
     },
     "noBattles": "No battles yet. Enter your first gate!",
-    "replay": "Watch"
+    "replay": "Watch",
+    "logLoot": "Loot",
+    "logDamage": "Damage",
+    "speedLocked": "Needs level {{level}}",
+    "dungeons": "Dungeons",
+    "dungeonsHelp": "Pick a class first, then enter that class's dungeons. Every dungeon has 3 waves: the dungeon boss waits in the last one. You have a limited number of entries per class each day.",
+    "rankEntries": "Entries left today: {{n}}/{{max}}",
+    "noDungeons": "No dungeons in this class.",
+    "ready": "Are you ready?",
+    "readyText": "The dungeon boss is waiting. Enter the fight when you are ready.",
+    "readyGo": "I am ready",
+    "chest": "Dungeon chest",
+    "dungeonClass": "Class {{rank}}",
+    "bossWave": "Boss"
   },
   "social": {
     "title": "Social",
@@ -3012,6 +3042,7 @@
       "recovery": "Your muscles are still tired, rest today.",
       "rest": "Rest so your muscles recover.",
       "noTemplates": "No templates found for a plan. Add a program or template on the Train page."
-    }
+    },
+    "program": "Suggested program: {{name}}"
   }
 }

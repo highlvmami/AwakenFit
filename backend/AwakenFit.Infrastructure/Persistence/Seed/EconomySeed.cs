@@ -35,6 +35,11 @@ public static class EconomySeed
         ("weapon-dagger-venom", PartSlots.Weapon, "Zehirli hançer", "Venom dagger", "dagger", "#16a34a", "#052e16"),
         ("weapon-staff-frost", PartSlots.Weapon, "Buz asası", "Frost staff", "staff", "#bae6fd", "#0ea5e9"),
         ("weapon-greatsword-sun", PartSlots.Weapon, "Güneş kılıcı", "Sun greatsword", "greatsword", "#fde047", "#ea580c"),
+        ("weapon-sword-mithril", PartSlots.Weapon, "Mithril kılıç", "Mithril sword", "sword", "#67e8f9", "#0e7490"),
+        ("weapon-greatsword-dragon", PartSlots.Weapon, "Ejder dişi", "Dragon fang", "greatsword", "#dc2626", "#7f1d1d"),
+        ("weapon-axe-titan", PartSlots.Weapon, "Titan baltası", "Titan axe", "axe", "#94a3b8", "#0f172a"),
+        ("weapon-dagger-ghost", PartSlots.Weapon, "Hayalet hançer", "Ghost dagger", "dagger", "#e2e8f0", "#6366f1"),
+        ("weapon-staff-void", PartSlots.Weapon, "Boşluk asası", "Void staff", "staff", "#312e81", "#a855f7"),
         ("necklace-pendant", PartSlots.Necklace, "Kolye ucu", "Pendant", "pendant", "#38bdf8", "#e5e7eb"),
     ];
 
@@ -58,11 +63,12 @@ public static class EconomySeed
         Effect = new ConsumableEffect { Type = type, Amount = amount, Hours = hours },
     };
 
-    private static ItemSpec Pet(string tr, string en, Rarity r, string icon, string shape, string color, string stat, double perLevel, int max, long value) => new()
+    private static ItemSpec Pet(string tr, string en, Rarity r, string icon, string shape, string color, string stat, double perLevel, int max, long value,
+        Dictionary<string, double>? bonuses = null) => new()
     {
         Name = T(tr, en), Kind = ItemKind.Companion, Rarity = r, Icon = icon, Value = value, Sellable = false,
         Description = T("Seninle birlikte seviye atlar.", "Levels up with you."),
-        Companion = new CompanionSpec { Shape = shape, Color = color, Stat = stat, PerLevel = perLevel, MaxBonus = max },
+        Companion = new CompanionSpec { Shape = shape, Color = color, Stat = stat, PerLevel = perLevel, MaxBonus = max, Bonuses = bonuses ?? new() },
     };
 
     private static DropEntry D(string item, int weight, int min = 1, int max = 1) => new() { Item = item, Weight = weight, Min = min, Max = max };
@@ -187,6 +193,59 @@ public static class EconomySeed
         ("pet-frost-owl", Pet("Buz baykuşu", "Frost owl", Rarity.Epic, "🦉", "owl", "#7dd3fc", "WIL", 0.2, 10, 1000)),
         ("pet-golden-slime", Pet("Altın jöle", "Golden slime", Rarity.Legendary, "🟡", "slime", "#facc15", "LUK", 0.25, 12, 1800)),
 
+        // Stage 16: a proper progression of gear. Prices are high on purpose; the top tier takes weeks of training to afford.
+        ("gear-steel-sword", Gear("Çelik kılıç", "Steel sword", Rarity.Rare, "⚔️", EquipSlots.Weapon, S(("STR", 2)), B(("physicalDamage", 18), ("critChance", 1)), 700,
+            "weapon-sword-iron", level: 8)),
+        ("gear-mithril-sword", Gear("Mithril kılıç", "Mithril sword", Rarity.Epic, "⚔️", EquipSlots.Weapon, S(("STR", 5)), B(("physicalDamage", 40), ("critChance", 3)), 9000,
+            "weapon-sword-mithril", level: 20)),
+        ("gear-titan-axe", Gear("Titan baltası", "Titan axe", Rarity.Epic, "🪓", EquipSlots.Weapon, S(("STR", 6), ("END", 2)), B(("physicalDamage", 48), ("critDamage", 15)), 14000,
+            "weapon-axe-titan", level: 25)),
+        ("gear-ghost-dagger", Gear("Hayalet hançer", "Ghost dagger", Rarity.Legendary, "🗡️", EquipSlots.Weapon, S(("AGI", 7), ("PRE", 4)), B(("physicalDamage", 40), ("critChance", 10), ("attackSpeed", 0.08)), 30000,
+            "weapon-dagger-ghost", level: 30)),
+        ("gear-void-staff", Gear("Boşluk asası", "Void staff", Rarity.Legendary, "🪄", EquipSlots.Weapon, S(("INT", 8), ("WIL", 5)), B(("skillDamage", 60), ("maxMp", 80)), 32000,
+            "weapon-staff-void", level: 30)),
+        ("gear-dragon-fang", Gear("Ejder dişi", "Dragon fang", Rarity.Legendary, "🐉", EquipSlots.Weapon, S(("STR", 8), ("AGI", 3)), B(("physicalDamage", 75), ("critDamage", 20)), 45000,
+            "weapon-greatsword-dragon", level: 35)),
+        ("gear-celestial-blade", Gear("Semavi kılıç", "Celestial blade", Rarity.Mythic, "✨", EquipSlots.Weapon, S(("STR", 12), ("AGI", 6), ("LUK", 5)),
+            B(("physicalDamage", 130), ("critChance", 8), ("critDamage", 40)), 180000, "weapon-greatsword-sun", level: 50)),
+
+        ("mithril-helm", Gear("Mithril miğfer", "Mithril helm", Rarity.Epic, "⛑️", EquipSlots.Head, S(("END", 5)), B(("defense", 12), ("maxHp", 80)), 5500,
+            "head-helmet", "#67e8f9", "set-mithril", 20)),
+        ("mithril-plate", Gear("Mithril zırh", "Mithril plate", Rarity.Epic, "🛡️", EquipSlots.Torso, S(("END", 7), ("STR", 3)), B(("defense", 20), ("maxHp", 120)), 8000,
+            "torso-armor", "#67e8f9", "set-mithril", 20)),
+        ("mithril-gauntlets", Gear("Mithril eldiven", "Mithril gauntlets", Rarity.Epic, "🧤", EquipSlots.Hands, S(("STR", 5)), B(("defense", 8), ("physicalDamage", 10)), 5500,
+            "hands-gauntlets", "#67e8f9", "set-mithril", 20)),
+        ("mithril-greaves", Gear("Mithril dizlik", "Mithril greaves", Rarity.Epic, "🦿", EquipSlots.Legs, S(("END", 5)), B(("defense", 12), ("maxHp", 60)), 5500,
+            "legs-greaves", "#67e8f9", "set-mithril", 20)),
+        ("dragon-helm", Gear("Ejder miğferi", "Dragon helm", Rarity.Mythic, "🐲", EquipSlots.Head, S(("END", 8), ("STR", 4)), B(("defense", 22), ("maxHp", 150)), 40000,
+            "head-helmet", "#dc2626", "set-dragon", 40)),
+        ("dragon-plate", Gear("Ejder zırhı", "Dragon plate", Rarity.Mythic, "🐲", EquipSlots.Torso, S(("END", 12), ("STR", 6)), B(("defense", 38), ("maxHp", 260)), 70000,
+            "torso-armor", "#dc2626", "set-dragon", 40)),
+        ("dragon-gauntlets", Gear("Ejder eldiveni", "Dragon gauntlets", Rarity.Mythic, "🧤", EquipSlots.Hands, S(("STR", 9)), B(("physicalDamage", 22), ("critDamage", 20)), 40000,
+            "hands-gauntlets", "#dc2626", "set-dragon", 40)),
+        ("dragon-greaves", Gear("Ejder dizliği", "Dragon greaves", Rarity.Mythic, "🐲", EquipSlots.Legs, S(("END", 8), ("AGI", 3)), B(("defense", 24), ("maxHp", 150)), 40000,
+            "legs-greaves", "#dc2626", "set-dragon", 40)),
+        ("gear-sprint-boots", Gear("Sprint çizmeleri", "Sprint boots", Rarity.Epic, "👟", EquipSlots.Feet, S(("AGI", 5)), B(("dodgeRate", 3), ("attackSpeed", 0.04)), 6000,
+            "feet-boots", "#f97316", level: 15)),
+        ("ring-mithril", Gear("Mithril yüzük", "Mithril ring", Rarity.Epic, "💍", EquipSlots.Ring, S(("STR", 4), ("END", 2)), B(("physicalDamage", 8), ("maxHp", 40)), 2400, level: 18)),
+        ("ring-dragon", Gear("Ejder yüzüğü", "Dragon ring", Rarity.Legendary, "💍", EquipSlots.Ring, S(("STR", 6), ("PRE", 3)), B(("physicalDamage", 14), ("critChance", 5)), 18000, level: 30)),
+        ("necklace-vampire", Gear("Vampir kolyesi", "Vampire pendant", Rarity.Legendary, "📿", EquipSlots.Necklace, S(("END", 5), ("WIL", 3)), B(("maxHp", 100), ("hpRegen", 2)), 22000,
+            "necklace-pendant", "#be123c", level: 28)),
+        ("ring-celestial", Gear("Semavi yüzük", "Celestial ring", Rarity.Mythic, "💍", EquipSlots.Ring, S(("STR", 6), ("AGI", 6), ("INT", 6), ("LUK", 4)),
+            B(("physicalDamage", 20), ("critChance", 6), ("maxHp", 120)), 120000, level: 45)),
+        ("potion-hp-huge", Potion("Dev can iksiri", "Huge health potion", "Savaşta 500 HP yeniler.", "Restores 500 HP in battle.",
+            Rarity.Epic, "❤️", EffectType.HpPotion, 500, 0, 260, level: 25)),
+        ("potion-mp-huge", Potion("Dev mana iksiri", "Huge mana potion", "Savaşta 250 MP yeniler.", "Restores 250 MP in battle.",
+            Rarity.Epic, "💙", EffectType.MpPotion, 250, 0, 260, level: 25)),
+
+        // companions with two bonuses each, from common to mythic
+        ("pet-pup", Pet("Yavru köpek", "Pup", Rarity.Common, "🐕", "wolf", "#a16207", "END", 0.15, 4, 600, B(("maxHp", 30)))),
+        ("pet-bear", Pet("Ayı", "Bear", Rarity.Rare, "🐻", "bear", "#78350f", "END", 0.2, 10, 4000, B(("maxHp", 120), ("defense", 6)))),
+        ("pet-fox", Pet("Kızıl tilki", "Red fox", Rarity.Rare, "🦊", "fox", "#ea580c", "AGI", 0.2, 10, 4000, B(("dodgeRate", 4), ("lootChance", 4)))),
+        ("pet-battle-wolf", Pet("Savaş kurdu", "Battle wolf", Rarity.Epic, "🐺", "wolf", "#475569", "STR", 0.2, 12, 25000, B(("attackSpeed", 0.12), ("physicalDamage", 14)))),
+        ("pet-thunder-bear", Pet("Fırtına ayısı", "Thunder bear", Rarity.Legendary, "🐻", "bear", "#3b82f6", "END", 0.25, 14, 90000, B(("maxHp", 300), ("defense", 16), ("damageReduction", 4)))),
+        ("pet-phoenix", Pet("Anka kuşu", "Phoenix", Rarity.Mythic, "🔥", "drake", "#f97316", "WIL", 0.25, 16, 250000, B(("hpRegen", 6), ("skillDamage", 30), ("maxMp", 80)))),
+
         // chests (C2)
         ("chest-wooden", Chest("Tahta sandık", "Wooden chest", Rarity.Common, "📦", 50, new DropTable
         {
@@ -229,6 +288,16 @@ public static class EconomySeed
         {
             Name = T("Berserker seti", "Berserker set"), Pieces = ["berserk-helm", "berserk-plate", "berserk-gauntlets", "berserk-greaves"],
             Tiers = [new() { Pieces = 2, Bonuses = B(("physicalDamage", 8)) }, new() { Pieces = 4, Stats = S(("STR", 6)), Bonuses = B(("critDamage", 15), ("maxHp", 60)) }],
+        }),
+        ("set-mithril", new SetSpec
+        {
+            Name = T("Mithril seti", "Mithril set"), Pieces = ["mithril-helm", "mithril-plate", "mithril-gauntlets", "mithril-greaves"],
+            Tiers = [new() { Pieces = 2, Bonuses = B(("defense", 14), ("maxHp", 60)) }, new() { Pieces = 4, Stats = S(("END", 8), ("STR", 4)), Bonuses = B(("damageReduction", 5), ("physicalDamage", 12)) }],
+        }),
+        ("set-dragon", new SetSpec
+        {
+            Name = T("Ejder seti", "Dragon set"), Pieces = ["dragon-helm", "dragon-plate", "dragon-gauntlets", "dragon-greaves"],
+            Tiers = [new() { Pieces = 2, Bonuses = B(("maxHp", 200), ("physicalDamage", 20)) }, new() { Pieces = 4, Stats = S(("STR", 12), ("END", 12)), Bonuses = B(("damageReduction", 10), ("critDamage", 30), ("defense", 40)) }],
         }),
         ("set-shadow", new SetSpec
         {
@@ -308,6 +377,37 @@ public static class EconomySeed
         ("rot-pet-frost-owl", O("pet-frost-owl", "companion", 0, 30, kind: OfferKind.Rotation, weight: 5, level: 12)),
         ("rot-pet-golden-slime", O("pet-golden-slime", "companion", 0, 55, kind: OfferKind.Rotation, weight: 3, level: 20)),
         ("rot-sun-blade", O("gear-sun-blade", "gear", 0, 150, kind: OfferKind.Rotation, weight: 2, level: 35)),
+        // Stage 16: the long road. Gold prices are meant to take a long time to save up.
+        ("offer-steel-sword", O("gear-steel-sword", "gear", 2400, level: 8)),
+        ("offer-mithril-sword", O("gear-mithril-sword", "gear", 32000, level: 20)),
+        ("offer-titan-axe", O("gear-titan-axe", "gear", 48000, level: 25)),
+        ("offer-ghost-dagger", O("gear-ghost-dagger", "gear", 110000, level: 30)),
+        ("offer-void-staff", O("gear-void-staff", "gear", 115000, level: 30)),
+        ("offer-dragon-fang", O("gear-dragon-fang", "gear", 0, 450, level: 35)),
+        ("offer-celestial-blade", O("gear-celestial-blade", "gear", 0, 1500, level: 50)),
+        ("offer-mithril-helm", O("mithril-helm", "gear", 19000, level: 20)),
+        ("offer-mithril-plate", O("mithril-plate", "gear", 28000, level: 20)),
+        ("offer-mithril-gauntlets", O("mithril-gauntlets", "gear", 19000, level: 20)),
+        ("offer-mithril-greaves", O("mithril-greaves", "gear", 19000, level: 20)),
+        ("offer-dragon-helm", O("dragon-helm", "gear", 0, 350, level: 40)),
+        ("offer-dragon-plate", O("dragon-plate", "gear", 0, 600, level: 40)),
+        ("offer-dragon-gauntlets", O("dragon-gauntlets", "gear", 0, 350, level: 40)),
+        ("offer-dragon-greaves", O("dragon-greaves", "gear", 0, 350, level: 40)),
+        ("offer-sprint-boots", O("gear-sprint-boots", "gear", 21000, level: 15)),
+        ("offer-ring-mithril", O("ring-mithril", "gear", 8500, level: 18)),
+        ("offer-ring-dragon", O("ring-dragon", "gear", 0, 220, level: 30)),
+        ("offer-necklace-vampire", O("necklace-vampire", "gear", 0, 260, level: 28)),
+        ("offer-ring-celestial", O("ring-celestial", "gear", 0, 1100, level: 45)),
+        ("offer-potion-hp-huge", O("potion-hp-huge", "potion", 600, level: 25)),
+        ("offer-potion-mp-huge", O("potion-mp-huge", "potion", 600, level: 25)),
+        ("offer-pet-pup", O("pet-pup", "companion", 2000)),
+        ("offer-pet-bear", O("pet-bear", "companion", 14000, level: 8)),
+        ("offer-pet-fox", O("pet-fox", "companion", 14000, level: 8)),
+        ("offer-pet-battle-wolf", O("pet-battle-wolf", "companion", 85000, level: 20)),
+        ("offer-pet-thunder-bear", O("pet-thunder-bear", "companion", 0, 400, level: 30)),
+        ("offer-pet-phoenix", O("pet-phoenix", "companion", 0, 1200, level: 45)),
+        ("rot-mithril-sword", O("gear-mithril-sword", "gear", 26000, kind: OfferKind.Rotation, weight: 6, level: 20)),
+        ("rot-titan-axe", O("gear-titan-axe", "gear", 39000, kind: OfferKind.Rotation, weight: 5, level: 25)),
     ];
 
     public static async Task SeedAsync(AppDbContext db, CancellationToken ct = default)
@@ -334,7 +434,28 @@ public static class EconomySeed
         foreach (var (key, spec) in Offers) Add(ContentTypes.Offer, key, spec);
         await db.SaveChangesAsync(ct);
         await AddChestRewardsAsync(db, ct);
+        await RaisePricesAsync(db, now, ct);
     }
+
+    /// <summary>Stage 16: gold prices of the early gear, companion and chest offers go up once, unless an admin has set them.</summary>
+    private static async Task RaisePricesAsync(AppDbContext db, DateTimeOffset now, CancellationToken ct)
+    {
+        var raise = Offers.Where(o => o.Spec.PriceGold > 0 && o.Spec.Kind == OfferKind.Permanent && o.Key.StartsWith("offer-") && o.Spec.MinLevel < 20
+                && o.Spec.Category is "gear" or "companion" or "chest" && !Stage16.Contains(o.Key))
+            .ToDictionary(o => o.Key, o => (Old: o.Spec.PriceGold, Factor: o.Spec.Category == "chest" ? 2 : 3));
+        var rows = await db.ContentDefinitions.Where(c => c.Type == ContentTypes.Offer && c.UpdatedAt == c.CreatedAt).ToListAsync(ct);
+        foreach (var row in rows)
+        {
+            if (!raise.TryGetValue(row.Key, out var r)) continue;
+            var node = JsonNode.Parse(row.Json)!.AsObject();
+            if ((long?)node["priceGold"] != r.Old) continue;
+            node["priceGold"] = r.Old * r.Factor;
+            row.Update(ContentService.Validate(row.Type, node), row.IsActive, row.SortOrder, row.CreatedAt.AddSeconds(1));
+        }
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static readonly HashSet<string> Stage16 = Offers.Select(o => o.Key).SkipWhile(k => k != "rot-sun-blade").ToHashSet();
 
     /// <summary>
     /// Weekly quests give a wooden chest, achievement tiers wooden / iron / golden chests and chains stones and a final golden

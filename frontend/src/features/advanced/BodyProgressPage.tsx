@@ -38,17 +38,73 @@ export function BodyProgressPage() {
   )
 }
 
-function Trend({ items, field }: { items: Measurement[]; field: Field }) {
-  const pts = items.filter((m) => m[field] != null).map((m) => ({ d: new Date(m.measuredOn).getTime(), v: m[field]! }))
+const UNITS: Record<Field, string> = { weightKg: 'kg', bodyFatPercent: '%', neckCm: 'cm', chestCm: 'cm', waistCm: 'cm', hipsCm: 'cm', armCm: 'cm', thighCm: 'cm', calfCm: 'cm' }
+
+function points(items: Measurement[], field: Field) {
+  return items.filter((m) => m[field] != null).map((m) => ({ d: new Date(m.measuredOn).getTime(), v: m[field]!, day: m.measuredOn }))
+}
+
+/** One measurement over time: axes, grid, a dot for every entry and the first/last values. */
+function Trend({ items, field, lang }: { items: Measurement[]; field: Field; lang: string }) {
+  const pts = points(items, field)
   if (pts.length < 2) return null
-  const w = 320, h = 80
-  const minD = pts[0].d, maxD = pts[pts.length - 1].d, minV = Math.min(...pts.map((p) => p.v)), maxV = Math.max(...pts.map((p) => p.v))
-  const x = (d: number) => 6 + ((d - minD) / Math.max(1, maxD - minD)) * (w - 12)
-  const y = (v: number) => h - 6 - ((v - minV) / Math.max(1e-9, maxV - minV)) * (h - 12)
+  const w = 560, h = 220, l = 44, r = 14, tp = 14, b = 28
+  const minD = pts[0].d, maxD = pts[pts.length - 1].d
+  const lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v))
+  const pad = Math.max((hi - lo) * 0.15, 0.5)
+  const minV = lo - pad, maxV = hi + pad
+  const x = (d: number) => l + ((d - minD) / Math.max(1, maxD - minD)) * (w - l - r)
+  const y = (v: number) => h - b - ((v - minV) / (maxV - minV)) * (h - b - tp)
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => minV + (maxV - minV) * k)
+  const fmtDay = (d: number) => new Date(d).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
+  const line = pts.map((p) => `${x(p.d)},${y(p.v)}`).join(' ')
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={field}>
-      <polyline fill="none" stroke="var(--glow, #38bdf8)" strokeWidth={2} points={pts.map((p) => `${x(p.d)},${y(p.v)}`).join(' ')} />
+      {ticks.map((v) => (
+        <g key={v}>
+          <line x1={l} x2={w - r} y1={y(v)} y2={y(v)} stroke="#334155" strokeWidth={1} strokeDasharray="3 4" />
+          <text x={l - 6} y={y(v) + 3} textAnchor="end" fontSize={10} fill="#94a3b8">{v.toFixed(1)}</text>
+        </g>
+      ))}
+      <polygon fill="var(--glow, #38bdf8)" opacity={0.12} points={`${x(pts[0].d)},${h - b} ${line} ${x(pts[pts.length - 1].d)},${h - b}`} />
+      <polyline fill="none" stroke="var(--glow, #38bdf8)" strokeWidth={2.5} strokeLinejoin="round" points={line} />
+      {pts.map((p) => (
+        <circle key={p.day} cx={x(p.d)} cy={y(p.v)} r={3.5} fill="#0f172a" stroke="var(--glow, #38bdf8)" strokeWidth={2}><title>{`${fmtDay(p.d)}: ${p.v} ${UNITS[field]}`}</title></circle>
+      ))}
+      <text x={l} y={h - 8} fontSize={10} fill="#94a3b8">{fmtDay(minD)}</text>
+      <text x={w - r} y={h - 8} fontSize={10} fill="#94a3b8" textAnchor="end">{fmtDay(maxD)}</text>
+      <text x={x(pts[0].d) + 4} y={y(pts[0].v) - 8} fontSize={11} fill="#e2e8f0">{pts[0].v}</text>
+      <text x={x(pts[pts.length - 1].d) - 4} y={y(pts[pts.length - 1].v) - 8} fontSize={11} fill="#e2e8f0" textAnchor="end">{pts[pts.length - 1].v}</text>
     </svg>
+  )
+}
+
+/** Every measurement at a glance: last value, change since the first entry and a tiny line. */
+function Overview({ items, onPick, active }: { items: Measurement[]; onPick: (f: Field) => void; active: Field }) {
+  const { t } = useTranslation()
+  return (
+    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {FIELDS.map((f) => {
+        const pts = points(items, f)
+        if (pts.length === 0) return null
+        const first = pts[0].v, last = pts[pts.length - 1].v, d = last - first
+        const lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v))
+        const spark = pts.length > 1
+          ? pts.map((p, i) => `${(i / (pts.length - 1)) * 100},${20 - ((p.v - lo) / Math.max(1e-9, hi - lo)) * 18 - 1}`).join(' ')
+          : null
+        return (
+          <li key={f}>
+            <button type="button" onClick={() => onPick(f)} aria-pressed={active === f}
+              className={`w-full rounded border p-2 text-left transition ${active === f ? 'border-sky-400 bg-sky-400/10' : 'border-slate-700 hover:border-slate-500'}`}>
+              <span className="block text-[11px] text-slate-400">{t(`body.fields.${f}`)}</span>
+              <span className="text-lg font-bold text-slate-100">{last}<span className="ml-0.5 text-xs font-normal text-slate-400">{UNITS[f]}</span></span>
+              {pts.length > 1 && <span className={`ml-2 text-xs ${d === 0 ? 'text-slate-500' : 'text-sky-300'}`}>{d > 0 ? '+' : ''}{d.toFixed(1)}</span>}
+              {spark && <svg viewBox="0 0 100 20" className="mt-1 h-5 w-full" preserveAspectRatio="none" aria-hidden><polyline fill="none" stroke="var(--glow, #38bdf8)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" points={spark} /></svg>}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -94,7 +150,8 @@ function MeasurementsSection() {
             <select className="system-input w-auto" value={trend} onChange={(e) => setTrend(e.target.value as Field)}>
               {FIELDS.map((f) => <option key={f} value={f}>{t(`body.fields.${f}`)}</option>)}
             </select></label>
-          <Trend items={d.items} field={trend} />
+          <Overview items={d.items} onPick={setTrend} active={trend} />
+          <Trend items={d.items} field={trend} lang={i18n.language} />
           <ul className="divide-y divide-slate-700/50">
             {[...d.items].reverse().slice(0, 30).map((m) => (
               <li key={m.measuredOn} className="flex items-center gap-2 py-1">
