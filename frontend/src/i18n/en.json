@@ -1337,7 +1337,14 @@
       "duration": "Duration (minutes)",
       "intensity": "Intensity",
       "distance": "Distance ({{unit}})",
-      "pace": "Pace: {{pace}} /{{unit}}"
+      "pace": "Pace: {{pace}} /{{unit}}",
+      "fields": {
+        "matches": "Matches played",
+        "points": "Points / goals",
+        "sets": "Sets played",
+        "rounds": "Rounds",
+        "sparring": "Sparring sessions"
+      }
     },
     "photo": {
       "title": "Proof photo",
@@ -2945,7 +2952,9 @@
       "sets": "sets",
       "reps": "reps",
       "add": "Add",
-      "notUnderstood": "Not understood. Say the exercise and the number."
+      "notUnderstood": "Not understood. Say the exercise and the number.",
+      "placeholderSession": "E.g. System, log 45 minutes",
+      "placeholderDistance": "E.g. System, log 30 minutes, 5 km"
     },
     "camera": {
       "title": "Count with the camera",

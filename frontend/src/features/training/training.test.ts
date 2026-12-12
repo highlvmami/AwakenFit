@@ -163,3 +163,14 @@ describe('offline sync (G1)', () => {
     expect(await listQueue()).toHaveLength(0)
   })
 })
+
+describe('session sport fields', () => {
+  it('writes team stats into the notes and sends no RPE', async () => {
+    const { newDraft, toSaveWorkout } = await import('./draft')
+    const sport = { id: 's', loggingMode: 'Session', category: 'Team' } as never
+    const d = { ...newDraft(sport), durationMinutes: 60, intensity: 'Hard' as const, rpe: 7, stats: { matches: 2, points: 18, x: null } }
+    const w = toSaveWorkout(d, 'Session')
+    expect(w.notes).toMatch(/2 · .*: 18/)
+    expect(w.rpe).toBeNull()
+  })
+})

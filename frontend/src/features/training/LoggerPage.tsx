@@ -9,7 +9,7 @@ import { notify } from '../../system-ui/notificationStore'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { useExerciseMap, useSports, useUserSettings } from './catalog'
 import { E1rmBadge, NumberField, PlateCalculator, RestTimerBar, RoutineWindow, RpePicker, WeightField } from './components'
-import { emptySet, newExercise, setsLogged, toSaveWorkout, useDraftStore, type DraftExercise, type DraftSet } from './draft'
+import { emptySet, newExercise, SESSION_FIELDS, setsLogged, toSaveWorkout, useDraftStore, type DraftExercise, type DraftSet } from './draft'
 import { compressImage } from './photo'
 import { restFor, useRestTimer } from './restTimer'
 import { submitWorkout } from './sync'
@@ -151,7 +151,7 @@ export function LoggerPage() {
         {!isSession && <button type="button" className="text-sky-300 underline" onClick={() => setPlateKg(null)}>{t('training.plates.title')}</button>}
       </div>
 
-      <VoiceCommand onApply={(v: VoiceDraft) => applyVoice(v)} />
+      <VoiceCommand onApply={(v: VoiceDraft) => applyVoice(v)} placeholder={isSession ? t(sport.tracksDistance ? 'advanced.voice.placeholderDistance' : 'advanced.voice.placeholderSession') : undefined} />
 
       {isSession ? (
         <>
@@ -244,9 +244,12 @@ function SessionForm({ sport }: { sport: Sport }) {
             value={toDisplayDistance(draft.distanceMeters, settings.distanceUnit)} onChange={(v) => update((d) => ({ ...d, distanceMeters: fromDisplayDistance(v, settings.distanceUnit) }))} />
         </label>
       )}
-      <label className="block text-sm">{t('training.rpe')}
-        <RpePicker label={t('training.rpe')} value={draft.rpe} onChange={(v) => update((d) => ({ ...d, rpe: v }))} />
-      </label>
+      {(SESSION_FIELDS[sport.category] ?? []).map((k) => (
+        <label key={k} className="block text-sm">{t(`training.session.fields.${k}`)}
+          <NumberField label={t(`training.session.fields.${k}`)} value={draft.stats?.[k] ?? null}
+            onChange={(v) => update((d) => ({ ...d, stats: { ...d.stats, [k]: v } }))} />
+        </label>
+      ))}
       {p && <p className="text-sm text-sky-200 sm:col-span-2">{t('training.session.pace', { pace: p, unit: distanceLabel(settings.distanceUnit) })}</p>}
     </section>
   )

@@ -179,7 +179,7 @@ function speechRecognition(): (new () => SpeechRecognitionLike) | null {
  * M8 — "Sistem, şınav kaydet, 20 tekrar". The browser turns speech into text; the server understands it; nothing is saved
  * until the user confirms. A text box works too (and is the fallback when the browser has no speech recognition).
  */
-export function VoiceCommand({ onApply }: { onApply: (d: VoiceDraft) => void }) {
+export function VoiceCommand({ onApply, placeholder }: { onApply: (d: VoiceDraft) => void; placeholder?: string }) {
   const { t, i18n } = useTranslation()
   const [text, setText] = useState('')
   const [listening, setListening] = useState(false)
@@ -206,7 +206,7 @@ export function VoiceCommand({ onApply }: { onApply: (d: VoiceDraft) => void }) 
         {Recognition && (
           <button type="button" className={`system-button px-3 ${listening ? 'animate-pulse bg-red-600/80' : ''}`} onClick={listen} aria-label={t('advanced.voice.listen')}><Glyph e="🎙" /></button>
         )}
-        <input className="system-input flex-1" value={text} placeholder={t('advanced.voice.placeholder')} onChange={(e) => setText(e.target.value)} aria-label={t('advanced.voice.title')} />
+        <input className="system-input flex-1" value={text} placeholder={placeholder ?? t('advanced.voice.placeholder')} onChange={(e) => setText(e.target.value)} aria-label={t('advanced.voice.title')} />
         <button type="submit" className="system-button-ghost px-3" disabled={parse.isPending}>{t('advanced.voice.understand')}</button>
       </form>
       <ErrorText error={parse.error} />

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import i18n from '../../i18n'
 import { persist } from 'zustand/middleware'
 import { newIdempotencyKey } from '../../offline/queue'
 import type { GpsPoint, GroupType, Intensity, SaveWorkout, SetEntry, Sport, Template, Workout, WorkoutExercise } from './types'
@@ -47,6 +48,8 @@ export interface Draft {
   route?: GpsPoint[]
   /** I11 — a one-off location for the weather bonus. */
   weatherAt?: { lat: number; lng: number } | null
+  /** Sport-specific session numbers (matches, points, rounds…); written into the notes on save. */
+  stats?: Record<string, number | null>
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -127,6 +130,21 @@ export function setsLogged(d: Draft) {
   return d.exercises.reduce((n, e) => n + e.sets.filter(hasValue).length, 0)
 }
 
+/** Sport-specific fields of a session, by category. Labels live under training.session.fields.<key>. */
+export const SESSION_FIELDS: Record<string, string[]> = {
+  Team: ['matches', 'points'],
+  Racket: ['sets', 'points'],
+  Combat: ['rounds', 'sparring'],
+  Cardio: [], Mobility: [], Strength: [],
+}
+
+function composeNotes(d: Draft, sportMode: Sport['loggingMode']): string | null {
+  const text = d.notes.trim()
+  if (sportMode !== 'Session' || !d.stats) return text || null
+  const parts = Object.entries(d.stats).filter(([, v]) => v != null && v > 0).map(([k, v]) => `${i18n.t(`training.session.fields.${k}`, { defaultValue: k })}: ${v}`)
+  return [parts.join(' · '), text].filter(Boolean).join('\n') || null
+}
+
 /** Builds the API payload. Empty sets and exercises are dropped; strength duration = elapsed time. */
 export function toSaveWorkout(d: Draft, sportMode: Sport['loggingMode'], now = new Date(), timeZoneId = currentTimeZone()): SaveWorkout {
   const kept = d.exercises.map((e) => ({ ...e, sets: e.sets.filter(hasValue) })).filter((e) => e.sets.length > 0)
@@ -139,8 +157,8 @@ export function toSaveWorkout(d: Draft, sportMode: Sport['loggingMode'], now = n
   return {
     clientId: d.clientId, sportId: d.sportId, startedAt: d.startedAt,
     durationSeconds: sportMode === 'Session' ? Math.round((d.durationMinutes ?? 0) * 60) : Math.min(elapsed, 600 * 60),
-    intensity: sportMode === 'Session' ? d.intensity : null, distanceMeters: d.distanceMeters, rpe: d.rpe,
-    notes: d.notes.trim() || null, warmupDone: d.warmupDone, cooldownDone: d.cooldownDone, templateId: d.templateId, photoId: null,
+    intensity: sportMode === 'Session' ? d.intensity : null, distanceMeters: d.distanceMeters, rpe: sportMode === 'Session' ? null : d.rpe,
+    notes: composeNotes(d, sportMode), warmupDone: d.warmupDone, cooldownDone: d.cooldownDone, templateId: d.templateId, photoId: null,
     timeZoneId, exercises: sportMode === 'Session' ? [] : exercises,
     route: d.route && d.route.length >= 2 ? d.route : null, weatherAt: d.weatherAt ?? null,
   }

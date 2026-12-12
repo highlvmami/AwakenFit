@@ -1337,7 +1337,14 @@
       "duration": "Süre (dakika)",
       "intensity": "Yoğunluk",
       "distance": "Mesafe ({{unit}})",
-      "pace": "Tempo: {{pace}} /{{unit}}"
+      "pace": "Tempo: {{pace}} /{{unit}}",
+      "fields": {
+        "matches": "Maç sayısı",
+        "points": "Sayı / gol",
+        "sets": "Oynanan set",
+        "rounds": "Round sayısı",
+        "sparring": "Sparring sayısı"
+      }
     },
     "photo": {
       "title": "Kanıt fotoğrafı",
@@ -2945,7 +2952,9 @@
       "sets": "set",
       "reps": "tekrar",
       "add": "Ekle",
-      "notUnderstood": "Anlaşılamadı. Hareket adını ve sayıyı söyle."
+      "notUnderstood": "Anlaşılamadı. Hareket adını ve sayıyı söyle.",
+      "placeholderSession": "Örn: Sistem, 45 dakika kaydet",
+      "placeholderDistance": "Örn: Sistem, 30 dakika, 5 km kaydet"
     },
     "camera": {
       "title": "Kamerayla say",
