@@ -35,8 +35,9 @@ dengesindeki her sayı yönetim panelinden değiştirilebilir ve her değişikli
 
 <img src="docs/screenshots/home.png" alt="Ana sayfa" />
 
-Bilgisayarda solda avcı paneli durur: karakterin, seviyen, rütben ve menü. Ana sayfada günün görevleri, seri, haftanın
-boss'u, arkadaşların ve son bildirimler bir arada.
+Bilgisayarda solda avcı paneli durur: canlı 3D karakterin, seviyen, rütben, cüzdanın ve menü. Ana sayfada günün görevleri,
+seri, haftanın boss'u, arkadaşların ve son bildirimler bir arada. Uygulama her oturumun başında kısa bir "SİSTEM"
+açılış ekranı gösterir, dokununca geçilir.
 
 ### Karakter
 
@@ -68,6 +69,10 @@ boss'u, arkadaşların ve son bildirimler bir arada.
 Karakterin görünüşünü antrenman belirler. Güç arttıkça kaslar belirginleşir, dayanıklılık vücuda parıltı verir, çeviklik
 hareket ederken hız çizgileri bırakır, zeka ve irade gözleri parlatır. Antrenmandan sonra karakter bir süre terler, rekor
 kırınca sevinir, çok yorgunsan omuzları düşer. Bunlar elle ayarlanmaz.
+
+Karakter gerçekçi bir gövde modeliyle çizilir. Erkek ya da kadın gövdesi seçilir, kıyafet ve zırh vücuda oturur, silah ve miğfer
+kemiklere takılır. Hazır kostümler (maceracı, çiftçi, takım elbise, kral gibi) seviye ve rütbeyle açılır. Model
+yüklenemezse eski basit karakter yedek olarak çalışır.
 
 Üç görünüm kaydedilebilir, telefonda daha hafif bir çizim modu otomatik açılır. Parçaların hepsi yönetim panelinden
 eklenip değiştirilebilir.
@@ -101,6 +106,19 @@ eklenip değiştirilebilir.
   <img src="docs/screenshots/mobile-inventory.png" alt="Mobil envanter" width="24%" />
   <img src="docs/screenshots/mobile-market.png" alt="Mobil market" width="24%" />
 </p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/collection.png" alt="Koleksiyon" /></td>
+    <td width="50%"><img src="docs/screenshots/plan.png" alt="Haftalık plan" /></td>
+  </tr>
+  <tr>
+    <td>Koleksiyon: oyundaki bütün eşyalar, kostümler ve görünüm parçaları. Açtıkların renkli, açmadıkların gri.</td>
+    <td>Haftalık plan: antrenman günü sayına göre program önerisi (tüm vücut, üst/alt, 5 günlük split).</td>
+  </tr>
+</table>
+
+Her eşyanın kendi çizimi vardır. Çizimler koddan üretilir, silah, zırh, yüzük gibi türe ve nadirliğe göre renklenir.
 
 Ekipman +10'a kadar güçlendirilir. Her seviyenin başarı şansı ve maliyeti yazar; başarısız deneme eşyayı bozmaz, sadece
 altın ve taş harcar. XP iksiri, seri kalkanı ve toparlanma tonu gibi iksirlerden aynı anda en fazla üçü etkin olabilir.
@@ -138,6 +156,12 @@ altın ve taş harcar. XP iksiri, seri kalkanı ve toparlanma tonu gibi iksirler
   <img src="docs/screenshots/mobile-combat.png" alt="Mobil savaş" width="24%" />
   <img src="docs/screenshots/event-alert.png" alt="Sistem uyarısı" width="48%" />
 </p>
+
+<img src="docs/screenshots/dungeons.png" alt="Zindanlar" />
+
+Zindanlar F'den S'ye sınıflara ayrılır. Her zindanda üç dalga ve bir boss var, sınıf başına günlük giriş hakkı sınırlıdır.
+Her zindanın kendi sahne çizimi, her canavarın türüne göre çizimi ve rütbe renginde bir ışıltısı vardır. Rütbe amblemleri
+yükseldikçe süslenir: C'den kanat, A'dan taç, S'de ışınlar.
 
 Kapılar gerçek antrenmanla açılır: bugün 20 dakika çalışmadan mahzene giremezsin. İçeride savaş otomatik geçer, sonucu
 avcının statları, sınıfı, yetenekleri ve yanına aldığı iksirler belirler. Girmeden önce kazanma şansı gösterilir.
@@ -237,7 +261,7 @@ Telefonda sayfayı aşağı çekince yenilenir, geçmişteki bir antrenmanı sol
     <td><img src="docs/screenshots/chains.png" alt="Zincirler" /></td>
   </tr>
   <tr>
-    <td>Rozet duvarı: bronz, gümüş, altın kademeler ve gizli başarımlar</td>
+    <td>Rozet duvarı: bronz, gümüş, altın madalyalar ve gizli başarımlar</td>
     <td>Spora özel görev zincirleri</td>
   </tr>
   <tr>
@@ -484,8 +508,8 @@ Gizli anahtarlar repoya girmez, hepsi ortam değişkeniyle verilir (`Jwt__Signin
 ### Testler
 
 ```bash
-dotnet test                      # backend: 285 test
-cd frontend && npm test          # frontend: 121 test
+dotnet test                      # backend: 387 test
+cd frontend && npm test          # frontend: 139 test
 ```
 
 ### Demo modu
