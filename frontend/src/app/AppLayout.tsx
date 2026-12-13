@@ -7,6 +7,7 @@ import { isStaff, useAuthStore } from '../features/auth/authStore'
 import { QuickAddFab, TrainingBackground } from '../features/training/QuickAdd'
 import { LevelBadge } from '../features/progress/components'
 import { LevelUpCinematic } from '../features/progress/LevelUp'
+import { Intro } from '../design/Intro'
 import { ChangePasswordForm } from '../features/progress/ProfileSubPages'
 import { SystemWindow } from '../system-ui/SystemWindow'
 import { APP_NAME } from './config'
@@ -42,6 +43,7 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen">
+      <Intro />
       <a href="#main" className="skip-link system-button">{t('a11y.skipToContent')}</a>
       <Sidebar user={user} onLogout={logout} />
       <div className="mx-auto flex min-w-0 max-w-6xl flex-1 flex-col">

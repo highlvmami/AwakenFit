@@ -1,4 +1,6 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { DungeonArt } from '../../design/DungeonArt'
+import { MonsterArt } from '../../design/MonsterArt'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -152,6 +154,7 @@ function GateCard({ gate: g, busy, onEnter }: { gate: Gate; busy: boolean; onEnt
   const locked = g.blocked === 'GATE_LEVEL' || g.blocked === 'GATE_RANK'
   return (
     <article className={`system-card space-y-2 ${locked ? 'opacity-60' : ''}`} style={{ borderColor: `${rankColor(g.rank)}99` }}>
+      <div className="-mx-1 -mt-1 overflow-hidden rounded-sm"><DungeonArt gateKey={g.key} rank={g.rank} width={640} height={150} className="h-28 w-full" /></div>
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold text-slate-100"><Glyph e={g.icon} /> {loc(g.name, i18n.language)}</h3>
@@ -160,7 +163,7 @@ function GateCard({ gate: g, busy, onEnter }: { gate: Gate; busy: boolean; onEnt
         <RankBadge rank={g.rank} size="sm" />
       </div>
       <p className="text-xs text-slate-300">
-        {t('combat.minLevel', { level: g.minLevel })} · {t('combat.waves', { n: g.waves.length })} · <span className="inline-flex gap-0.5 align-middle text-slate-300">{g.waves.flat().map((u, i) => <Glyph key={i} e={u.icon} />)}</span>
+        {t('combat.minLevel', { level: g.minLevel })} · {t('combat.waves', { n: g.waves.length })} · <span className="inline-flex gap-0.5 align-middle">{g.waves.flat().map((u, i) => <MonsterArt key={i} monsterKey={u.key} rank={u.rank} boss={u.boss} size={26} />)}</span>
       </p>
       <RequirementLine req={g.requirement} />
       <RewardLine reward={g.reward} />

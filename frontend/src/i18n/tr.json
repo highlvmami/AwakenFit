@@ -3090,5 +3090,11 @@
     "onlyOwned": "Sadece sahip olduklarım",
     "locked": "Kilitli",
     "empty": "Gösterilecek bir şey yok."
+  },
+  "intro": {
+    "l1": "Avcı doğrulanıyor…",
+    "l2": "Kapılar taranıyor…",
+    "l3": "Hoş geldin, Avcı.",
+    "skip": "Geçmek için dokun"
   }
 }

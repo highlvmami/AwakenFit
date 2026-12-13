@@ -37,6 +37,32 @@ export function wrap(text: string, maxWidth: number, measure: (s: string) => num
   return lines
 }
 
+/** Hexagon shield with the rank letter, matching the in-app RankEmblem. */
+function drawRankEmblem(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, rank: string, color: string) {
+  const hex = (rr: number) => {
+    g.beginPath()
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2
+      const x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a)
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y)
+    }
+    g.closePath()
+  }
+  g.save()
+  g.shadowColor = color
+  g.shadowBlur = 26
+  hex(r); g.fillStyle = '#050b1a'; g.fill()
+  g.lineWidth = 6; g.strokeStyle = color; g.stroke()
+  g.shadowBlur = 0
+  hex(r * 0.8); g.lineWidth = 2; g.strokeStyle = `${color}88`; g.stroke()
+  g.fillStyle = '#ffffff'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.font = `900 ${Math.round(r * 0.95)}px system-ui, sans-serif`
+  g.fillText(rank, cx, cy + 3)
+  g.restore()
+}
+
 export function drawShareCard(canvas: HTMLCanvasElement, m: ShareCardModel) {
   canvas.width = CARD_W
   canvas.height = CARD_H
@@ -72,6 +98,8 @@ export function drawShareCard(canvas: HTMLCanvasElement, m: ShareCardModel) {
   g.fillStyle = m.accent
   g.font = '600 34px system-ui, sans-serif'
   g.fillText('[ SYSTEM ]', CARD_W / 2, 260)
+
+  drawRankEmblem(g, CARD_W - 190, 300, 70, m.rank, m.accent)
 
   g.fillStyle = '#ffffff'
   g.shadowColor = m.accent

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { RankEmblem } from '../../design/RankEmblem'
 import { Link, NavLink } from 'react-router-dom'
 import { Avatar } from '../progress/components'
-import { rankColor } from '../combat/logic'
 import { loc } from '../training/types'
 import { ago, effectivePresence, PRESENCE_DOT } from './logic'
 import { useLive } from './realtime'
@@ -27,7 +27,7 @@ export function PresenceText({ userId, loaded }: { userId: string; loaded: Prese
 }
 
 export function RankChip({ rank }: { rank: string }) {
-  return <span className="rounded-sm border px-1 text-[10px] font-bold" style={{ borderColor: rankColor(rank), color: rankColor(rank) }}>{rank}</span>
+  return <RankEmblem rank={rank} size={22} className="inline-block shrink-0 align-middle" />
 }
 
 /** One user in a list: avatar with presence, name, level, rank and title. Extra buttons go on the right. */

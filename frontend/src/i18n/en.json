@@ -3090,5 +3090,11 @@
     "onlyOwned": "Only what I own",
     "locked": "Locked",
     "empty": "Nothing to show."
+  },
+  "intro": {
+    "l1": "Verifying hunter…",
+    "l2": "Scanning gates…",
+    "l3": "Welcome, Hunter.",
+    "skip": "Tap to skip"
   }
 }

@@ -1,4 +1,6 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { MonsterArt } from '../../design/MonsterArt'
+import { RankEmblem } from '../../design/RankEmblem'
 import { ShareCardButton } from '../social/ShareCard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,17 +12,11 @@ import { rewardParts, progressText } from '../quests/logic'
 import { useMetricLabel } from '../quests/QuestsPages'
 import type { Reward } from '../quests/types'
 import { loc } from '../training/types'
-import { buildFrames, CHANCE_COLORS, chanceTone, describe, percent, rankColor, stepDelay } from './logic'
+import { buildFrames, CHANCE_COLORS, chanceTone, describe, percent, stepDelay } from './logic'
 import type { Battle, Requirement, Unit } from './types'
 
 export function RankBadge({ rank, size = 'md' }: { rank: string; size?: 'sm' | 'md' | 'lg' }) {
-  const cls = size === 'lg' ? 'h-14 w-14 text-3xl' : size === 'sm' ? 'h-6 w-6 text-xs' : 'h-9 w-9 text-lg'
-  return (
-    <span className={`inline-flex items-center justify-center rounded border-2 font-black ${cls}`}
-      style={{ borderColor: rankColor(rank), color: rankColor(rank), boxShadow: `0 0 12px ${rankColor(rank)}66` }} aria-label={`${rank}`}>
-      {rank}
-    </span>
-  )
+  return <RankEmblem rank={rank} size={size === 'lg' ? 72 : size === 'sm' ? 28 : 44} className="inline-block shrink-0 align-middle" />
 }
 
 export function Bar({ value, max, color, label, thin }: { value: number; max: number; color: string; label?: string; thin?: boolean }) {
@@ -64,7 +60,7 @@ export function UnitChip({ unit, hp, defeated, enraged, active }: { unit: Unit; 
   const { i18n } = useTranslation()
   return (
     <div className={`flex min-w-24 flex-1 flex-col items-center gap-1 rounded border p-2 transition ${defeated ? 'opacity-30 grayscale' : ''} ${active ? 'combat-hit border-red-400' : unit.boss ? 'border-amber-400/70' : 'border-slate-700'} ${enraged ? 'combat-enraged' : ''}`}>
-      <span className={unit.boss ? 'text-4xl' : 'text-3xl'} aria-hidden><Glyph e={unit.icon} /></span>
+      <span aria-hidden><MonsterArt monsterKey={unit.key} rank={unit.rank} boss={unit.boss} size={unit.boss ? 84 : 64} /></span>
       <span className="text-center text-[11px] leading-tight text-slate-100">{loc(unit.name, i18n.language)}</span>
       <Bar value={hp ?? unit.maxHp} max={unit.maxHp} color={enraged ? 'bg-orange-500' : 'bg-red-500'} thin />
     </div>

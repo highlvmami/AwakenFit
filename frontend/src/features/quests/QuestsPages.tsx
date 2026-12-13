@@ -1,4 +1,5 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { Medal } from '../../design/Medal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -98,7 +99,7 @@ function QuestRow({ q }: { q: Quest }) {
     <li className={`rounded border p-3 ${done ? 'border-emerald-400/50 bg-emerald-400/5' : failed ? 'border-red-400/40 opacity-70' : 'border-slate-700'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold text-sky-100"><span aria-hidden="true"><Glyph e={q.icon} /> </span>{loc(q.name, i18n.language)}</p>
+          <p className="flex items-center gap-2 font-semibold text-sky-100"><span aria-hidden="true"><Medal icon={q.icon} tier={done ? 'Gold' : 'quest'} size={32} /></span>{loc(q.name, i18n.language)}</p>
           <p className="text-xs text-slate-400">{label(q.metric, q.filter)}</p>
         </div>
         <span className={`shrink-0 text-xs font-semibold tracking-wider uppercase ${done ? 'text-emerald-300' : failed ? 'text-red-300' : 'text-slate-300'}`}>
@@ -319,7 +320,7 @@ export function AchievementsPage() {
             <li key={a.id}>
               <button type="button" onClick={() => setOpen(a)}
                 className={`flex w-full flex-col items-center gap-1 rounded border p-3 text-center ${best ? tierColor[best.tier] + ' bg-slate-900/60' : 'border-slate-700 text-slate-500 grayscale'}`}>
-                <span className="text-3xl" aria-hidden="true"><Glyph e={hidden ? '❔' : a.icon} /></span>
+                <span aria-hidden="true"><Medal icon={hidden ? '❔' : a.icon} tier={best?.tier ?? 'none'} size={64} stars={earned(a)} /></span>
                 <span className="text-xs leading-tight">{hidden ? '???' : loc(a.name, i18n.language)}</span>
                 <span className="text-[10px] tracking-wider">{a.tiers.map((x) => (x.unlocked ? '★' : '☆')).join('')}</span>
               </button>

@@ -1,4 +1,5 @@
 import { Glyph } from '../../system-ui/Glyph'
+import { RankEmblem } from '../../design/RankEmblem'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -48,7 +49,7 @@ export function HomePage() {
           sub={today ? (today.streak.trainedToday ? t('home.tiles.trainedToday') : t('home.tiles.notYet')) : ''} to="/quests" warn={!!today && !today.streak.trainedToday && today.streak.current > 0} />
         <Tile label={t('home.tiles.xpToday')} value={progress ? `${progress.xpToday}` : '—'} sub={progress ? `/ ${progress.dailyXpCap} XP` : ''} to="/history"
           bar={progress ? [progress.xpToday, progress.dailyXpCap] : undefined} />
-        <Tile label={t('home.tiles.rank')} value={combat ? combat.rank : '—'} color={combat ? rankColor(combat.rank) : undefined}
+        <Tile label={t('home.tiles.rank')} value={combat ? combat.rank : '—'} rank={combat?.rank} color={combat ? rankColor(combat.rank) : undefined}
           sub={combat?.nextRank ? t('home.tiles.nextRank', { rank: combat.nextRank }) : ''} to="/combat" />
         <Tile label={t('home.tiles.quests')} value={today ? `${done} / ${today.daily.length}` : '—'} sub={today?.bonus.available ? t('quests.bonus.open') : ''} to="/quests"
           bar={today ? [done, today.daily.length] : undefined} />
@@ -90,11 +91,11 @@ export function HomePage() {
   )
 }
 
-function Tile({ label, value, sub, to, bar, color, warn }: { label: string; value: string; sub?: string; to: string; bar?: [number, number]; color?: string; warn?: boolean }) {
+function Tile({ label, value, sub, to, bar, color, warn, rank }: { rank?: string; label: string; value: string; sub?: string; to: string; bar?: [number, number]; color?: string; warn?: boolean }) {
   return (
     <Link to={to} className={`system-card space-y-1 hover:border-sky-300 ${warn ? 'border-amber-400/60' : ''}`}>
       <p className="text-[11px] tracking-widest text-slate-400 uppercase">{label}</p>
-      <p className="text-2xl font-bold text-sky-100" style={color ? { color, textShadow: `0 0 10px ${color}88` } : undefined}>{value}</p>
+      {rank ? <RankEmblem rank={rank} size={44} /> : <p className="text-2xl font-bold text-sky-100" style={color ? { color, textShadow: `0 0 10px ${color}88` } : undefined}>{value}</p>}
       {bar && <Bar value={bar[0]} max={Math.max(1, bar[1])} label={label} height="h-1.5" />}
       {sub && <p className={`text-xs ${warn ? 'text-amber-300' : 'text-slate-400'}`}>{sub}</p>}
     </Link>
