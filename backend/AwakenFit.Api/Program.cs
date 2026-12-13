@@ -10,6 +10,7 @@ using AwakenFit.Infrastructure.Auth;
 using AwakenFit.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -183,8 +184,14 @@ if (app.Configuration.GetValue("Swagger:Enabled", true))
 
 // The built frontend (frontend/dist) is copied to wwwroot in production so web and APK share one origin.
 app.UseDefaultFiles();
+// 3D model files (the realistic character) are not in the default MIME table.
+var mimeTypes = new FileExtensionContentTypeProvider();
+mimeTypes.Mappings[".gltf"] = "model/gltf+json";
+mimeTypes.Mappings[".glb"] = "model/gltf-binary";
+mimeTypes.Mappings[".webp"] = "image/webp";
 app.UseStaticFiles(new StaticFileOptions
 {
+    ContentTypeProvider = mimeTypes,
     OnPrepareResponse = ctx =>
     {
         var name = ctx.File.Name;
@@ -193,6 +200,8 @@ app.UseStaticFiles(new StaticFileOptions
             ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
         else if (ctx.Context.Request.Path.StartsWithSegments("/assets"))
             ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        else if (ctx.Context.Request.Path.StartsWithSegments("/models"))
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
     },
 });
 

@@ -6,7 +6,8 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { CharacterAppearance, Part, VisualState } from '../features/character/types'
 import { CAMERA_PRESETS, resolveParts, type CameraPreset, type Quality } from '../features/character/logic'
 import { Backdrop } from './Backdrop'
-import { CharacterModel, characterHeight } from './CharacterModel'
+import { characterHeight } from './CharacterModel'
+import { RealisticCharacter } from './RealisticCharacter'
 import { Aura, SpeedLines, Sweat } from './Effects'
 import { Companion } from './Companion'
 import { applyGear } from '../features/economy/logic'
@@ -109,7 +110,7 @@ export default function CharacterScene(props: CharacterSceneProps) {
         <hemisphereLight args={['#bfdbfe', '#0f172a', 0.5]} />
         <directionalLight position={[2.5, 4, 3]} intensity={1.4} castShadow={high} shadow-mapSize={[1024, 1024]} />
         <pointLight position={[-2, 1.5, -1.5]} intensity={6} color={visual.auraColor} />
-        <CharacterModel appearance={appearance} parts={parts} visual={visual} quality={quality} pose={props.pose} expression={props.expression} still={still} />
+        <RealisticCharacter appearance={appearance} parts={parts} visual={visual} quality={quality} pose={props.pose} expression={props.expression} still={still} />
         {props.companion && <Companion look={props.companion} quality={quality} still={still} />}
         <Aura visual={visual} quality={quality} height={height} />
         <SpeedLines speed={visual.speed} quality={quality} />
