@@ -24,19 +24,21 @@ public static class PartSlots
     public const string Background = "background";
     /// <summary>K7 — profile frame.</summary>
     public const string Frame = "frame";
+    /// <summary>A ready-made costume (a full outfit model); overrides the clothing slots when set.</summary>
+    public const string Costume = "costume";
     /// <summary>Stage 7 — only items show here (C1 weapon, necklace).</summary>
     public const string Weapon = "weapon";
     public const string Necklace = "necklace";
 
     /// <summary>Slots that hold exactly one part (or none where <see cref="Optional"/>).</summary>
     public static readonly IReadOnlyList<string> Single =
-        [Hair, Beard, Eyes, Brows, Nose, Mouth, Head, Torso, Hands, Legs, Feet, Pose, Expression, Background, Frame];
+        [Hair, Beard, Eyes, Brows, Nose, Mouth, Head, Torso, Hands, Legs, Feet, Pose, Expression, Background, Frame, Costume];
 
     /// <summary>Slots that hold a short list of parts.</summary>
     public static readonly IReadOnlyList<string> Multi = [Mark, Accessory];
 
     /// <summary>Single slots that may be left empty (bald, clean-shaven, bare-headed...).</summary>
-    public static readonly IReadOnlySet<string> Optional = new HashSet<string> { Hair, Beard, Head, Hands, Frame };
+    public static readonly IReadOnlySet<string> Optional = new HashSet<string> { Hair, Beard, Head, Hands, Frame, Costume };
 
     /// <summary>Clothing slots get their own colour.</summary>
     public static readonly IReadOnlyList<string> Clothing = [Head, Torso, Hands, Legs, Feet];
@@ -47,6 +49,11 @@ public static class PartSlots
     public static IEnumerable<string> All => Single.Concat(Multi);
 
     public static bool IsKnown(string slot) => All.Contains(slot) || GearOnly.Contains(slot);
+}
+
+public static class Genders
+{
+    public static readonly string[] All = ["male", "female"];
 }
 
 public static class BodyTypes
@@ -87,6 +94,8 @@ public sealed partial record CharacterAppearance
     public const int MaxAccessories = 3;
 
     public BodyShape Body { get; init; } = new();
+    /// <summary>"male" or "female": which base body the 3D character uses. Older saves have none and stay male.</summary>
+    public string Gender { get; init; } = "male";
     public string SkinColor { get; init; } = "#c68e6a";
     public string EyeColor { get; init; } = "#3b2a1a";
     public string HairColor { get; init; } = "#1f1b24";
@@ -107,6 +116,7 @@ public sealed partial record CharacterAppearance
     public void Validate()
     {
         Body.Validate();
+        if (!Genders.All.Contains(Gender)) throw new DomainException("Unknown gender", "CHARACTER_INVALID");
         foreach (var c in new[] { SkinColor, EyeColor, HairColor, BeardColor }.Concat(Colors.Values))
         {
             if (!IsColor(c)) throw new DomainException("Colours must look like #a1b2c3", "CHARACTER_INVALID");

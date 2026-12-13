@@ -12,7 +12,7 @@ import { useCharacter, useCharacterMutation, useQuality, useSaveCharacter } from
 import { clampBody, isWorn, partsOf, unlockText, wear, type CameraPreset } from './logic'
 import { PhotoMode } from './PhotoMode'
 import {
-  BODY_KEYS, BODY_MAX, BODY_MIN, BODY_TYPES, CLOTHING_SLOTS, OPTIONAL_SLOTS, type CharacterAppearance, type Part, type Slot,
+  BODY_KEYS, BODY_MAX, BODY_MIN, BODY_TYPES, GENDERS, CLOTHING_SLOTS, OPTIONAL_SLOTS, type CharacterAppearance, type Part, type Slot,
 } from './types'
 import type { GearLooks } from './types'
 import type { LookOverride } from '../economy/types'
@@ -25,7 +25,7 @@ const TAB_SLOTS: Record<Tab, Slot[]> = {
   face: ['eyes', 'brows', 'nose', 'mouth'],
   hair: ['hair', 'beard'],
   marks: ['mark'],
-  outfit: ['head', 'torso', 'hands', 'legs', 'feet'],
+  outfit: ['costume', 'head', 'torso', 'hands', 'legs', 'feet'],
   accessories: ['accessory'],
   pose: ['pose', 'expression'],
   profile: ['background', 'frame'],
@@ -148,6 +148,16 @@ export function CharacterEditorPage() {
         <div role="tabpanel" className="grid gap-4">
           {tab === 'body' && (
             <>
+              <fieldset>
+                <legend className="mb-1 text-sm text-slate-300">{t('character.gender.title')}</legend>
+                <div className="flex gap-2">
+                  {GENDERS.map((g) => (
+                    <button key={g} type="button" aria-pressed={(draft.gender ?? 'male') === g}
+                      className={`rounded border px-3 py-2 text-sm ${(draft.gender ?? 'male') === g ? 'border-sky-300 bg-sky-950/60' : 'border-slate-700'}`}
+                      onClick={() => set({ ...draft, gender: g })}>{t(`character.gender.${g}`)}</button>
+                  ))}
+                </div>
+              </fieldset>
               <fieldset>
                 <legend className="mb-1 text-sm text-slate-300">{t('character.bodyType')}</legend>
                 <div className="flex gap-2">

@@ -16,6 +16,8 @@ namespace AwakenFit.Application.Economy;
 public interface IEconomyService
 {
     Task<InventoryDto> GetInventoryAsync(CancellationToken ct = default);
+    /// <summary>Every item of the game, with whether this user has ever held it (in the bag now, or sold later).</summary>
+    Task<CollectionDto> GetCollectionAsync(CancellationToken ct = default);
     Task<InventoryDto> EquipAsync(Guid itemId, CancellationToken ct = default);
     Task<InventoryDto> UnequipAsync(UnequipRequest request, CancellationToken ct = default);
     Task<InventoryDto> SetCompanionAsync(Guid? itemId, CancellationToken ct = default);
@@ -71,6 +73,18 @@ public sealed class EconomyService(
     // ------------------------------------------------------------------------------------------------ inventory
 
     public Task<InventoryDto> GetInventoryAsync(CancellationToken ct = default) => BuildAsync(user.RequireUserId(), ct);
+
+    public async Task<CollectionDto> GetCollectionAsync(CancellationToken ct = default)
+    {
+        var uid = user.RequireUserId();
+        var catalog = await gear.CatalogAsync(ct);
+        var held = await db.InventoryItems.AsNoTracking().Where(i => i.UserId == uid).Select(i => i.ItemKey).ToListAsync(ct);
+        var sold = await db.WalletTransactions.AsNoTracking().Where(t => t.UserId == uid && t.Reason == WalletReasons.Sale).Select(t => t.Ref).Distinct().ToListAsync(ct);
+        var owned = new HashSet<string>(held.Concat(sold));
+        var items = catalog.OrderBy(c => c.Value.Kind).ThenByDescending(c => c.Value.Rarity).ThenBy(c => c.Value.Value)
+            .Select(c => new CollectionEntryDto(ItemDto.From(c.Key, c.Value), owned.Contains(c.Key))).ToList();
+        return new CollectionDto(items, items.Count(i => i.Owned));
+    }
 
     public Task<InventoryDto> AdminGetInventoryAsync(Guid userId, CancellationToken ct = default) => BuildAsync(userId, ct);
 

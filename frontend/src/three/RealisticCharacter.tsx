@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
 import type { CharacterAppearance, Part, VisualState } from '../features/character/types'
 import { poseFor, resolveParts, slotColor } from '../features/character/logic'
-import { Hero, loadHeroTemplate, type HeroLook, type HairStyle } from './heroRig'
+import { CostumeHero, Hero, loadCostume, loadHeroTemplate, type Gender, type HeroLook, type HairStyle } from './heroRig'
 import { CharacterModel, type CharacterModelProps } from './CharacterModel'
 
 const TYPE_WIDTH = { slim: 0.9, athletic: 1, heavy: 1.18 } as const
@@ -19,7 +19,7 @@ export function heroLook(a: CharacterAppearance, parts: Part[], visual: VisualSt
   const b = a.body
   const weaponPart = single.weapon
   return {
-    skin: a.skinColor, hair: a.hairColor, beardColor: a.beardColor, hairStyle: HAIR[sh('hair') ?? 'short'] ?? null, beard: !!single.beard,
+    skin: a.skinColor, hair: a.hairColor, beardColor: a.beardColor, hairStyle: HAIR[sh('hair') ?? 'short'] ?? null, beard: !!single.beard && a.gender !== 'female',
     height: b.height, width: b.width * (TYPE_WIDTH[b.type] ?? 1), shoulders: b.shoulders, muscle: visual.muscle,
     torso: TORSO[sh('torso') ?? 'tank'] ?? 'tank', torsoColor: slotColor(a, 'torso', single.torso), accent: single.torso?.color2 ?? '#38bdf8',
     legs: single.legs ? LEGS[sh('legs') ?? 'shorts'] ?? 'pants' : 'shorts', legsColor: slotColor(a, 'legs', single.legs),
@@ -36,15 +36,44 @@ export function heroLook(a: CharacterAppearance, parts: Part[], visual: VisualSt
 
 /**
  * The realistic character. Shows the simple primitive model while the model files load (or if they cannot load).
+ * A worn costume replaces the body with a ready-made animated model.
  */
 export function RealisticCharacter(props: CharacterModelProps) {
+  const costume = resolveParts(props.appearance, props.parts).single.costume?.shape
+  const gender: Gender = props.appearance.gender === 'female' ? 'female' : 'male'
+  return costume ? <CostumeBody {...props} costume={costume} /> : <HeroBody {...props} gender={gender} />
+}
+
+function CostumeBody(props: CharacterModelProps & { costume: string }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [hero, setHero] = useState<CostumeHero | null>(null)
+  const { appearance: a } = props
+  useEffect(() => {
+    let alive = true
+    setState('loading')
+    loadCostume(props.costume).then((asset) => { if (alive) { setHero(new CostumeHero(asset, { height: a.body.height, skin: a.skinColor, hair: a.hairColor })); setState('ready') } })
+      .catch(() => alive && setState('failed'))
+    return () => { alive = false }
+  }, [props.costume, a.body.height, a.skinColor, a.hairColor])
+  useEffect(() => () => hero?.dispose(), [hero])
+  const invalidate = useThree((st) => st.invalidate)
+  const shapePose = resolveParts(a, props.parts).single.pose?.shape
+  const pose = props.pose ?? shapePose
+  const mood = (pose ?? 'stand') === 'stand' ? props.visual.mood : 'Idle'
+  useFrame((_, dt) => { hero?.update(props.still ? 0 : dt, mood, pose); if (props.still) invalidate() })
+  if (state === 'ready' && hero) return <primitive object={hero.root} />
+  return <HeroBody {...props} gender={a.gender === 'female' ? 'female' : 'male'} />
+}
+
+function HeroBody(props: CharacterModelProps & { gender: Gender }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [hero, setHero] = useState<Hero | null>(null)
   useEffect(() => {
     let alive = true
-    loadHeroTemplate().then((t) => { if (alive) { setHero(new Hero(t)); setState('ready') } }).catch(() => alive && setState('failed'))
+    setState('loading')
+    loadHeroTemplate(props.gender).then((t) => { if (alive) { setHero(new Hero(t)); setState('ready') } }).catch(() => alive && setState('failed'))
     return () => { alive = false }
-  }, [])
+  }, [props.gender])
   useEffect(() => () => hero?.dispose(), [hero])
   const look = useMemo(() => heroLook(props.appearance, props.parts, props.visual), [props.appearance, props.parts, props.visual])
   const invalidate = useThree((st) => st.invalidate)
@@ -56,6 +85,6 @@ export function RealisticCharacter(props: CharacterModelProps) {
   useFrame((s, dt) => { hero?.update(s.clock.elapsedTime, dt, pose, mood, !!props.still) })
   useEffect(() => { invalidate() }, [pose, mood, invalidate])
 
-  if (state !== 'ready' || !hero) return state === 'failed' || state === 'loading' ? <CharacterModel {...props} /> : null
+  if (state !== 'ready' || !hero) return <CharacterModel {...props} />
   return <primitive object={hero.root} />
 }

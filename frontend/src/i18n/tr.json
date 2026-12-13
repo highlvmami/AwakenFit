@@ -59,7 +59,8 @@
     "leaderboards": "Sıralama",
     "pvp": "PvP",
     "challenges": "Meydan okuma",
-    "plan": "Haftalık plan"
+    "plan": "Haftalık plan",
+    "collection": "Koleksiyon"
   },
   "boot": {
     "checkingVersion": "[Sistem sürümü kontrol ediliyor...]",
@@ -2081,7 +2082,8 @@
       "pose": "Poz",
       "expression": "İfade",
       "background": "Profil arka planı",
-      "frame": "Profil çerçevesi"
+      "frame": "Profil çerçevesi",
+      "costume": "Kostüm"
     },
     "unlock": {
       "level": "Seviye {{level}}'de açılır",
@@ -2124,7 +2126,12 @@
     },
     "privateTitle": "Bu profil gizli",
     "notFound": "Avcı bulunamadı",
-    "privateBody": "Profil herkese açık değilse vitrin görünmez. Arkadaşlık Aşama 9'da geliyor."
+    "privateBody": "Profil herkese açık değilse vitrin görünmez. Arkadaşlık Aşama 9'da geliyor.",
+    "gender": {
+      "title": "Cinsiyet",
+      "male": "Erkek",
+      "female": "Kadın"
+    }
   },
   "economy": {
     "inventory": "Envanter",
@@ -3062,5 +3069,26 @@
       "noTemplates": "Plan için şablon bulunamadı. Antrenman sayfasından bir program ya da şablon ekle."
     },
     "program": "Önerilen program: {{name}}"
+  },
+  "collection": {
+    "title": "Koleksiyon",
+    "help": "Oyundaki tüm eşyalar, kostümler ve görünüm parçaları. Açtıkların renkli, açmadıkların gri görünür.",
+    "tabs": {
+      "items": "Eşyalar",
+      "costumes": "Kostümler",
+      "looks": "Görünüm parçaları"
+    },
+    "kinds": {
+      "all": "Hepsi",
+      "Equipment": "Ekipman",
+      "Cosmetic": "Kozmetik",
+      "Consumable": "İksir",
+      "Material": "Malzeme",
+      "Chest": "Sandık",
+      "Companion": "Yoldaş"
+    },
+    "onlyOwned": "Sadece sahip olduklarım",
+    "locked": "Kilitli",
+    "empty": "Gösterilecek bir şey yok."
   }
 }

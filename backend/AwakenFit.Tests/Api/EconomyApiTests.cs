@@ -35,6 +35,21 @@ public sealed class EconomyApiTests : IClassFixture<AwakenFactory>
         inventory["items"]!.AsArray().First(i => i!["itemKey"]!.GetValue<string>() == key)!;
 
     [Fact]
+    public async Task Collection_lists_every_item_and_marks_what_the_hunter_held()
+    {
+        var (u, _, _) = await RichHunterAsync("eco_collection");
+        var before = await Read(await u.GetAsync("/api/me/collection"));
+        var total = before["items"]!.AsArray().Count;
+        Assert.True(total > 50);
+        Assert.Equal(0, before["ownedCount"]!.GetValue<int>());
+        await Read(await u.PostAsJsonAsync("/api/market/offer-wooden-sword/buy", new { count = 1 }));
+        var after = await Read(await u.GetAsync("/api/me/collection"));
+        Assert.Equal(total, after["items"]!.AsArray().Count);
+        Assert.Equal(1, after["ownedCount"]!.GetValue<int>());
+        Assert.True(after["items"]!.AsArray().First(i => i!["item"]!["key"]!.GetValue<string>() == "gear-wooden-sword")!["owned"]!.GetValue<bool>());
+    }
+
+    [Fact]
     public async Task Buying_and_wearing_gear_changes_stats_and_the_character()
     {
         var (u, _, _) = await RichHunterAsync("eco_gear");

@@ -43,6 +43,7 @@ import { JoinPage } from '../features/social/JoinPage'
 import { NotificationSettingsPage, NotificationsPage } from '../features/notifications/NotificationsPage'
 import { AdminModeration, AdminSocial } from '../features/admin/AdminSocial'
 import { InventoryPage } from '../features/economy/InventoryPage'
+import { CollectionPage } from '../features/economy/CollectionPage'
 import { MarketPage } from '../features/economy/MarketPage'
 import { CombatPage } from '../features/combat/CombatPage'
 import { AdminCombat } from '../features/admin/AdminCombat'
@@ -100,6 +101,7 @@ export const routes = [
           { path: '/quests/report', element: <ReportPage /> },
           { path: '/inventory', element: <InventoryPage /> },
           { path: '/market', element: <MarketPage /> },
+          { path: '/collection', element: <CollectionPage /> },
           { path: '/combat', element: <CombatPage /> },
           { path: '/feed', element: <FeedPage /> },
           { path: '/friends', element: <FriendsPage /> },

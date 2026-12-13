@@ -59,7 +59,8 @@
     "leaderboards": "Leaderboards",
     "pvp": "PvP",
     "challenges": "Challenges",
-    "plan": "Weekly plan"
+    "plan": "Weekly plan",
+    "collection": "Collection"
   },
   "boot": {
     "checkingVersion": "[Checking system version...]",
@@ -2081,7 +2082,8 @@
       "pose": "Pose",
       "expression": "Expression",
       "background": "Profile background",
-      "frame": "Profile frame"
+      "frame": "Profile frame",
+      "costume": "Costume"
     },
     "unlock": {
       "level": "Unlocks at level {{level}}",
@@ -2124,7 +2126,12 @@
     },
     "privateTitle": "This profile is private",
     "notFound": "Hunter not found",
-    "privateBody": "The showcase is only visible when the profile is public. Friends arrive in stage 9."
+    "privateBody": "The showcase is only visible when the profile is public. Friends arrive in stage 9.",
+    "gender": {
+      "title": "Gender",
+      "male": "Male",
+      "female": "Female"
+    }
   },
   "economy": {
     "inventory": "Inventory",
@@ -3062,5 +3069,26 @@
       "noTemplates": "No templates found for a plan. Add a program or template on the Train page."
     },
     "program": "Suggested program: {{name}}"
+  },
+  "collection": {
+    "title": "Collection",
+    "help": "Every item, costume and look part in the game. What you have unlocked is in colour, the rest is grey.",
+    "tabs": {
+      "items": "Items",
+      "costumes": "Costumes",
+      "looks": "Look parts"
+    },
+    "kinds": {
+      "all": "All",
+      "Equipment": "Equipment",
+      "Cosmetic": "Cosmetics",
+      "Consumable": "Potions",
+      "Material": "Materials",
+      "Chest": "Chests",
+      "Companion": "Companions"
+    },
+    "onlyOwned": "Only what I own",
+    "locked": "Locked",
+    "empty": "Nothing to show."
   }
 }

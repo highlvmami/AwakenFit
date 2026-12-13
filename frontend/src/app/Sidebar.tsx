@@ -38,6 +38,7 @@ export function Sidebar({ user, onLogout }: { user: User | null; onLogout: () =>
       { to: '/combat', icon: '⚔️', label: t('nav.combat') },
       { to: '/inventory', icon: '🎒', label: t('nav.inventory') },
       { to: '/market', icon: '🏪', label: t('nav.market') },
+      { to: '/collection', icon: '🗂', label: t('nav.collection') },
       { to: '/profile/measurements', icon: '📏', label: t('nav.measurements') },
     ] },
     { title: t('nav.groups.compete'), items: [

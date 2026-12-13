@@ -5,6 +5,7 @@ const inv = '/api/me/inventory'
 
 export const economyApi = {
   inventory: () => api<Inventory>(inv),
+  collection: () => api<unknown>('/api/me/collection'),
   equip: (itemId: string) => api<Inventory>(`${inv}/equip`, { method: 'POST', body: { itemId } }),
   unequip: (slot: string, cosmetic: boolean) => api<Inventory>(`${inv}/unequip`, { method: 'POST', body: { slot, cosmetic } }),
   companion: (itemId: string | null) => api<Inventory>(`${inv}/companion`, { method: 'PUT', body: { itemId } }),

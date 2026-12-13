@@ -50,6 +50,18 @@ public static class CharacterSeed
         new("mouth-thin", PartSlots.Mouth, "İnce", "Thin", "thin", Default: true),
         new("mouth-full", PartSlots.Mouth, "Dolgun", "Full", "full"),
         new("mouth-wide", PartSlots.Mouth, "Geniş", "Wide", "wide"),
+        // costumes: ready-made outfit models (the client loads /models/costumes/<shape>.glb)
+        new("costume-adventurer", PartSlots.Costume, "Maceracı", "Adventurer", "adventurer", Unlock: Level(10)),
+        new("costume-casual-hoodie", PartSlots.Costume, "Kapüşonlu günlük", "Casual hoodie", "casual-hoodie"),
+        new("costume-worker", PartSlots.Costume, "İşçi", "Worker", "worker"),
+        new("costume-farmer", PartSlots.Costume, "Çiftçi", "Farmer", "farmer", Unlock: Level(5)),
+        new("costume-beach", PartSlots.Costume, "Plaj", "Beach", "beach", Unlock: Level(5)),
+        new("costume-casual-2", PartSlots.Costume, "Günlük", "Casual", "casual-2", Unlock: Level(8)),
+        new("costume-suit", PartSlots.Costume, "Takım elbise", "Suit", "suit", Unlock: Level(12)),
+        new("costume-punk", PartSlots.Costume, "Punk", "Punk", "punk", Unlock: Level(15)),
+        new("costume-swat", PartSlots.Costume, "Özel tim", "Special forces", "swat", Unlock: Level(20)),
+        new("costume-spacesuit", PartSlots.Costume, "Uzay giysisi", "Spacesuit", "spacesuit", Unlock: Rank("B")),
+        new("costume-king", PartSlots.Costume, "Kral", "King", "king", Unlock: Rank("A")),
         // marks
         new("scar-eye", PartSlots.Mark, "Göz yarası", "Eye scar", "scar-eye"),
         new("scar-cheek", PartSlots.Mark, "Yanak yarası", "Cheek scar", "scar-cheek"),

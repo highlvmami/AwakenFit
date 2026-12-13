@@ -35,23 +35,85 @@ export interface HeroLook {
 
 interface Template { body: THREE.Group; hair: Partial<Record<HairStyle | 'beard' | 'brows', THREE.Object3D>>; height: number }
 
-let tplPromise: Promise<Template> | null = null
+export type Gender = 'male' | 'female'
+const tplPromises: Partial<Record<Gender, Promise<Template>>> = {}
 
 function loadGltf(url: string) {
   return new GLTFLoader().loadAsync(url)
 }
 
-export function loadHeroTemplate(): Promise<Template> {
-  tplPromise ??= (async () => {
-    const files: Record<string, string> = { buzz: 'Hair_Buzzed', parted: 'Hair_SimpleParted', long: 'Hair_Long', bun: 'Hair_Buns', beard: 'Hair_Beard', brows: 'Eyebrows_Regular' }
-    const [body, ...rest] = await Promise.all([loadGltf(`${BASE}body_male.gltf`), ...Object.values(files).map((f) => loadGltf(`${BASE}${f}.gltf`))])
+export function loadHeroTemplate(gender: Gender = 'male'): Promise<Template> {
+  const cached = tplPromises[gender]
+  if (cached) return cached
+  const p = (async () => {
+    const female = gender === 'female'
+    const files: Record<string, string> = {
+      buzz: female ? 'Hair_BuzzedFemale' : 'Hair_Buzzed', parted: 'Hair_SimpleParted', long: 'Hair_Long', bun: 'Hair_Buns', beard: 'Hair_Beard',
+      brows: female ? 'Eyebrows_Female' : 'Eyebrows_Regular',
+    }
+    const [body, ...rest] = await Promise.all([loadGltf(`${BASE}${female ? 'body_female' : 'body_male'}.gltf`), ...Object.values(files).map((f) => loadGltf(`${BASE}${f}.gltf`))])
     const hair: Template['hair'] = {}
     Object.keys(files).forEach((k, i) => { hair[k as keyof Template['hair']] = rest[i].scene })
     const box = new THREE.Box3().setFromObject(body.scene)
     return { body: body.scene, hair, height: box.max.y - box.min.y }
   })()
-  tplPromise.catch(() => { tplPromise = null })
-  return tplPromise
+  tplPromises[gender] = p
+  p.catch(() => { delete tplPromises[gender] })
+  return p
+}
+
+/** A ready-made costume model with its own animations (idle, sword idle, wave). */
+export interface CostumeAsset { scene: THREE.Group; clips: THREE.AnimationClip[]; height: number }
+const costumes = new Map<string, Promise<CostumeAsset>>()
+export function loadCostume(name: string): Promise<CostumeAsset> {
+  let p = costumes.get(name)
+  if (!p) {
+    p = loadGltf(`/models/costumes/${name}.glb`).then((g) => {
+      const box = new THREE.Box3().setFromObject(g.scene)
+      return { scene: g.scene, clips: g.animations, height: box.max.y - box.min.y }
+    })
+    costumes.set(name, p)
+    p.catch(() => costumes.delete(name))
+  }
+  return p
+}
+
+export class CostumeHero {
+  readonly root = new THREE.Group()
+  private mixer: THREE.AnimationMixer
+  private actions = new Map<string, THREE.AnimationAction>()
+  private current: THREE.AnimationAction | null = null
+  constructor(asset: CostumeAsset, look: { height: number; skin: string; hair: string }) {
+    const model = cloneSkinned(asset.scene)
+    const s = (1.75 * look.height) / asset.height
+    model.scale.setScalar(s)
+    const box = new THREE.Box3().setFromObject(model)
+    model.position.y = -box.min.y
+    model.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      m.frustumCulled = false
+      if (/pistol|gun|rifle/i.test(m.name)) { m.visible = false; return }
+      const mat = (m.material as THREE.MeshStandardMaterial).clone()
+      if (/^skin$/i.test(mat.name)) mat.color.set(look.skin)
+      else if (/^hair$|eyebrow/i.test(mat.name)) mat.color.set(look.hair)
+      m.material = mat
+    })
+    this.root.add(model)
+    this.mixer = new THREE.AnimationMixer(model)
+    for (const c of asset.clips) this.actions.set(c.name, this.mixer.clipAction(c))
+  }
+  update(dt: number, mood: 'Idle' | 'Tired' | 'Celebrate', pose: string | undefined) {
+    const want = mood === 'Celebrate' || pose === 'victory' || pose === 'cheer' ? 'Wave' : pose === 'fight' ? 'Idle_Sword' : 'Idle_Neutral'
+    const next = this.actions.get(want) ?? this.actions.get('Idle_Neutral') ?? [...this.actions.values()][0]
+    if (next && next !== this.current) {
+      next.reset().fadeIn(0.25).play()
+      this.current?.fadeOut(0.25)
+      this.current = next
+    }
+    this.mixer.update(dt)
+  }
+  dispose() { this.mixer.stopAllAction() }
 }
 
 const BONES = [
@@ -326,9 +388,9 @@ export class Hero {
       hood.position.set(0, 0.095, -0.008)
       g.add(hood)
     } else if (l.head === 'band') {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(R * 0.9, 0.011, 8, 28), this.mat(l.headColor, { rough: 0.8 }))
+      const band = new THREE.Mesh(new THREE.TorusGeometry(R * 0.84, 0.013, 8, 28), this.mat(l.headColor, { rough: 0.8 }))
       band.rotation.x = Math.PI / 2
-      band.position.set(0, 0.125, 0.012)
+      band.position.set(0, 0.138, 0.012)
       g.add(band)
     } else {
       const crown = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 1.05, 0.05, 8, 1, true), metal('#facc15'))

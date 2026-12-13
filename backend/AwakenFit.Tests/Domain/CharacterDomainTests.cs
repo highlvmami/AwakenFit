@@ -29,6 +29,8 @@ public class CharacterDomainTests
     public void Colours_slots_and_list_sizes_are_checked()
     {
         Assert.Throws<DomainException>(new CharacterAppearance { SkinColor = "red" }.Validate);
+        Assert.Throws<DomainException>(new CharacterAppearance { Gender = "robot" }.Validate);
+        new CharacterAppearance { Gender = "female" }.Validate();
         Assert.Throws<DomainException>(new CharacterAppearance { Parts = new() { ["wings"] = "x" } }.Validate);
         Assert.Throws<DomainException>(new CharacterAppearance { Colors = new() { ["hair"] = "#000000" } }.Validate);
         Assert.Throws<DomainException>(new CharacterAppearance { Marks = ["a", "b", "c", "d"] }.Validate);

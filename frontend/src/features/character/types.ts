@@ -2,10 +2,11 @@ import type { Localized } from '../training/types'
 import type { CompanionLook, LookOverride } from '../economy/types'
 
 /** Mirrors AwakenFit.Domain.Character (stage 6). */
-export const SINGLE_SLOTS = ['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'head', 'torso', 'hands', 'legs', 'feet', 'pose', 'expression', 'background', 'frame'] as const
+export const SINGLE_SLOTS = ['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'head', 'torso', 'hands', 'legs', 'feet', 'pose', 'expression', 'background', 'frame', 'costume'] as const
 export const MULTI_SLOTS = ['mark', 'accessory'] as const
-export const OPTIONAL_SLOTS: readonly string[] = ['hair', 'beard', 'head', 'hands', 'frame']
+export const OPTIONAL_SLOTS: readonly string[] = ['hair', 'beard', 'head', 'hands', 'frame', 'costume']
 export const CLOTHING_SLOTS = ['head', 'torso', 'hands', 'legs', 'feet'] as const
+export const GENDERS = ['male', 'female'] as const
 export const BODY_TYPES = ['slim', 'athletic', 'heavy'] as const
 export const BODY_KEYS = ['height', 'width', 'shoulders', 'head', 'legs'] as const
 export const BODY_MIN = 0.85
@@ -22,6 +23,8 @@ export interface BodyShape { type: (typeof BODY_TYPES)[number]; height: number; 
 
 export interface CharacterAppearance {
   body: BodyShape
+  /** Which base body the 3D character uses; older saves have none (male). */
+  gender?: (typeof GENDERS)[number]
   skinColor: string
   eyeColor: string
   hairColor: string

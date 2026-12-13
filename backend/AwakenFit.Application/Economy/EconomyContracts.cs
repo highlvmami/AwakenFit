@@ -70,3 +70,6 @@ public sealed record TopItemDto(string Ref, int Count, long Gold, long Diamonds)
 public sealed record EconomyDashboardDto(long GoldInCirculation, long DiamondsInCirculation, int Holders, double AverageGold, double MedianGold,
     IReadOnlyList<EconomyDayDto> Days, IReadOnlyList<TopItemDto> TopItems, double WeeklyGoldInflation, double PriceMultiplier,
     IReadOnlyDictionary<string, long> SpentByReason);
+
+public sealed record CollectionEntryDto(ItemDto Item, bool Owned);
+public sealed record CollectionDto(IReadOnlyList<CollectionEntryDto> Items, int OwnedCount);

@@ -5,7 +5,7 @@ import { loc } from '../training/types'
 import { CharacterView } from './CharacterView'
 import { useCharacter, useQuality, useSaveCharacter } from './hooks'
 import { partsOf, wear } from './logic'
-import { BODY_TYPES, type CharacterAppearance } from './types'
+import { BODY_TYPES, GENDERS, type CharacterAppearance } from './types'
 
 const SKIN = ['#f5d0b5', '#e8b48f', '#c68e6a', '#a0694a', '#7a4a2e', '#4a2c1a']
 const HAIR = ['#1f1b24', '#6b4423', '#e5c07b', '#d4d4d8', '#b91c1c', '#2563eb']
@@ -26,6 +26,10 @@ export function QuickCreate({ onDone, action }: { onDone: () => void; action: (s
       <CharacterView className="h-64 w-full overflow-hidden rounded-sm border border-sky-900/60 sm:h-80" appearance={draft} parts={c.parts}
         visual={c.visual} quality={quality} camera="front" label={t('character.previewLabel')} />
       <div className="grid content-start gap-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('character.gender.title')}>
+          {GENDERS.map((g) => <button key={g} type="button" aria-pressed={(draft.gender ?? 'male') === g} className={chip((draft.gender ?? 'male') === g)}
+            onClick={() => setDraft({ ...draft, gender: g })}>{t(`character.gender.${g}`)}</button>)}
+        </div>
         <div className="flex flex-wrap gap-2">
           {BODY_TYPES.map((b) => <button key={b} type="button" aria-pressed={draft.body.type === b} className={chip(draft.body.type === b)}
             onClick={() => setDraft({ ...draft, body: { ...draft.body, type: b } })}>{t(`character.bodyTypes.${b}`)}</button>)}

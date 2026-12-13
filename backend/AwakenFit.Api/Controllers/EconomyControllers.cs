@@ -14,6 +14,10 @@ public sealed class InventoryController(IEconomyService economy) : UserControlle
     [HttpGet]
     public Task<InventoryDto> Get(CancellationToken ct) => economy.GetInventoryAsync(ct);
 
+    /// <summary>The collection book: every item in the game, marked when the user has held it.</summary>
+    [HttpGet("/api/me/collection")]
+    public Task<CollectionDto> Collection(CancellationToken ct) => economy.GetCollectionAsync(ct);
+
     /// <summary>Wears equipment, a cosmetic or a pet; the slot comes from the item.</summary>
     [HttpPost("equip")]
     public Task<InventoryDto> Equip(EquipRequest request, CancellationToken ct) => economy.EquipAsync(request.ItemId, ct);
