@@ -129,6 +129,7 @@ export class CostumeHero {
       const g = headGroup(l, mat)
       fit(head, g)
     }
+    this.extras(l, find, mat)
     if (l.torso === 'cloak' && chest) {
       const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.34, 1.05, 14, 1, true, Math.PI * 0.32, Math.PI * 1.36), mat(l.torsoColor, { rough: 0.9 }))
       cape.position.set(0, -0.3, -0.06)
@@ -137,6 +138,68 @@ export class CostumeHero {
     }
   }
   private gear: THREE.Object3D[] = []
+
+  /** Shoes, glove cuffs and pauldrons on top of the costume, placed from the costume's own bone positions. */
+  private extras(l: HeroLook, find: (n: string) => THREE.Object3D | null | undefined, mat: MatFn) {
+    const at = (bone: THREE.Object3D) => this.model.worldToLocal(bone.getWorldPosition(new THREE.Vector3()))
+    const stick = (bone: THREE.Object3D, o: THREE.Object3D, pos: THREE.Vector3) => {
+      o.position.copy(pos)
+      this.model.add(o)
+      this.model.updateMatrixWorld(true)
+      bone.attach(o)
+      this.gear.push(o)
+      return o
+    }
+    for (const side of ['L', 'R'] as const) {
+      const foot = find(`Foot.${side}`), toe = find(`PT.${side}`)
+      if (l.feet !== 'none' && foot && toe) {
+        const boots = l.feet === 'boots'
+        const pf = at(foot), pt = at(toe)
+        const dir = new THREE.Vector3(pt.x - pf.x, 0, pt.z - pf.z)
+        const flat = dir.length() || 0.1
+        dir.normalize()
+        const yaw = Math.atan2(dir.x, dir.z)
+        const base = Math.min(pf.y, pt.y) - 0.02
+        const upper = mat(l.feetColor, { rough: 0.6, metal: boots ? 0.2 : 0 })
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, flat + 0.2), mat('#14171c', { rough: 0.9 }))
+        sole.rotation.y = yaw
+        stick(foot, sole, new THREE.Vector3(pf.x + dir.x * (flat * 0.5 + 0.02), base + 0.015, pf.z + dir.z * (flat * 0.5 + 0.02)))
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 10), upper)
+        cap.scale.set(1.05, 0.65, 1.3)
+        cap.rotation.y = yaw
+        stick(foot, cap, new THREE.Vector3(pf.x + dir.x * (flat + 0.02), base + 0.05, pf.z + dir.z * (flat + 0.02)))
+        if (boots) stick(foot, new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.16, 16), upper), new THREE.Vector3(pf.x, pf.y + 0.1, pf.z))
+      }
+      const wrist = find(`Wrist.${side}`), lower = find(`LowerArm.${side}`)
+      if (l.hands !== 'none' && wrist && lower) {
+        const pw = at(wrist), pl = at(lower)
+        const axis = pl.clone().sub(pw).normalize()
+        const gaunt = l.hands === 'gauntlets'
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, gaunt ? 0.16 : 0.07, 16), gaunt ? mat(l.handsColor, { metal: 0.85, rough: 0.3 }) : mat(l.handsColor, { rough: 0.8 }))
+        cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis)
+        stick(wrist, cuff, pw.clone().addScaledVector(axis, gaunt ? 0.07 : 0.03))
+      }
+      const sh = find(`UpperArm.${side}`)
+      if (l.torso === 'armor' && sh) {
+        const pad = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(l.torsoColor, { metal: 0.85, rough: 0.3 }))
+        pad.scale.set(1.05, 0.8, 1.05)
+        stick(sh, pad, at(sh).add(new THREE.Vector3(0, 0.04, 0)))
+      }
+    }
+    const chest = find('Chest')
+    if (l.torso === 'armor' && chest) {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.34, 18, 1, true, -Math.PI * 0.5, Math.PI), mat(l.torsoColor, { metal: 0.85, rough: 0.3 }))
+      plate.rotation.y = Math.PI
+      plate.scale.z = 0.75
+      stick(chest, plate, at(chest).add(new THREE.Vector3(0, 0.02, 0.01)))
+    }
+    if (l.legs === 'greaves') {
+      for (const side of ['L', 'R'] as const) {
+        const lo = find(`LowerLeg.${side}`)
+        if (lo) stick(lo, new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.062, 0.3, 14), mat(l.legsColor, { metal: 0.85, rough: 0.3 })), at(lo).add(new THREE.Vector3(0, -0.12, 0)))
+      }
+    }
+  }
   update(dt: number, mood: 'Idle' | 'Tired' | 'Celebrate', pose: string | undefined) {
     const want = mood === 'Celebrate' || pose === 'victory' || pose === 'cheer' ? 'Wave' : pose === 'fight' ? 'Idle_Sword' : 'Idle_Neutral'
     const next = this.actions.get(want) ?? this.actions.get('Idle_Neutral') ?? [...this.actions.values()][0]

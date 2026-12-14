@@ -95,7 +95,7 @@ export function TrainPage() {
       {programs.size > 0 && (
         <section>
           <h2 className="mb-3 text-sm tracking-[0.2em] text-sky-300 uppercase">{t('training.programs')}</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
             {[...programs.entries()].map(([key, days]) => (
               <div key={key} className="system-card">
                 <h3 className="mb-2 font-bold text-sky-100">{loc(days[0].programName, lang)}</h3>

@@ -71,7 +71,7 @@ export function AppLayout() {
           <NavLink to="/settings/sessions" className={linkClass}>{t('nav.sessions')}</NavLink>
           {isStaff(user) && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-nowrap sm:gap-3">
           {!user?.mustChangePassword && <><SocialBadges /><WalletBadge /><LevelBadge /></>}
           <LanguageSwitch />
           <button type="button" className="system-button-ghost px-3 py-1 text-sm" onClick={logout}>{t('nav.logout')}</button>

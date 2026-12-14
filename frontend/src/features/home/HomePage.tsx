@@ -55,7 +55,7 @@ export function HomePage() {
           bar={today ? [done, today.daily.length] : undefined} />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <section className="system-card space-y-3 lg:col-span-2" aria-label={t('quests.homeTitle')}>
           <div className="flex items-center justify-between">
             <h2 className="text-sm tracking-widest text-sky-300 uppercase">{t('quests.homeTitle')}</h2>
@@ -82,7 +82,7 @@ export function HomePage() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <FriendsActivity />
         <LatestNotifications />
       </div>

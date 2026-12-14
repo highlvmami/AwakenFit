@@ -42,7 +42,7 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="order-2 lg:order-1">
           {character.data ? (
             <CharacterShowcase appearance={character.data.appearance} parts={character.data.parts} visual={character.data.visual} quality={quality}
@@ -89,7 +89,7 @@ export function ProfilePage() {
         </section>
       </div>
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="system-card">
           <h2 className="mb-2 text-sm font-semibold tracking-widest text-sky-300 uppercase">{t('progress.detailed')}</h2>
           <DerivedGrid progress={progress} />
@@ -105,7 +105,7 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <section className="system-card grid gap-3 sm:grid-cols-2">
+      <section className="system-card grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
         <div>
           <h2 className="mb-2 text-sm font-semibold tracking-widest text-sky-300 uppercase">{t('progress.about')}</h2>
           <p className="text-sm text-slate-200">{p.bio ?? <span className="text-slate-500">{t('progress.noBio')}</span>}</p>

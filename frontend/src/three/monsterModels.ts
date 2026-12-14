@@ -8,13 +8,13 @@ import type { MonsterKind } from '../design/MonsterArt'
  * The procedural creatures in BattleStage stay as the fallback if a file cannot load.
  */
 export const MONSTER_MODEL: Record<MonsterKind, { normal: string; boss?: string }> = {
-  slime: { normal: 'Blob_GreenBlob', boss: 'Blob_GreenSpikyBlob' },
+  slime: { normal: 'X_Slime', boss: 'Blob_GreenSpikyBlob' },
   mushroom: { normal: 'Blob_Mushnub', boss: 'Big_MushroomKing' },
   rat: { normal: 'Blob_Cat' },
   wolf: { normal: 'Blob_Dog' },
-  bat: { normal: 'Flying_Glub', boss: 'Flying_Goleling' },
+  bat: { normal: 'X_Bat', boss: 'Flying_Goleling' },
   humanoid: { normal: 'Big_Orc', boss: 'Big_Orc_Skull' },
-  undead: { normal: 'Flying_Ghost_Skull', boss: 'Flying_Ghost' },
+  undead: { normal: 'X_Skeleton', boss: 'Flying_Ghost_Skull' },
   reptile: { normal: 'Big_Dino' },
   spider: { normal: 'Flying_Hywirl' },
   fey: { normal: 'Blob_Wizard' },
@@ -65,6 +65,8 @@ export class MonsterInstance {
       if (!m.isMesh) return
       m.frustumCulled = false
       const mat = (m.material as THREE.MeshStandardMaterial).clone()
+      mat.color.multiplyScalar(0.82)
+      mat.roughness = Math.max(mat.roughness, 0.75)
       m.material = mat
       this.mats.push(mat)
     })

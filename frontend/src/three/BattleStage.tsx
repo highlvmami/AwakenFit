@@ -204,8 +204,14 @@ function Monster({ unit, x, defeated, enraged, struckAt, actAt }: { unit: Unit; 
     const flash = hit < 0.25 ? 1 - hit / 0.25 : 0
     const mats = inst ? inst.mats : [procedural.bodyMat]
     for (const m of mats) {
-      m.emissive.set(enraged ? '#ff5a1f' : '#ff2a2a')
-      m.emissiveIntensity = flash * 1.2 + (enraged ? 0.3 + Math.sin(now * 8) * 0.12 : 0)
+      if (flash > 0 || enraged) {
+        m.emissive.set(enraged ? '#ff5a1f' : '#ff2a2a')
+        m.emissiveIntensity = flash * 1.2 + (enraged ? 0.3 + Math.sin(now * 8) * 0.12 : 0)
+      } else {
+        // a faint rank-coloured glow ties the bright cartoon models to the dark scene
+        m.emissive.set(accent)
+        m.emissiveIntensity = 0.16
+      }
     }
     const crown = g.getObjectByName('crown')
     if (crown) crown.rotation.z = now

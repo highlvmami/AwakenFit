@@ -2,10 +2,10 @@ import { useId } from 'react'
 import { rankColor } from '../features/combat/logic'
 
 /** Dungeon scene cards: a themed landscape (forest, cave, ruins, ice, fire, sky, swamp, void) lit in the dungeon class colour. */
-export type Scene = 'forest' | 'cave' | 'village' | 'ruins' | 'ice' | 'fire' | 'sky' | 'swamp' | 'void' | 'hive' | 'sewer' | 'temple'
+export type Scene = 'forest' | 'cave' | 'mine' | 'village' | 'ruins' | 'ice' | 'fire' | 'sky' | 'swamp' | 'void' | 'hive' | 'sewer' | 'temple'
 
 const RULES: Array<[RegExp, Scene]> = [
-  [/forest|fairy|witch|glade/, 'forest'], [/cave|mine|quarry/, 'cave'], [/village|fortress|keep|forge/, 'village'], [/ruins|crypt|labyrinth/, 'ruins'],
+  [/forest|fairy|witch|glade/, 'forest'], [/mine|quarry/, 'mine'], [/cave/, 'cave'], [/village|fortress|keep|forge/, 'village'], [/ruins|crypt|labyrinth/, 'ruins'],
   [/glacier|ice|frost/, 'ice'], [/volcano|magma|lava/, 'fire'], [/aerie|storm|sky/, 'sky'], [/swamp/, 'swamp'], [/abyss|void|throne/, 'void'],
   [/hive|ant/, 'hive'], [/cellar|sewer/, 'sewer'], [/temple|troll/, 'temple'],
 ]
@@ -15,7 +15,7 @@ export function sceneOf(key: string): Scene {
 }
 
 const SKY: Record<Scene, [string, string]> = {
-  forest: ['#0b2a22', '#031412'], cave: ['#1a1626', '#05030a'], village: ['#1c2540', '#070a14'], ruins: ['#241b33', '#07050e'], ice: ['#1d4358', '#06121c'],
+  forest: ['#0b2a22', '#031412'], cave: ['#1a1626', '#05030a'], mine: ['#241a12', '#070403'], village: ['#1c2540', '#070a14'], ruins: ['#241b33', '#07050e'], ice: ['#1d4358', '#06121c'],
   fire: ['#5a1a0b', '#1a0503'], sky: ['#26407a', '#0a1020'], swamp: ['#1f3320', '#060d07'], void: ['#2b0b46', '#05010c'], hive: ['#3b2a0b', '#0e0903'],
   sewer: ['#1b2d2c', '#060d0d'], temple: ['#2a2a38', '#08080e'],
 }
@@ -69,6 +69,8 @@ function Scenery({ scene, c, dark }: { scene: Scene; c: string; dark: string }) 
       return (<g><rect y="86" width="320" height="34" fill="#0a1a10" /><path d="M0 92 Q80 86 160 92 T320 90" stroke={c} strokeOpacity="0.5" fill="none" />{[40, 120, 210, 280].map((x) => <g key={x}><path d={`M${x} 90 L${x} 40 M${x} 60 L${x + 14} 48 M${x} 52 L${x - 12} 42`} stroke={dark} strokeWidth="5" /></g>)}{[[70, 80], [180, 78], [250, 82]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill={c} opacity="0.8" />)}</g>)
     case 'cave':
       return (<g><path d="M0 0 H320 V30 L290 14 L262 40 L230 12 L200 36 L170 10 L140 38 L110 14 L80 40 L50 12 L20 36 L0 20 Z" fill={dark} />{[[30, 40], [95, 46], [185, 44], [270, 48]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 14} L${x + 7} ${y + 18} L${x - 7} ${y + 18} Z`} fill={dark} />)}<path d="M0 120 V96 Q60 84 120 100 Q200 112 260 92 Q300 84 320 96 V120 Z" fill={dark} /><path d="M120 120 L150 80 L176 120 Z" fill={c} opacity="0.4" /><path d="M146 96 L150 80 L158 96 Z" fill="#fff" opacity="0.6" /></g>)
+    case 'mine':
+      return (<g><path d="M0 0 H320 V26 L280 12 L240 30 L190 10 L140 30 L90 12 L40 30 L0 14 Z" fill={dark} />{[70, 160, 250].map((x) => <g key={x}><rect x={x - 26} y="30" width="6" height="90" fill="#3b2713" /><rect x={x + 20} y="30" width="6" height="90" fill="#3b2713" /><rect x={x - 30} y="26" width="60" height="8" fill="#4a3219" /></g>)}<path d="M0 120 V100 Q80 92 160 102 Q240 108 320 98 V120 Z" fill={dark} />{[[40, 96], [120, 100], [210, 98], [280, 96]].map(([x, y], i) => <path key={i} d={`M${x} ${y} L${x + 5} ${y - 16} L${x + 10} ${y} Z`} fill={c} opacity="0.7" />)}<rect x="196" y="86" width="26" height="12" fill="#2b1d0e" /><circle cx="204" cy="100" r="3" fill={dark} /><circle cx="216" cy="100" r="3" fill={dark} /><circle cx="160" cy="46" r="3" fill="#fbbf24" /><circle cx="160" cy="46" r="10" fill="#fbbf24" opacity="0.18" /></g>)
     case 'sewer':
       return (<g><rect y="0" width="320" height="26" fill={dark} />{[40, 120, 200, 280].map((x) => <path key={x} d={`M${x - 8} 26 V50 H${x + 8} V26`} fill="none" stroke="#0e1a1a" strokeWidth="6" />)}<rect y="92" width="320" height="28" fill="#0a1514" /><path d="M0 100 Q80 94 160 100 T320 98" stroke={c} strokeOpacity="0.6" fill="none" /><circle cx="160" cy="60" r="22" fill="none" stroke={dark} strokeWidth="9" /><circle cx="160" cy="60" r="12" fill="#02100f" /></g>)
     case 'village':
