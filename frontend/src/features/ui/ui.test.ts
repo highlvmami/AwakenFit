@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { applyPreferences, DEFAULT_PREFERENCES, prefersReducedMotion, THEMES } from '../../system-ui/prefs'
-import { EFFECTS, MUSIC_CHORDS, playSound } from '../../system-ui/sound'
+import { CHORD_SECONDS, EFFECTS, MELODY_SCALE, MUSIC_CHORDS, playSound } from '../../system-ui/sound'
 import { pullDistance, PULL_TRIGGER, swipeOffset, SWIPE_TRIGGER } from '../../system-ui/gestureLogic'
 import { onboardingStep, ONBOARDING_STEPS } from './onboardingLogic'
 import { THEME_SWATCH } from './AppearancePage'
@@ -73,6 +73,12 @@ describe('sound (G5)', () => {
       }
     }
     expect(MUSIC_CHORDS.every((c) => c.length === 3)).toBe(true)
+  })
+
+  it('has combat effects and a faster fight tempo than the calm music', () => {
+    for (const k of ['slash', 'magic', 'heal', 'block', 'gate', 'equip', 'tick'] as const) expect(EFFECTS[k].length).toBeGreaterThan(0)
+    expect(CHORD_SECONDS.battle).toBeLessThan(CHORD_SECONDS.calm)
+    expect(MELODY_SCALE.length).toBeGreaterThan(4)
   })
 
   it('does not throw where Web Audio is missing', () => {

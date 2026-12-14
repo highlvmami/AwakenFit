@@ -4,7 +4,7 @@ import { RankEmblem } from '../../design/RankEmblem'
 import { ShareCardButton } from '../social/ShareCard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { playSound } from '../../system-ui/sound'
+import { playSound, setMusicMood } from '../../system-ui/sound'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { haptic } from '../progress/haptics'
 import { useProgress } from '../progress/hooks'
@@ -93,10 +93,14 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
     if (battle.kind === 'gate' && !ready && next?.action === 'Wave' && next.wave === battle.waves.length && battle.waves.length >= 3 && battle.waves[battle.waves.length - 1].some((u) => u.boss)) return
     const id = window.setTimeout(() => {
       setAt((x) => x + 1)
-      if (next && (next.action === 'Attack' || next.action === 'Skill') && next.crit) playSound('hit')
+      if (next?.action === 'Attack') playSound(next.crit ? 'hit' : 'slash')
+      else if (next?.action === 'Skill') playSound(next.crit ? 'hit' : 'magic')
+      else if (next?.action === 'Wave') playSound('gate')
     }, stepDelay(next, speed))
     return () => window.clearTimeout(id)
   }, [at, done, frames, speed, battle.won, ready, battle.kind, battle.waves])
+
+  useEffect(() => { setMusicMood('battle'); return () => setMusicMood('calm') }, [])
 
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }) }, [at])
 

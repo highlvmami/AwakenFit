@@ -1951,7 +1951,10 @@
     "sounds": {
       "notify": "Bildirim",
       "quest": "Görev",
-      "levelUp": "Seviye atlama"
+      "levelUp": "Seviye atlama",
+      "slash": "Kılıç darbesi",
+      "magic": "Büyü",
+      "gate": "Kapı açılışı"
     },
     "music": "Arka plan müziği",
     "musicVolume": "Müzik sesi",

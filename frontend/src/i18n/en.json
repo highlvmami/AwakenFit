@@ -1951,7 +1951,10 @@
     "sounds": {
       "notify": "Notification",
       "quest": "Quest",
-      "levelUp": "Level up"
+      "levelUp": "Level up",
+      "slash": "Sword slash",
+      "magic": "Magic",
+      "gate": "Gate opens"
     },
     "music": "Background music",
     "musicVolume": "Music volume",

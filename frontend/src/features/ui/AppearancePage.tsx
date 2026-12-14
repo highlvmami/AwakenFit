@@ -98,7 +98,7 @@ export function AppearancePage() {
           <span className="w-10 text-right">{Math.round(prefs.effectsVolume * 100)}%</span>
         </label>
         <div className="flex flex-wrap gap-2">
-          {(['notify', 'quest', 'levelUp'] as const).map((s) => (
+          {(['notify', 'quest', 'levelUp', 'slash', 'magic', 'gate'] as const).map((s) => (
             <button key={s} type="button" className="system-button-ghost px-2 py-1 text-xs" disabled={!prefs.soundOn} onClick={() => playSound(s)}>▶ {t(`appearance.sounds.${s}`)}</button>
           ))}
         </div>

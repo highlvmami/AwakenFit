@@ -214,7 +214,7 @@ function ItemDetail({ inv, entry, onClose }: { inv: Inventory; entry: InventoryE
   const [confirmEnhance, setConfirmEnhance] = useState(false)
   const fail = (e: unknown) => notify({ variant: 'danger', title: translateError(e) }, 'danger')
 
-  const equip = useInventoryMutation(() => economyApi.equip(entry.id), () => { playSound('success'); void haptic('tap') })
+  const equip = useInventoryMutation(() => economyApi.equip(entry.id), () => { playSound('equip'); void haptic('tap') })
   const unequip = useInventoryMutation(() => {
     const slot = entry.equippedSlot ?? entry.cosmeticSlot ?? ''
     return economyApi.unequip(slot, !entry.equippedSlot && !!entry.cosmeticSlot)
