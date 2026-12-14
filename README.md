@@ -53,11 +53,11 @@ gönderdiği XP'ye güvenilmez. Oyun dengesindeki her sayı yönetim panelinden 
     <td>Gün sayına göre haftalık program önerisi</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/logger.png" alt="Antrenman kaydı" /></td>
+    <td><img src="docs/screenshots/battle-arena.png" alt="Savaş arenası" /></td>
     <td><img src="docs/screenshots/achievements.png" alt="Başarımlar" /></td>
   </tr>
   <tr>
-    <td>Set, tekrar, ağırlık ya da spora özel kayıt</td>
+    <td>Savaş tekrarı 3B arenada oynar, sesler ve müzik eşlik eder</td>
     <td>Bronz, gümüş, altın madalyalar</td>
   </tr>
 </table>
@@ -77,7 +77,7 @@ Daha fazlası için [docs/screenshots](docs/screenshots) klasörüne bak.
 - **İlerleme:** XP, 9 stat, puan dağıtma, rekorlar, yorgunluk, kas haritası, haftalık plan ve rapor.
 - **Karakter:** antrenmanına göre değişen 3D görünüm, aura, fotoğraf modu, profil vitrini.
 - **Ekipman:** eşyalar, setler, sandıklar, güçlendirme, yoldaşlar, iksirler, market, koleksiyon.
-- **Savaş:** sınıflı zindanlar, haftalık boss, rütbe sınavı (E'den S'ye), uyanış ve sınıflar, yetenekler, unvanlar.
+- **Savaş:** 3B arenada oynayan savaş tekrarı, sınıflı zindanlar, haftalık boss, rütbe sınavı (E'den S'ye), uyanış ve sınıflar, yetenekler, unvanlar.
 - **Görevler:** günlük ve haftalık görevler, seri, gizli görevler, başarımlar, hedefler.
 - **Sosyal:** arkadaşlar, QR ve davet kodu, sohbet, akış, lonca, liderlik tabloları, PvP, paylaşım kartı.
 - **Yönetim:** denge ayarları, içerik, duyurular, toplu gönderim, moderasyon, denetim kaydı.
@@ -135,7 +135,7 @@ Demo modu, veritabanı yedekleri ve Android APK için: [docs/OPERATIONS.md](docs
 sosyal, rekabet, gelişmiş antrenman, sezonlar, yönetim, son cila. Sonrasında eklenenler: haftalık plan, sınıflı zindanlar,
 eşya ve canavar çizimleri, gerçekçi karakter ve kostümler, koleksiyon, rütbe amblemleri, açılış animasyonu.
 
-Sırada: gerçek ayakkabı ve eldiven modelleri, kostümle ekipmanın birlikte görünmesi, ses ve müzik, savaşta 3B sahne.
+Son eklenenler: gerçek ayakkabı ve eldiven modelleri, kostümle ekipmanın birlikte görünmesi, savaş sesleri ve müzik, savaşta 3B arena.
 
 ## Güvenlik
 

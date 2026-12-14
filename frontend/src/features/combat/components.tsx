@@ -13,6 +13,7 @@ import { useMetricLabel } from '../quests/QuestsPages'
 import type { Reward } from '../quests/types'
 import { loc } from '../training/types'
 import { buildFrames, CHANCE_COLORS, chanceTone, describe, percent, stepDelay } from './logic'
+import { BattleArena } from './BattleArena'
 import type { Battle, Requirement, Unit } from './types'
 
 export function RankBadge({ rank, size = 'md' }: { rank: string; size?: 'sm' | 'md' | 'lg' }) {
@@ -136,6 +137,7 @@ export function BattlePlayer({ battle, onClose }: { battle: Battle; onClose: () 
       }>
       <div className="space-y-3">
         <p className="text-center text-xs tracking-widest text-sky-300 uppercase">{t('combat.waveOf', { wave: frame.wave, total: battle.waves.length })}</p>
+        <BattleArena units={wave} defeated={frame.defeated} enraged={frame.enraged} event={frame.event} tick={frame.index} />
         <div className="flex flex-wrap justify-center gap-2">
           {wave.map((u) => <UnitChip key={u.id} unit={u} hp={frame.hp[u.id]} defeated={frame.defeated.includes(u.id)} enraged={frame.enraged.includes(u.id)} active={struck === u.id} />)}
         </div>
