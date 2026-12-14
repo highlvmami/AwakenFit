@@ -15,7 +15,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
             // OSM tiles, MediaPipe and Google sign-in will extend this policy in their stages.
             h.ContentSecurityPolicy =
                 "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; " +
-                "script-src 'self'; connect-src 'self' ws: wss:; font-src 'self' data:; frame-ancestors 'none'; " +
+                "script-src 'self'; connect-src 'self' blob: ws: wss:; font-src 'self' data:; frame-ancestors 'none'; " +
                 "base-uri 'self'; worker-src 'self' blob:";
         }
         return next(context);

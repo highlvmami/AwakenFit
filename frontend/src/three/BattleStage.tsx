@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { CharacterAppearance, Part, VisualState } from '../features/character/types'
 import type { Quality } from '../features/character/logic'
@@ -9,6 +9,7 @@ import { monsterKind, type MonsterKind } from '../design/MonsterArt'
 import { applyGear } from '../features/economy/logic'
 import type { LookOverride } from '../features/economy/types'
 import { RealisticCharacter } from './RealisticCharacter'
+import { loadMonster, modelFile, MonsterInstance } from './monsterModels'
 
 export interface BattleStageProps {
   appearance: CharacterAppearance
@@ -154,34 +155,78 @@ function buildMonster(kind: MonsterKind, rank: string | null, boss: boolean) {
 const HERO_X = -2.1
 
 function Monster({ unit, x, defeated, enraged, struckAt, actAt }: { unit: Unit; x: number; defeated: boolean; enraged: boolean; struckAt: React.RefObject<Map<string, number>>; actAt: React.RefObject<Map<string, number>> }) {
-  const built = useMemo(() => buildMonster(monsterKind(unit.key), unit.rank, unit.boss), [unit.key, unit.rank, unit.boss])
+  const kind = monsterKind(unit.key)
+  const procedural = useMemo(() => buildMonster(kind, unit.rank, unit.boss), [kind, unit.rank, unit.boss])
+  const [inst, setInst] = useState<MonsterInstance | null>(null)
   const ref = useRef<THREE.Group>(null)
   const death = useRef(0)
-  const size = unit.boss ? 1.55 : 1
-  useEffect(() => () => { built.mats.forEach((m) => m.dispose()); built.group.traverse((o) => { (o as THREE.Mesh).geometry?.dispose?.() }) }, [built])
-  useFrame(({ clock }) => {
+  const lastHit = useRef(-9)
+  const lastAct = useRef(-9)
+  const diedPlayed = useRef(false)
+  const size = unit.boss ? 1.5 : 1
+  const accent = rankColor(unit.rank ?? (unit.boss ? 'A' : 'E'))
+
+  useEffect(() => {
+    let alive = true
+    let made: MonsterInstance | null = null
+    loadMonster(modelFile(kind, unit.boss)).then((asset) => {
+      if (!alive) return
+      made = new MonsterInstance(asset, unit.boss ? 1.5 : 1.15)
+      setInst(made)
+    }).catch(() => {})
+    return () => { alive = false; made?.dispose(); setInst(null) }
+  }, [kind, unit.boss])
+  useEffect(() => () => { procedural.mats.forEach((m) => m.dispose()); procedural.group.traverse((o) => { (o as THREE.Mesh).geometry?.dispose?.() }) }, [procedural])
+
+  useFrame(({ clock }, dt) => {
     const g = ref.current
     if (!g) return
     const now = clock.elapsedTime
-    const bob = Math.sin(now * 2.2 + x) * 0.025
-    const hit = now - (struckAt.current.get(unit.id) ?? -9)
-    const act = now - (actAt.current.get(unit.id) ?? -9)
+    const bob = inst ? 0 : Math.sin(now * 2.2 + x) * 0.025
+    const struck = struckAt.current.get(unit.id) ?? -9
+    const acted = actAt.current.get(unit.id) ?? -9
+    const hit = now - struck
+    const act = now - acted
+    if (inst) {
+      if (struck !== lastHit.current && hit >= 0 && hit < 0.5) { lastHit.current = struck; if (!defeated) inst.play('HitReact') }
+      if (acted !== lastAct.current && act >= 0 && act < 0.5) { lastAct.current = acted; inst.play('Punch') }
+      if (defeated && !diedPlayed.current) { diedPlayed.current = true; inst.play('Death') }
+      inst.update(dt)
+    }
     let px = x
     if (hit < 0.35) px += 0.2 * (1 - hit / 0.35)
     if (act < 0.45) px -= Math.sin((act / 0.45) * Math.PI) * 1.0
     g.position.set(px, bob, 0)
-    death.current = THREE.MathUtils.lerp(death.current, defeated ? 1 : 0, 0.12)
-    const s = size * (1 - death.current * 0.95)
-    g.scale.setScalar(Math.max(0.001, s))
-    g.rotation.z = death.current * 1.2
-    g.position.y -= death.current * 0.25
+    death.current = THREE.MathUtils.lerp(death.current, defeated ? 1 : 0, inst ? 0.035 : 0.12)
+    const shrink = inst ? Math.max(0, death.current - 0.55) / 0.45 : death.current
+    g.scale.setScalar(Math.max(0.001, (inst ? 1 : size) * (1 - shrink * 0.95)))
+    if (!inst) { g.rotation.z = death.current * 1.2; g.position.y -= death.current * 0.25 }
     const flash = hit < 0.25 ? 1 - hit / 0.25 : 0
-    built.bodyMat.emissive.set(enraged ? '#ff5a1f' : '#ff2a2a')
-    built.bodyMat.emissiveIntensity = flash * 1.6 + (enraged ? 0.35 + Math.sin(now * 8) * 0.15 : 0)
+    const mats = inst ? inst.mats : [procedural.bodyMat]
+    for (const m of mats) {
+      m.emissive.set(enraged ? '#ff5a1f' : '#ff2a2a')
+      m.emissiveIntensity = flash * 1.2 + (enraged ? 0.3 + Math.sin(now * 8) * 0.12 : 0)
+    }
     const crown = g.getObjectByName('crown')
     if (crown) crown.rotation.z = now
   })
-  return <group ref={ref} position={[x, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><primitive object={built.group} /></group>
+  return (
+    <group ref={ref} position={[x, 0, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <ringGeometry args={[unit.boss ? 0.7 : 0.45, unit.boss ? 0.76 : 0.5, 40]} />
+        <meshBasicMaterial color={accent} transparent opacity={defeated ? 0 : 0.55} />
+      </mesh>
+      <group rotation={[0, -Math.PI / 2, 0]}>
+        <primitive object={inst ? inst.root : procedural.group} />
+        {inst && unit.boss && (
+          <mesh name="crown" position={[0, 1.95, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.18, 0.03, 8, 5]} />
+            <meshStandardMaterial color="#facc15" emissive="#b45309" emissiveIntensity={1} metalness={0.8} roughness={0.3} />
+          </mesh>
+        )}
+      </group>
+    </group>
+  )
 }
 
 function Stage(props: BattleStageProps) {

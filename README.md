@@ -135,7 +135,7 @@ Demo modu, veritabanı yedekleri ve Android APK için: [docs/OPERATIONS.md](docs
 sosyal, rekabet, gelişmiş antrenman, sezonlar, yönetim, son cila. Sonrasında eklenenler: haftalık plan, sınıflı zindanlar,
 eşya ve canavar çizimleri, gerçekçi karakter ve kostümler, koleksiyon, rütbe amblemleri, açılış animasyonu.
 
-Son eklenenler: gerçek ayakkabı ve eldiven modelleri, kostümle ekipmanın birlikte görünmesi, savaş sesleri ve müzik, savaşta 3B arena.
+Son eklenenler: gerçek ayakkabı ve eldiven modelleri, kostümle ekipmanın birlikte görünmesi, savaş sesleri ve müzik, savaşta 3B arena ve animasyonlu canavar modelleri.
 
 ## Güvenlik
 
