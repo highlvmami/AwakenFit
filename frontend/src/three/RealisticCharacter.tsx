@@ -48,13 +48,14 @@ function CostumeBody(props: CharacterModelProps & { costume: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [hero, setHero] = useState<CostumeHero | null>(null)
   const { appearance: a } = props
+  const look = useMemo(() => heroLook(props.appearance, props.parts, props.visual), [props.appearance, props.parts, props.visual])
   useEffect(() => {
     let alive = true
     setState('loading')
-    loadCostume(props.costume).then((asset) => { if (alive) { setHero(new CostumeHero(asset, { height: a.body.height, skin: a.skinColor, hair: a.hairColor })); setState('ready') } })
+    loadCostume(props.costume).then((asset) => { if (alive) { const h = new CostumeHero(asset, { height: a.body.height, skin: a.skinColor, hair: a.hairColor }); h.setGear(look); setHero(h); setState('ready') } })
       .catch(() => alive && setState('failed'))
     return () => { alive = false }
-  }, [props.costume, a.body.height, a.skinColor, a.hairColor])
+  }, [props.costume, a.body.height, a.skinColor, a.hairColor, look])
   useEffect(() => () => hero?.dispose(), [hero])
   const invalidate = useThree((st) => st.invalidate)
   const shapePose = resolveParts(a, props.parts).single.pose?.shape

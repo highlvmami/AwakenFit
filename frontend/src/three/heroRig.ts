@@ -80,6 +80,7 @@ export function loadCostume(name: string): Promise<CostumeAsset> {
 
 export class CostumeHero {
   readonly root = new THREE.Group()
+  private model: THREE.Object3D
   private mixer: THREE.AnimationMixer
   private actions = new Map<string, THREE.AnimationAction>()
   private current: THREE.AnimationAction | null = null
@@ -99,10 +100,43 @@ export class CostumeHero {
       else if (/^hair$|eyebrow/i.test(mat.name)) mat.color.set(look.hair)
       m.material = mat
     })
+    this.model = model
     this.root.add(model)
     this.mixer = new THREE.AnimationMixer(model)
     for (const c of asset.clips) this.actions.set(c.name, this.mixer.clipAction(c))
   }
+  /** Puts the worn weapon, headgear and cape on the costume's own skeleton. */
+  setGear(l: HeroLook) {
+    const find = (n: string) => this.model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n))
+    const mat: MatFn = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: o.metal ?? 0, roughness: o.rough ?? 0.8, emissive: o.emissive ?? '#000000', emissiveIntensity: o.glow ?? 0, side: THREE.DoubleSide })
+    this.model.updateMatrixWorld(true)
+    const fit = (bone: THREE.Object3D, g: THREE.Object3D) => {
+      const ws = bone.getWorldScale(new THREE.Vector3())
+      g.scale.set(1 / ws.x, 1 / ws.y, 1 / ws.z)
+      bone.add(g)
+      this.gear.push(g)
+    }
+    const hand = find('Wrist.R'), head = find('Head'), chest = find('Chest')
+    if (l.weapon !== 'none' && hand) {
+      const g = weaponGroup(l, mat)
+      const dir = (l.weapon === 'staff' ? new THREE.Vector3(0, 1, 0.12) : new THREE.Vector3(-0.1, 0.55, 0.83)).normalize()
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)
+      const bq = hand.getWorldQuaternion(new THREE.Quaternion())
+      g.quaternion.copy(bq.invert().multiply(q))
+      fit(hand, g)
+    }
+    if (l.head !== 'none' && head) {
+      const g = headGroup(l, mat)
+      fit(head, g)
+    }
+    if (l.torso === 'cloak' && chest) {
+      const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.34, 1.05, 14, 1, true, Math.PI * 0.32, Math.PI * 1.36), mat(l.torsoColor, { rough: 0.9 }))
+      cape.position.set(0, -0.3, -0.06)
+      const g = new THREE.Group(); g.add(cape)
+      fit(chest, g)
+    }
+  }
+  private gear: THREE.Object3D[] = []
   update(dt: number, mood: 'Idle' | 'Tired' | 'Celebrate', pose: string | undefined) {
     const want = mood === 'Celebrate' || pose === 'victory' || pose === 'cheer' ? 'Wave' : pose === 'fight' ? 'Idle_Sword' : 'Idle_Neutral'
     const next = this.actions.get(want) ?? this.actions.get('Idle_Neutral') ?? [...this.actions.values()][0]
@@ -113,7 +147,72 @@ export class CostumeHero {
     }
     this.mixer.update(dt)
   }
-  dispose() { this.mixer.stopAllAction() }
+  dispose() { this.mixer.stopAllAction(); for (const g of this.gear) g.removeFromParent() }
+}
+
+type MatFn = (c: string, o?: { metal?: number; rough?: number; emissive?: string; glow?: number }) => THREE.Material
+
+/** The held weapon, built along +Y from the grip. */
+function weaponGroup(l: HeroLook, mat: MatFn): THREE.Group {
+    const g = new THREE.Group()
+    const col = mat(l.weaponColor, { metal: 0.3, rough: 0.35, emissive: l.weaponAccent, glow: l.weaponGlow * 0.3 })
+    const acc = mat(l.weaponAccent, { metal: 0.4, rough: 0.6 })
+    const blade = (len: number, width: number) => {
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 8), acc); grip.position.y = 0
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(width * 3.2, 0.024, 0.04), acc); guard.position.y = 0.08
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(width, len, 0.012), col); bl.position.y = 0.09 + len / 2
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(width * 0.5, width * 0.9, 4), col); tip.position.y = 0.09 + len + width * 0.4; tip.rotation.y = Math.PI / 4; tip.scale.z = 0.25
+      g.add(grip, guard, bl, tip)
+    }
+    switch (l.weapon) {
+      case 'sword': blade(0.62, 0.05); break
+      case 'greatsword': blade(1.0, 0.09); break
+      case 'dagger': blade(0.26, 0.036); break
+      case 'axe': {
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.8, 8), acc); shaft.position.y = 0.25
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.02), col); head.position.set(0.09, 0.58, 0)
+        g.add(shaft, head); break
+      }
+      case 'staff': {
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 1.55, 8), col); shaft.position.y = 0.3
+        const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.065, 1), mat(l.weaponAccent, { emissive: l.weaponAccent, glow: 1.5 })); orb.position.y = 1.12
+        g.add(shaft, orb); break
+      }
+    }
+  return g
+}
+
+/** Helmet, hood, band or crown, positioned relative to the head bone. */
+function headGroup(l: HeroLook, mat: MatFn): THREE.Group {
+    const R = 0.118
+    const g = new THREE.Group()
+    const metal = (col: string) => mat(col, { metal: 0.85, rough: 0.3 })
+    if (l.head === 'helmet') {
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.66), metal(l.headColor))
+      dome.position.set(0, 0.075, 0)
+      const back = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.1, R * 1.0, R * 1.1, 24, 1, true, Math.PI * 0.55, Math.PI * 1.9), metal(l.headColor))
+      back.position.set(0, -0.0, 0)
+      const slit = new THREE.Mesh(new THREE.BoxGeometry(R * 1.5, 0.012, 0.01), mat(l.headAccent, { emissive: l.headAccent, glow: 1 }))
+      slit.position.set(0, 0.045, R * 1.02)
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.035, R * 1.7), mat(l.headAccent, { metal: 0.5, rough: 0.5 }))
+      crest.position.set(0, R * 1.12 + 0.07, 0)
+      g.add(dome, back, slit, crest)
+    } else if (l.head === 'hood') {
+      const hood = new THREE.Mesh(new THREE.SphereGeometry(R * 1.28, 24, 18, 0.6, Math.PI * 2 - 1.2, 0, Math.PI * 0.88), mat(l.headColor, { rough: 0.92 }))
+      hood.rotation.y = Math.PI / 2
+      hood.position.set(0, 0.095, -0.008)
+      g.add(hood)
+    } else if (l.head === 'band') {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(R * 0.84, 0.013, 8, 28), mat(l.headColor, { rough: 0.8 }))
+      band.rotation.x = Math.PI / 2
+      band.position.set(0, 0.138, 0.012)
+      g.add(band)
+    } else {
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 1.05, 0.05, 8, 1, true), metal('#facc15'))
+      crown.position.set(0, 0.17, 0)
+      g.add(crown)
+    }
+  return g
 }
 
 const BONES = [
@@ -333,11 +432,87 @@ export class Hero {
       const mat = fab(l.feetColor)
       const boots = l.feet === 'boots'
       this.garment((b, h) => /^(foot|ball)_[lr]$/.test(b) || (boots && /^calf_[lr]$/.test(b) && h < 0.2), boots ? this.mat(l.feetColor, { rough: 0.55, metal: 0.2 }) : mat, 0.009)
+      this.footwear(boots, l.feetColor)
     }
     if (l.hands !== 'none') {
       const gaunt = l.hands === 'gauntlets'
       const mat = gaunt ? metalMat(l.handsColor) : fab(l.handsColor)
       this.garment((b) => /^(hand|thumb|index|middle|ring|pinky)_/.test(b) || (b.startsWith('hand_')) || (gaunt && fore(b)) || (l.hands === 'wraps' && fore(b)), mat, gaunt ? 0.012 : 0.006)
+      this.handwear(l.hands, l.handsColor)
+    }
+  }
+
+  private restPos(bone: THREE.Object3D) {
+    this.model.updateMatrixWorld(true)
+    return this.model.worldToLocal(bone.getWorldPosition(new THREE.Vector3()))
+  }
+
+  /** Sole, toe cap, heel and (for boots) a flared cuff, so shoes read as shoes and not as tinted feet. */
+  private footwear(boots: boolean, color: string) {
+    const sole = this.mat('#14171c', { rough: 0.9 })
+    const upper = this.mat(color, { rough: boots ? 0.5 : 0.7, metal: boots ? 0.2 : 0 })
+    for (const side of ['l', 'r'] as const) {
+      const foot = this.bones[`foot_${side}` as BoneName], ball = this.bones[`ball_${side}` as BoneName]
+      const pf = this.restPos(foot), pb = this.restPos(ball)
+      const dir = new THREE.Vector3(pb.x - pf.x, 0, pb.z - pf.z)
+      const flat = dir.length() || 0.12
+      dir.normalize()
+      const yaw = Math.atan2(dir.x, dir.z)
+      const base = pb.y - 0.03
+      const len = flat + 0.17
+      const mid = new THREE.Vector3(pf.x + dir.x * (flat * 0.5 + 0.03), base + 0.012, pf.z + dir.z * (flat * 0.5 + 0.03))
+      const mk = (geo: THREE.BufferGeometry, m: THREE.Material, pos: THREE.Vector3, tilt = 0) => {
+        const o = new THREE.Mesh(geo, m)
+        o.position.copy(pos)
+        o.rotation.set(tilt, yaw, 0, 'YXZ')
+        this.attachWorld(foot, o, pos)
+        return o
+      }
+      mk(new THREE.BoxGeometry(0.105, 0.026, len), sole, mid)
+      const heel = mid.clone().addScaledVector(dir, -len * 0.5 + 0.045); heel.y += 0.02
+      mk(new THREE.BoxGeometry(0.09, 0.03, 0.08), sole, heel)
+      const cap = mid.clone().addScaledVector(dir, len * 0.5 - 0.055); cap.y += 0.03
+      const toe = mk(new THREE.SphereGeometry(0.055, 14, 10), upper, cap)
+      toe.scale.set(1.05, 0.62, 1.35)
+      if (boots) {
+        const cuff = new THREE.Vector3(pf.x, pf.y + 0.15, pf.z)
+        mk(new THREE.CylinderGeometry(0.068, 0.058, 0.07, 16), upper, cuff)
+        const top = cuff.clone(); top.y += 0.036
+        mk(new THREE.TorusGeometry(0.066, 0.01, 8, 18), this.mat('#0c0e12', { rough: 0.8 }), top).rotation.set(Math.PI / 2, 0, 0)
+      } else {
+        const lace = mid.clone().addScaledVector(dir, 0.0); lace.y += 0.05
+        const bar = mk(new THREE.BoxGeometry(0.05, 0.008, 0.07), this.mat('#e5e7eb', { rough: 0.6 }), lace)
+        bar.scale.set(1, 1, 1)
+      }
+    }
+  }
+
+  /** Cuffs, knuckle plates and wraps over the hands. */
+  private handwear(kind: HandsKind, color: string) {
+    const gaunt = kind === 'gauntlets'
+    const m = gaunt ? this.mat(color, { metal: 0.85, rough: 0.3 }) : this.mat(color, { rough: 0.8 })
+    for (const side of ['l', 'r'] as const) {
+      const hand = this.bones[`hand_${side}` as BoneName], low = this.bones[`lowerarm_${side}` as BoneName]
+      const ph = this.restPos(hand), pl = this.restPos(low)
+      const axis = pl.clone().sub(ph).normalize()
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis)
+      const place = (geo: THREE.BufferGeometry, at: number, mat: THREE.Material) => {
+        const o = new THREE.Mesh(geo, mat)
+        const pos = ph.clone().addScaledVector(axis, at)
+        o.quaternion.copy(q)
+        this.attachWorld(hand, o, pos)
+        o.quaternion.copy(q)
+        return o
+      }
+      if (gaunt) {
+        place(new THREE.CylinderGeometry(0.055, 0.047, 0.16, 16), 0.1, m)
+        place(new THREE.TorusGeometry(0.057, 0.008, 8, 18), 0.18, this.mat(color, { metal: 0.9, rough: 0.25 })).rotateX(Math.PI / 2)
+      } else if (kind === 'gloves') {
+        place(new THREE.CylinderGeometry(0.05, 0.046, 0.06, 16), 0.04, m)
+        place(new THREE.TorusGeometry(0.05, 0.007, 8, 16), 0.07, this.mat('#0c0e12', { rough: 0.8 })).rotateX(Math.PI / 2)
+      } else {
+        place(new THREE.CylinderGeometry(0.047, 0.045, 0.1, 14), 0.06, m)
+      }
     }
   }
 
@@ -369,34 +544,7 @@ export class Hero {
     const head = this.bones.Head
     const c = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld)
     this.model.worldToLocal(c)
-    const R = 0.118
-    const g = new THREE.Group()
-    const metal = (col: string) => this.mat(col, { metal: 0.85, rough: 0.3 })
-    if (l.head === 'helmet') {
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.66), metal(l.headColor))
-      dome.position.set(0, 0.075, 0)
-      const back = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.1, R * 1.0, R * 1.1, 24, 1, true, Math.PI * 0.55, Math.PI * 1.9), metal(l.headColor))
-      back.position.set(0, -0.0, 0)
-      const slit = new THREE.Mesh(new THREE.BoxGeometry(R * 1.5, 0.012, 0.01), this.mat(l.headAccent, { emissive: l.headAccent, glow: 1 }))
-      slit.position.set(0, 0.045, R * 1.02)
-      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.035, R * 1.7), this.mat(l.headAccent, { metal: 0.5, rough: 0.5 }))
-      crest.position.set(0, R * 1.12 + 0.07, 0)
-      g.add(dome, back, slit, crest)
-    } else if (l.head === 'hood') {
-      const hood = new THREE.Mesh(new THREE.SphereGeometry(R * 1.28, 24, 18, 0.6, Math.PI * 2 - 1.2, 0, Math.PI * 0.88), this.mat(l.headColor, { rough: 0.92 }))
-      hood.rotation.y = Math.PI / 2
-      hood.position.set(0, 0.095, -0.008)
-      g.add(hood)
-    } else if (l.head === 'band') {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(R * 0.84, 0.013, 8, 28), this.mat(l.headColor, { rough: 0.8 }))
-      band.rotation.x = Math.PI / 2
-      band.position.set(0, 0.138, 0.012)
-      g.add(band)
-    } else {
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 1.05, 0.05, 8, 1, true), metal('#facc15'))
-      crown.position.set(0, 0.17, 0)
-      g.add(crown)
-    }
+    const g = headGroup(l, (c, o) => this.mat(c, o))
     g.position.copy(c)
     this.model.add(g)
     head.attach(g)
@@ -406,31 +554,7 @@ export class Hero {
   private buildWeapon(l: HeroLook) {
     this.look_weapon = l.weapon
     if (l.weapon === 'none') return
-    const g = new THREE.Group()
-    const col = this.mat(l.weaponColor, { metal: 0.3, rough: 0.35, emissive: l.weaponAccent, glow: l.weaponGlow * 0.3 })
-    const acc = this.mat(l.weaponAccent, { metal: 0.4, rough: 0.6 })
-    const blade = (len: number, width: number) => {
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 8), acc); grip.position.y = 0
-      const guard = new THREE.Mesh(new THREE.BoxGeometry(width * 3.2, 0.024, 0.04), acc); guard.position.y = 0.08
-      const bl = new THREE.Mesh(new THREE.BoxGeometry(width, len, 0.012), col); bl.position.y = 0.09 + len / 2
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(width * 0.5, width * 0.9, 4), col); tip.position.y = 0.09 + len + width * 0.4; tip.rotation.y = Math.PI / 4; tip.scale.z = 0.25
-      g.add(grip, guard, bl, tip)
-    }
-    switch (l.weapon) {
-      case 'sword': blade(0.62, 0.05); break
-      case 'greatsword': blade(1.0, 0.09); break
-      case 'dagger': blade(0.26, 0.036); break
-      case 'axe': {
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.8, 8), acc); shaft.position.y = 0.25
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.02), col); head.position.set(0.09, 0.58, 0)
-        g.add(shaft, head); break
-      }
-      case 'staff': {
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 1.55, 8), col); shaft.position.y = 0.3
-        const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.065, 1), this.mat(l.weaponAccent, { emissive: l.weaponAccent, glow: 1.5 })); orb.position.y = 1.12
-        g.add(shaft, orb); break
-      }
-    }
+    const g = weaponGroup(l, (c, o) => this.mat(c, o))
     this.model.updateMatrixWorld(true)
     this.bones.hand_r.add(g)
     this.weapon = g
