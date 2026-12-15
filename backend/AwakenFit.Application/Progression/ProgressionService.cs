@@ -246,6 +246,12 @@ public sealed class ProgressionService(
         // J2 — a random event multiplies XP of workouts started inside its window.
         var events = await db.UserEvents.AsNoTracking().Where(e => e.UserId == userId).Select(e => new { e.StartsAt, e.EndsAt, e.XpMultiplier }).ToListAsync(ct);
         double EventXp(DateTimeOffset at) => events.Where(e => at >= e.StartsAt && at < e.EndsAt).Aggregate(1.0, (m, e) => m * e.XpMultiplier);
+        // Rank perks: the rank held when the workout started (from the exams passed) plus the boost after an exam.
+        var combatBalance = await settings.GetCombatAsync(ct);
+        var passedExams = (await db.Battles.AsNoTracking().Where(x => x.UserId == userId && x.Kind == AwakenFit.Domain.Combat.BattleKinds.Exam && x.Won)
+            .Select(x => new { x.SourceKey, x.CreatedAt }).ToListAsync(ct)).Select(x => (x.SourceKey, x.CreatedAt)).ToList();
+        double RankMul(string kind, DateTimeOffset at) => AwakenFit.Domain.Combat.RankPerkRules.Multiplier(combatBalance.RankPerks, passedExams, at, kind,
+            combatBalance.RankBoostFactor, combatBalance.RankBoostHours);
         var streak = StreakCalculator.Compute(activeDays, WithShields(mctx.RestDays, effects, activeDays, today), today, _ => protect / 100, userId);
 
         var loadHistory = new List<FatigueModel.LoadEvent>();
@@ -283,7 +289,8 @@ public sealed class ProgressionService(
                 {
                     StreakMultiplier = StreakCalculator.XpMultiplier(streakLength, mb.Streak),
                     // J3 sleep effect × J4 XP potions active when the workout started.
-                    EffectMultiplier = (sleep?.XpMultiplier ?? 1) * effects.XpAt(w.StartedAt) * EventXp(w.StartedAt) * SeasonXp(w.StartedAt),
+                    EffectMultiplier = (sleep?.XpMultiplier ?? 1) * effects.XpAt(w.StartedAt) * EventXp(w.StartedAt) * SeasonXp(w.StartedAt) * RankMul("xp", w.StartedAt),
+                    GoldMultiplier = RankMul("gold", w.StartedAt),
                     TimeOfDayXp = timeOfDay ? mb.TimeOfDay.BonusXp : 0,
                     TimeOfDayWil = timeOfDay ? mb.TimeOfDay.WilProgress : 0,
                     StreakWil = counted && firstToday && streakLength >= 2 ? mb.Streak.WilPerDay : 0,

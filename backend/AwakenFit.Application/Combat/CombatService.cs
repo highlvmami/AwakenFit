@@ -147,8 +147,21 @@ public sealed partial class CombatService(
         return new CombatOverviewDto(c.State.Rank, HunterRanks.Next(c.State.Rank), c.Level, cls is null ? null : c.State.ClassKey, cls?.Name, cls?.Icon,
             cls?.Color, cls is null && c.Level >= c.Balance.AwakeningLevel && c.Catalog.Classes.Count > 0, c.Balance.AwakeningLevel,
             title is null ? null : c.State.Title, title?.Name, title?.Icon, FreeSkillPoints(c), c.BossWins, heroDto, gates, boss, exam, ev,
-            recent.Select(b => Summary(b, c.Catalog)).ToList());
+            recent.Select(b => Summary(b, c.Catalog)).ToList(), await PerksAsync(c, ct));
     }
+
+    private async Task<RankPerksDto> PerksAsync(Ctx c, CancellationToken ct)
+    {
+        var passed = await PassedExamsAsync(c.UserId, ct);
+        var boost = RankPerkRules.ActiveBoost(c.Balance.RankPerks, passed, clock.UtcNow, c.Balance.RankBoostHours);
+        var next = HunterRanks.Next(c.State.Rank);
+        return new RankPerksDto(RankPerkRules.For(c.Balance.RankPerks, c.State.Rank), next is null ? null : RankPerkRules.For(c.Balance.RankPerks, next),
+            c.Balance.RankPerks.OrderBy(p => HunterRanks.Index(p.Rank)).ToList(), boost?.Kind, boost?.EndsAt, c.Balance.RankBoostFactor);
+    }
+
+    private async Task<List<(string Rank, DateTimeOffset At)>> PassedExamsAsync(Guid uid, CancellationToken ct) =>
+        (await db.Battles.AsNoTracking().Where(x => x.UserId == uid && x.Kind == BattleKinds.Exam && x.Won).Select(x => new { x.SourceKey, x.CreatedAt }).ToListAsync(ct))
+        .Select(x => (x.SourceKey, x.CreatedAt)).ToList();
 
     // ================================================================================================ hero
 
@@ -184,7 +197,16 @@ public sealed partial class CombatService(
         HpRegen = D(p, "hpRegen"), MpRegen = D(p, "mpRegen"), Skills = skills,
     };
 
-    private static Combatant Hero(Ctx c) => HeroFrom(c.Progress, HeroSkills(c).Select(s => s.Skill).ToList());
+    private static Combatant Hero(Ctx c, bool perks = true)
+    {
+        var hero = HeroFrom(c.Progress, HeroSkills(c).Select(s => s.Skill).ToList());
+        if (!perks) return hero;
+        var perk = RankPerkRules.For(c.Balance.RankPerks, c.State.Rank);
+        return hero with
+        {
+            MaxHp = hero.MaxHp * (1 + perk.HpPct / 100), Damage = hero.Damage * (1 + perk.DamagePct / 100), CritChance = hero.CritChance + perk.LuckPct,
+        };
+    }
 
     private static List<(CombatSkill Skill, SkillSpec Spec, int Level)> HeroSkills(Ctx c)
     {
@@ -254,7 +276,8 @@ public sealed partial class CombatService(
     private static int RankEntries(Ctx c, string rank) =>
         c.Today.Count(x => x.Kind == BattleKinds.Gate && c.Catalog.Gates.TryGetValue(x.SourceKey, out var g) && g.Rank == rank);
 
-    private static int RankEntriesMax(Ctx c, string rank) => c.Balance.DungeonEntriesPerDay.TryGetValue(rank, out var n) ? n : 3;
+    private static int RankEntriesMax(Ctx c, string rank) =>
+        (c.Balance.DungeonEntriesPerDay.TryGetValue(rank, out var n) ? n : 3) + RankPerkRules.For(c.Balance.RankPerks, c.State.Rank).ExtraEntries;
 
     private static Lineup BossLineup(string key, BossSpec b, CombatCatalog cat)
     {
@@ -433,6 +456,15 @@ public sealed partial class CombatService(
         {
             var state = await db.UserCombats.FirstAsync(x => x.UserId == c.UserId, ct);
             state.SetRank(rankUp!, now);
+            // The one-time rank chest, together with the rank's bonus reward.
+            var perk = RankPerkRules.For(c.Balance.RankPerks, rankUp);
+            if (!string.IsNullOrEmpty(perk.Chest) || perk.Bonus.Gold > 0 || perk.Bonus.Diamonds > 0 || perk.Bonus.Items.Count > 0)
+            {
+                var chest = new Reward { Gold = perk.Bonus.Gold, Diamonds = perk.Bonus.Diamonds, Xp = perk.Bonus.Xp, Stats = perk.Bonus.Stats,
+                    BonusPoints = perk.Bonus.BonusPoints, Items = new Dictionary<string, int>(perk.Bonus.Items) };
+                if (!string.IsNullOrEmpty(perk.Chest)) chest.Items[perk.Chest] = chest.Items.GetValueOrDefault(perk.Chest) + 1;
+                db.RewardGrants.Add(RewardGrant.Create(c.UserId, GrantKinds.RankChest, null, rankUp!, chest, c.Day, now));
+            }
         }
 
         // J6 — defeated monsters, and the gate or boss itself on a win.
@@ -652,7 +684,29 @@ public sealed partial class CombatService(
             : Codex.Percent(codex.Categories.Sum(x => x.Found), codex.Categories.Sum(x => x.Total));
         // J5 — prestige titles.
         var prestige = await db.UserProgress.AsNoTracking().Where(p => p.UserId == uid).Select(p => p.PrestigeLevel).FirstOrDefaultAsync(ct);
-        return new TitleContext(tiers, state.Rank, level, bossWins, percent, prestige);
+        return new TitleContext(tiers, state.Rank, level, bossWins, percent, prestige, await ChampionRanksAsync(uid, ct));
+    }
+
+    /// <summary>Ranks in which the hunter topped the leaderboard of an ended season (rank held at its end, season XP).</summary>
+    private async Task<IReadOnlySet<string>> ChampionRanksAsync(Guid uid, CancellationToken ct)
+    {
+        var now = clock.UtcNow;
+        var seasons = await db.Seasons.AsNoTracking().Where(x => x.EndsAt <= now).ToListAsync(ct);
+        if (seasons.Count == 0) return new HashSet<string>();
+        var exams = await db.Battles.AsNoTracking().Where(x => x.Kind == BattleKinds.Exam && x.Won)
+            .Select(x => new { x.UserId, x.SourceKey, x.CreatedAt }).ToListAsync(ct);
+        var won = new HashSet<string>();
+        foreach (var s in seasons)
+        {
+            var wk = await db.WorkoutRewards.AsNoTracking().Where(r => r.Counted && r.StartedAt >= s.StartsAt && r.StartedAt < s.EndsAt)
+                .GroupBy(r => r.UserId).Select(g => new { g.Key, Xp = g.Sum(r => (long)r.Xp) }).ToListAsync(ct);
+            var xp = wk.ToDictionary(x => x.Key, x => x.Xp);
+            var rankAt = exams.GroupBy(x => x.UserId).ToDictionary(g => g.Key, g => RankPerkRules.RankAt(
+                g.Select(x => (x.SourceKey, x.CreatedAt)).ToList(), s.EndsAt));
+            foreach (var (rank, winner) in SeasonChampions.Winners(xp, rankAt))
+                if (winner == uid) won.Add(rank);
+        }
+        return won;
     }
 
     public async Task<TitlesDto> GetTitlesAsync(CancellationToken ct = default)

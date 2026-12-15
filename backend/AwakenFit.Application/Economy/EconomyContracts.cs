@@ -31,7 +31,7 @@ public sealed record InventoryDto(long Gold, long Diamonds, int Level, IReadOnly
 public sealed record PriceDto(long Gold, long Diamonds);
 
 public sealed record OfferDto(string Key, ItemDto Item, int Quantity, PriceDto Price, PriceDto BasePrice, bool InRotation, int DailyLimit,
-    int BoughtToday, bool Locked, int MinLevel, string Category, bool Owned);
+    int BoughtToday, bool Locked, int MinLevel, string Category, bool Owned, string MinRank = "E");
 
 public sealed record MarketDto(DateOnly Day, DateTimeOffset ResetsAt, long Gold, long Diamonds, int Level, double ChaDiscount, double RotationDiscount,
     IReadOnlyList<OfferDto> Rotation, IReadOnlyList<OfferDto> Offers);

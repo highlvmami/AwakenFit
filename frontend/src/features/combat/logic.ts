@@ -107,3 +107,26 @@ export function timeLeft(iso: string, now: number): { h: number; m: number; done
   const total = Math.ceil(ms / 60_000)
   return { h: Math.floor(total / 60), m: total % 60, done: false }
 }
+
+/** Non-zero parts of a rank perk, in display order (value is a percent, or a count for entries). */
+export function perkLines(p: { xpPct: number; goldPct: number; luckPct: number; damagePct: number; hpPct: number; extraEntries: number }) {
+  const rows: { key: 'xp' | 'gold' | 'luck' | 'damage' | 'hp' | 'entries'; value: number }[] = [
+    { key: 'xp', value: p.xpPct }, { key: 'gold', value: p.goldPct }, { key: 'luck', value: p.luckPct },
+    { key: 'damage', value: p.damagePct }, { key: 'hp', value: p.hpPct }, { key: 'entries', value: p.extraEntries },
+  ]
+  return rows.filter((r) => r.value > 0)
+}
+
+/** "13h 05m" until the boost ends; null once it is over. */
+export function boostRemaining(endsAt: string | null | undefined, now: number): string | null {
+  if (!endsAt) return null
+  const ms = new Date(endsAt).getTime() - now
+  if (!(ms > 0)) return null
+  const mins = Math.ceil(ms / 60000)
+  return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`
+}
+
+/** Ring and ray count of the rank frame: E has none, S has the most. */
+export function rankTier(rank: string | null | undefined): number {
+  return Math.max(0, ['E', 'D', 'C', 'B', 'A', 'S'].indexOf(rank ?? 'E'))
+}

@@ -8,6 +8,7 @@ import { notify } from '../../system-ui/notificationStore'
 import { SkeletonGrid } from '../../system-ui/states'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { haptic } from '../progress/haptics'
+import { rankColor } from '../combat/logic'
 import { loc } from '../training/types'
 import { ChestOddsTable, companionText, ItemStats, PriceTag, RarityLabel, TryOn, Wallet } from './components'
 import { economyApi } from './economyApi'
@@ -91,7 +92,8 @@ function OfferGrid({ offers, market, onPick }: { offers: Offer[]; market: Market
               <span className="text-xs leading-tight text-slate-100">{loc(o.item.name, i18n.language)}{o.quantity > 1 && ` ×${o.quantity}`}</span>
               <RarityLabel rarity={o.item.rarity} />
               <span className="text-xs"><PriceTag price={o.price} short /></span>
-              {block === 'locked' && <span className="text-[10px] text-red-300"><Glyph e="🔒" /> {t('economy.minLevel', { level: o.minLevel })}</span>}
+              {block === 'locked' && <span className="text-[10px] text-red-300"><Glyph e="🔒" /> {o.minRank && o.minRank !== 'E' ? t('economy.needRank', { rank: o.minRank }) : t('economy.minLevel', { level: o.minLevel })}</span>}
+              {block !== 'locked' && o.minRank && o.minRank !== 'E' && <span className="text-[10px]" style={{ color: rankColor(o.minRank) }}>{t('economy.rankOnly', { rank: o.minRank })}</span>}
               {block === 'owned' && <span className="text-[10px] text-emerald-300">{t('economy.owned')}</span>}
               {block === 'limit' && <span className="text-[10px] text-amber-300">{t('economy.soldOutToday')}</span>}
               {o.dailyLimit > 0 && block !== 'limit' && <span className="text-[10px] text-slate-400">{t('economy.dailyLimit', { left: o.dailyLimit - o.boughtToday, max: o.dailyLimit })}</span>}
@@ -149,7 +151,7 @@ function BuyWindow({ offer, market, onTry, onClose }: { offer: Offer; market: Ma
               onChange={(e) => setCount(Math.max(1, Math.min(maxCount, Number(e.target.value) || 1)))} />
           </label>
         )}
-        {block === 'locked' && <p className="text-red-300"><Glyph e="🔒" /> {t('economy.minLevel', { level: offer.minLevel })}</p>}
+        {block === 'locked' && <p className="text-red-300"><Glyph e="🔒" /> {offer.minRank && offer.minRank !== 'E' && offer.minLevel <= market.level ? t('economy.needRank', { rank: offer.minRank }) : t('economy.minLevel', { level: offer.minLevel })}</p>}
         {block === 'owned' && <p className="text-emerald-300">{t('economy.owned')}</p>}
         {block === 'limit' && <p className="text-amber-300">{t('economy.soldOutToday')}</p>}
         {!affordable && !block && <p className="text-red-300">{t('economy.notEnough')}</p>}

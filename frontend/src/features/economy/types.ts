@@ -50,7 +50,7 @@ export interface Inventory {
 export interface Price { gold: number; diamonds: number }
 export interface Offer {
   key: string; item: Item; quantity: number; price: Price; basePrice: Price; inRotation: boolean; dailyLimit: number
-  boughtToday: number; locked: boolean; minLevel: number; category: OfferCategory; owned: boolean
+  boughtToday: number; locked: boolean; minLevel: number; category: OfferCategory; owned: boolean; minRank?: string
 }
 export interface Market {
   day: string; resetsAt: string; gold: number; diamonds: number; level: number; chaDiscount: number; rotationDiscount: number

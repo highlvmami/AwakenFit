@@ -11,6 +11,8 @@ public sealed record RewardContext(
     public double StreakMultiplier { get; init; } = 1;
     /// <summary>J3 — product of active buffs/debuffs that touch XP.</summary>
     public double EffectMultiplier { get; init; } = 1;
+    /// <summary>Rank perk and rank boost on gold.</summary>
+    public double GoldMultiplier { get; init; } = 1;
     /// <summary>I12 — dawn / night hunter bonus.</summary>
     public int TimeOfDayXp { get; init; }
     public double TimeOfDayWil { get; init; }
@@ -103,7 +105,7 @@ public static class RewardCalculator
         {
             StreakMultiplier = ctx.StreakMultiplier,
             EffectMultiplier = ctx.EffectMultiplier,
-            Gold = (long)Math.Round(xp * b.Bonuses.GoldPerXp),
+            Gold = (long)Math.Round(xp * b.Bonuses.GoldPerXp * ctx.GoldMultiplier),
         };
     }
 }

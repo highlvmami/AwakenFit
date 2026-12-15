@@ -46,6 +46,10 @@ public sealed record CombatBalance
     public List<int> CodexMilestones { get; init; } = [25, 50, 75, 100];
     public Reward CodexReward { get; init; } = new() { Gold = 200, Diamonds = 5 };
     public List<RankExam> Exams { get; init; } = DefaultExams();
+    /// <summary>Permanent perks of each hunter rank (D-S), the one-time rank chest and the boost after the exam.</summary>
+    public List<RankPerk> RankPerks { get; init; } = RankPerkRules.Defaults();
+    public int RankBoostHours { get; init; } = 24;
+    public double RankBoostFactor { get; init; } = 2;
 
     public static List<RankExam> DefaultExams()
     {
@@ -103,5 +107,9 @@ public sealed record CombatBalance
             e.Reward.Validate($"exam {e.Rank}");
         }
         if (Exams.Select(e => e.Rank).Distinct().Count() != Exams.Count) throw new DomainException("One exam per rank", "COMBAT_INVALID");
+        Range(nameof(RankBoostHours), RankBoostHours, 0, 168);
+        Range(nameof(RankBoostFactor), RankBoostFactor, 1, 10);
+        foreach (var p in RankPerks) p.Validate();
+        if (RankPerks.Select(p => p.Rank).Distinct().Count() != RankPerks.Count) throw new DomainException("One perk set per rank", "COMBAT_INVALID");
     }
 }

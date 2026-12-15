@@ -113,7 +113,8 @@ public static class RandomEvents
 }
 
 /// <summary>What a title check needs to know about the hunter.</summary>
-public sealed record TitleContext(IReadOnlyCollection<string> AchievementTiers, string Rank, int Level, int BossWins, double CodexPercent, int Prestige = 0);
+public sealed record TitleContext(IReadOnlyCollection<string> AchievementTiers, string Rank, int Level, int BossWins, double CodexPercent, int Prestige = 0,
+    IReadOnlySet<string>? ChampionRanks = null);
 
 public static class Titles
 {
@@ -126,8 +127,19 @@ public static class Titles
         TitleUnlockKind.Boss => c.BossWins >= int.Parse(t.Value, CultureInfo.InvariantCulture),
         TitleUnlockKind.Codex => c.CodexPercent >= int.Parse(t.Value, CultureInfo.InvariantCulture),
         TitleUnlockKind.Prestige => c.Prestige >= int.Parse(t.Value, CultureInfo.InvariantCulture),
+        TitleUnlockKind.SeasonChampion => c.ChampionRanks?.Contains(t.Value) == true,
         _ => false,
     };
+}
+
+/// <summary>Season-end leaderboard: the top hunter of each rank by season XP earns that rank's champion title.</summary>
+public static class SeasonChampions
+{
+    /// <param name="xp">Season XP of every hunter.</param>
+    /// <param name="rankAt">Rank of every hunter when the season ended.</param>
+    public static Dictionary<string, Guid> Winners(IReadOnlyDictionary<Guid, long> xp, IReadOnlyDictionary<Guid, string> rankAt) =>
+        xp.Where(x => x.Value > 0).GroupBy(x => rankAt.GetValueOrDefault(x.Key, "E")).Where(g => g.Key != "E")
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.Value).ThenBy(x => x.Key).First().Key);
 }
 
 public static class Codex

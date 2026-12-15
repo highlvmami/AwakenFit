@@ -7,6 +7,7 @@ using AwakenFit.Application.Settings;
 using AwakenFit.Domain;
 using AwakenFit.Domain.Auditing;
 using AwakenFit.Domain.Economy;
+using AwakenFit.Domain.Combat;
 using AwakenFit.Domain.Motivation;
 using AwakenFit.Domain.Progression;
 using Microsoft.EntityFrameworkCore;
@@ -361,6 +362,7 @@ public sealed class EconomyService(
             .GroupBy(t => t.Ref).Select(g => new { g.Key, Count = g.Sum(t => t.Quantity) }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
         var owned = (await db.InventoryItems.AsNoTracking().Where(i => i.UserId == uid).Select(i => i.ItemKey).ToListAsync(ct)).ToHashSet();
         var discount = DerivedValue(p, "marketDiscount");
+        var rankIdx = HunterRanks.Index(await db.UserCombats.AsNoTracking().Where(x => x.UserId == uid).Select(x => x.Rank).FirstOrDefaultAsync(ct));
 
         OfferDto Dto(Content<OfferSpec> o)
         {
@@ -370,7 +372,8 @@ public sealed class EconomyService(
             var basePrice = Market.PriceFor(o.Spec, false, 0, b);
             return new OfferDto(o.Key, ItemDto.From(o.Spec.Item, spec), o.Spec.Quantity, new PriceDto(price.Gold, price.Diamonds),
                 new PriceDto(basePrice.Gold, basePrice.Diamonds), inRotation, Limit(o.Spec, inRotation), bought.GetValueOrDefault(o.Key),
-                p.Level < o.Spec.MinLevel, o.Spec.MinLevel, o.Spec.Category, owned.Contains(o.Spec.Item));
+                p.Level < o.Spec.MinLevel || rankIdx < HunterRanks.Index(o.Spec.MinRank), o.Spec.MinLevel, o.Spec.Category, owned.Contains(o.Spec.Item),
+                o.Spec.MinRank);
         }
 
         var visible = offers.Where(o => catalog.ContainsKey(o.Spec.Item)).ToList();
@@ -393,6 +396,8 @@ public sealed class EconomyService(
             if (!catalog.TryGetValue(offer.Spec.Item, out var spec)) throw new DomainException("This item is no longer sold", "ITEM_UNKNOWN");
             var p = await progression.GetForUserAsync(uid, ct);
             if (p.Level < offer.Spec.MinLevel) throw new DomainException($"Unlocks at level {offer.Spec.MinLevel}", "MARKET_LOCKED");
+            var hunterRank = await db.UserCombats.AsNoTracking().Where(x => x.UserId == uid).Select(x => x.Rank).FirstOrDefaultAsync(ct);
+            if (HunterRanks.Index(hunterRank) < HunterRanks.Index(offer.Spec.MinRank)) throw new DomainException($"Needs rank {offer.Spec.MinRank}", "MARKET_RANK");
             var (day, _) = await DayAsync(uid, ct);
             var b = await settings.GetEconomyAsync(ct);
             var inRotation = Market.Rotation(offers.Where(o => o.Spec.Kind == OfferKind.Rotation && catalog.ContainsKey(o.Spec.Item))

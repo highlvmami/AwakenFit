@@ -66,6 +66,15 @@ export interface CombatOverview {
   classColor: string | null; canAwaken: boolean; awakeningLevel: number; title: string | null; titleName: Localized | null; titleIcon: string | null
   skillPoints: number; bossWins: number; hero: Hero; gates: Gate[]; boss: Boss | null; exam: Exam | null; event: CombatEventInfo | null
   recent: BattleSummary[]
+  perks?: RankPerksInfo | null
+}
+
+export interface RankPerk {
+  rank: string; xpPct: number; goldPct: number; luckPct: number; damagePct: number; hpPct: number; extraEntries: number
+  boostKind: 'xp' | 'gold'; chest: string; bonus: Reward
+}
+export interface RankPerksInfo {
+  current: RankPerk; next: RankPerk | null; all: RankPerk[]; boostKind: 'xp' | 'gold' | null; boostEndsAt: string | null; boostFactor: number
 }
 
 export interface ClassInfo {
@@ -103,6 +112,7 @@ export interface CombatBalance {
   gateExtraAttempts: number; awakeningLevel: number; classChangeDiamonds: number; levelsPerSkillPoint: number; skillPointsPerRank: number
   skillPointsPerBossWin: number; maxEquippedSkills: number; eventChancePerDay: number; eventFromHour: number; eventUntilHour: number
   codexMilestones: number[]; codexReward: Reward; exams: RankExam[]
+  rankPerks: RankPerk[]; rankBoostHours: number; rankBoostFactor: number
 }
 export interface CombatDashboard {
   fights: number; wins: number; sources: { kind: string; key: string; fights: number; wins: number; winRate: number }[]

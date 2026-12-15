@@ -63,6 +63,9 @@ function drawRankEmblem(g: CanvasRenderingContext2D, cx: number, cy: number, r: 
   g.restore()
 }
 
+/** Colour of the rank rays and inner frames (gold for S, the rank colour otherwise). */
+export function rankRayColor(rank: string) { return rank === 'S' ? '#facc15' : ({ D: '#22c55e', C: '#3b82f6', B: '#a855f7', A: '#ef4444' } as Record<string, string>)[rank] ?? '#9ca3af' }
+
 export function drawShareCard(canvas: HTMLCanvasElement, m: ShareCardModel) {
   canvas.width = CARD_W
   canvas.height = CARD_H
@@ -82,6 +85,19 @@ export function drawShareCard(canvas: HTMLCanvasElement, m: ShareCardModel) {
   g.fillStyle = glow
   g.fillRect(0, 200, CARD_W, 1300)
 
+  // Rank frame: rays for A and S, extra inner frames from C upwards.
+  const tier = Math.max(0, ['E', 'D', 'C', 'B', 'A', 'S'].indexOf(m.rank))
+  if (tier >= 4) {
+    g.save()
+    g.translate(CARD_W / 2, 820)
+    g.fillStyle = `${rankRayColor(m.rank)}22`
+    for (let i = 0; i < 18; i++) {
+      g.rotate((Math.PI * 2) / 18)
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -1100); g.lineTo(90, -1100); g.closePath(); g.fill()
+    }
+    g.restore()
+  }
+
   // Window frame.
   g.strokeStyle = `${m.accent}cc`
   g.lineWidth = 4
@@ -89,6 +105,11 @@ export function drawShareCard(canvas: HTMLCanvasElement, m: ShareCardModel) {
   g.shadowBlur = 24
   g.strokeRect(70, 170, CARD_W - 140, CARD_H - 330)
   g.shadowBlur = 0
+  for (let i = 1; i <= Math.min(3, Math.max(0, tier - 1)); i++) {
+    g.lineWidth = 2
+    g.strokeStyle = `${rankRayColor(m.rank)}${i === 1 ? '88' : '55'}`
+    g.strokeRect(70 + i * 14, 170 + i * 14, CARD_W - 140 - i * 28, CARD_H - 330 - i * 28)
+  }
 
   g.textAlign = 'center'
   g.fillStyle = '#e0f2fe'

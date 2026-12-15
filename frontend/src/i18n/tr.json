@@ -594,7 +594,19 @@
       "reminderLookbackDays": "Alışkanlık için bakılan gün",
       "reminderMinWorkouts": "Alışkanlık için min. antrenman",
       "reminderFallbackHour": "Varsayılan hatırlatma saati",
-      "keepDays": "Bildirim saklama (gün)"
+      "keepDays": "Bildirim saklama (gün)",
+      "rankPerks": "Rütbe ayrıcalıkları",
+      "rankBoostHours": "Sınav boost süresi (saat)",
+      "rankBoostFactor": "Sınav boost çarpanı",
+      "xpPct": "XP bonusu %",
+      "goldPct": "Altın bonusu %",
+      "luckPct": "Şans (kritik puanı)",
+      "damagePct": "Hasar bonusu %",
+      "hpPct": "Can bonusu %",
+      "extraEntries": "Ek günlük kapı hakkı",
+      "boostKind": "Sınav boost türü (xp/gold)",
+      "chest": "Rütbe sandığı (eşya anahtarı)",
+      "bonus": "Terfi ek ödülü"
     },
     "motivationEnums": {
       "NoQuestCompleted": "Hiç günlük görev yapılmazsa",
@@ -2134,7 +2146,8 @@
       "title": "Cinsiyet",
       "male": "Erkek",
       "female": "Kadın"
-    }
+    },
+    "rankFrame": "Rütbe çerçevesi"
   },
   "economy": {
     "inventory": "Envanter",
@@ -2270,7 +2283,9 @@
       "title": "Şu an takılı: {{name}}",
       "worn": "Takılı",
       "this": "Bu"
-    }
+    },
+    "needRank": "{{rank}} rütbesi gerekir",
+    "rankOnly": "{{rank}} rütbesine özel"
   },
   "combat": {
     "title": "Savaş",
@@ -2423,7 +2438,27 @@
     "readyGo": "Hazırım",
     "chest": "Zindan kasası",
     "dungeonClass": "{{rank}} sınıfı",
-    "bossWave": "Boss"
+    "bossWave": "Boss",
+    "perks": {
+      "title": "Rütbe ayrıcalıkları",
+      "current": "Şu anki rütbenin bonusları",
+      "none": "E rütbesinde bonus yok. D rütbesinden itibaren kalıcı bonus kazanırsın.",
+      "next": "{{rank}} rütbesinde alacakların",
+      "chest": "Terfi sandığı",
+      "boost": "Sınav boost'u",
+      "boostLeft": "{{factor}}× {{kind}} · kalan {{left}}",
+      "boostInfo": "Sınavı geçince {{hours}} saat boyunca {{factor}}× {{kind}}.",
+      "boostXp": "XP",
+      "boostGold": "altın",
+      "xp": "XP",
+      "gold": "Altın",
+      "luck": "Şans (kritik)",
+      "damage": "Hasar",
+      "hp": "Can",
+      "entries": "Günlük kapı hakkı",
+      "all": "Tüm rütbeler",
+      "rankReq": "{{rank}} rütbesi gerekir"
+    }
   },
   "social": {
     "title": "Sosyal",

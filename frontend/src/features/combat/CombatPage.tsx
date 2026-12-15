@@ -10,6 +10,7 @@ import { SkeletonGrid } from '../../system-ui/states'
 import { SystemWindow } from '../../system-ui/SystemWindow'
 import { loc } from '../training/types'
 import { combatApi } from './combatApi'
+import { RankPerksCard } from './RankPerks'
 import { Bar, BattlePlayer, Chance, RankBadge, RequirementLine, RewardLine, UnitChip } from './components'
 import { useBattles, useClasses, useCodex, useCombatMutation, useCombatOverview, useSkills, useTitles } from './hooks'
 import { DUNGEON_RANKS, moveSkill, rankColor, skillTiers } from './logic'
@@ -100,6 +101,8 @@ function BattleTab({ o, onBattle }: { o: CombatOverview; onBattle: (b: Battle) =
           {h.hpPotions + h.mpPotions === 0 && <Link to="/market" className="text-xs text-sky-300 underline">{t('combat.buyPotions')}</Link>}
         </div>
       </section>
+
+      {o.perks && <RankPerksCard rank={o.rank} perks={o.perks} />}
 
       {o.event && (o.event.status === 'active' || o.event.status === 'completed') && <EventCard e={o.event} />}
 

@@ -594,7 +594,19 @@
       "reminderLookbackDays": "Habit lookback days",
       "reminderMinWorkouts": "Min. workouts for habit",
       "reminderFallbackHour": "Fallback reminder hour",
-      "keepDays": "Keep notifications (days)"
+      "keepDays": "Keep notifications (days)",
+      "rankPerks": "Rank perks",
+      "rankBoostHours": "Exam boost hours",
+      "rankBoostFactor": "Exam boost multiplier",
+      "xpPct": "XP bonus %",
+      "goldPct": "Gold bonus %",
+      "luckPct": "Luck (crit points)",
+      "damagePct": "Damage bonus %",
+      "hpPct": "HP bonus %",
+      "extraEntries": "Extra daily dungeon entries",
+      "boostKind": "Exam boost kind (xp/gold)",
+      "chest": "Rank chest (item key)",
+      "bonus": "Promotion bonus reward"
     },
     "motivationEnums": {
       "NoQuestCompleted": "No daily quest completed",
@@ -2134,7 +2146,8 @@
       "title": "Gender",
       "male": "Male",
       "female": "Female"
-    }
+    },
+    "rankFrame": "Rank frame"
   },
   "economy": {
     "inventory": "Inventory",
@@ -2270,7 +2283,9 @@
       "title": "Currently worn: {{name}}",
       "worn": "Worn",
       "this": "This"
-    }
+    },
+    "needRank": "Needs rank {{rank}}",
+    "rankOnly": "Rank {{rank}} exclusive"
   },
   "combat": {
     "title": "Combat",
@@ -2423,7 +2438,27 @@
     "readyGo": "I am ready",
     "chest": "Dungeon chest",
     "dungeonClass": "Class {{rank}}",
-    "bossWave": "Boss"
+    "bossWave": "Boss",
+    "perks": {
+      "title": "Rank perks",
+      "current": "Bonuses of your current rank",
+      "none": "Rank E has no bonus. From rank D on you earn permanent bonuses.",
+      "next": "What you get at rank {{rank}}",
+      "chest": "Promotion chest",
+      "boost": "Exam boost",
+      "boostLeft": "{{factor}}× {{kind}} · {{left}} left",
+      "boostInfo": "After the exam: {{factor}}× {{kind}} for {{hours}} hours.",
+      "boostXp": "XP",
+      "boostGold": "gold",
+      "xp": "XP",
+      "gold": "Gold",
+      "luck": "Luck (crit)",
+      "damage": "Damage",
+      "hp": "HP",
+      "entries": "Daily dungeon entries",
+      "all": "All ranks",
+      "rankReq": "Needs rank {{rank}}"
+    }
   },
   "social": {
     "title": "Social",

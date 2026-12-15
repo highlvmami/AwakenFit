@@ -70,3 +70,22 @@ describe('combat helpers', () => {
     expect(timeLeft('2026-12-06T09:00:00Z', now).done).toBe(true)
   })
 })
+
+describe('rank perks', () => {
+  it('lists only the non-zero perks in order', async () => {
+    const { perkLines } = await import('./logic')
+    expect(perkLines({ xpPct: 8, goldPct: 0, luckPct: 5, damagePct: 0, hpPct: 3, extraEntries: 1 }).map((r) => r.key)).toEqual(['xp', 'luck', 'hp', 'entries'])
+    expect(perkLines({ xpPct: 0, goldPct: 0, luckPct: 0, damagePct: 0, hpPct: 0, extraEntries: 0 })).toEqual([])
+  })
+  it('formats the boost time left and ends at zero', async () => {
+    const { boostRemaining } = await import('./logic')
+    const now = Date.parse('2026-01-01T00:00:00Z')
+    expect(boostRemaining('2026-01-01T13:05:00Z', now)).toBe('13h 05m')
+    expect(boostRemaining('2025-12-31T23:00:00Z', now)).toBeNull()
+    expect(boostRemaining(null, now)).toBeNull()
+  })
+  it('rank tier grows from E to S', async () => {
+    const { rankTier } = await import('./logic')
+    expect([rankTier('E'), rankTier('B'), rankTier('S'), rankTier(undefined)]).toEqual([0, 3, 5, 0])
+  })
+})

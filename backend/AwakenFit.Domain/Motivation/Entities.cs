@@ -152,6 +152,8 @@ public static class GrantKinds
     public const string Gate = "gate";
     public const string Boss = "boss";
     public const string Exam = "exam";
+    /// <summary>One-time chest and bonus when a rank exam is passed.</summary>
+    public const string RankChest = "rank-chest";
     public const string Codex = "codex";
     public const string Event = "event";
     /// <summary>L7 — invite rewards (both sides).</summary>

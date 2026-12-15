@@ -41,7 +41,10 @@ public sealed record EventDto(Guid Id, string Key, LocalizedText Name, Localized
 
 public sealed record CombatOverviewDto(string Rank, string? NextRank, int Level, string? ClassKey, LocalizedText? ClassName, string? ClassIcon,
     string? ClassColor, bool CanAwaken, int AwakeningLevel, string? Title, LocalizedText? TitleName, string? TitleIcon, int SkillPoints, int BossWins,
-    HeroDto Hero, IReadOnlyList<GateDto> Gates, BossDto? Boss, ExamDto? Exam, EventDto? Event, IReadOnlyList<BattleSummaryDto> Recent);
+    HeroDto Hero, IReadOnlyList<GateDto> Gates, BossDto? Boss, ExamDto? Exam, EventDto? Event, IReadOnlyList<BattleSummaryDto> Recent,
+    RankPerksDto? Perks = null);
+
+public sealed record RankPerksDto(RankPerk Current, RankPerk? Next, IReadOnlyList<RankPerk> All, string? BoostKind, DateTimeOffset? BoostEndsAt, double BoostFactor);
 
 public sealed record ClassDto(string Key, LocalizedText Name, LocalizedText Description, string Icon, string Color, IReadOnlyList<string> Primary,
     IReadOnlyDictionary<string, int> Stats, IReadOnlyDictionary<string, double> Bonuses, double Score, bool Recommended);

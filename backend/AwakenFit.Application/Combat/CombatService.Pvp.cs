@@ -90,8 +90,8 @@ public sealed partial class CombatService
 
         var now = clock.UtcNow;
         // Stats and equipment only on both sides (see the class summary).
-        var hero = Hero(c) with { Skills = [], HpRegen = 0, MpRegen = 0 };
-        var rival = Hero(o) with { Key = "rival", Name = RivalId, Icon = "⚔️", Skills = [], HpRegen = 0, MpRegen = 0 };
+        var hero = Hero(c, false) with { Skills = [], HpRegen = 0, MpRegen = 0 };
+        var rival = Hero(o, false) with { Key = "rival", Name = RivalId, Icon = "⚔️", Skills = [], HpRegen = 0, MpRegen = 0 };
         var seed = Random.Shared.Next(1, int.MaxValue);
         var result = CombatEngine.Run(hero, [[rival]], new PotionBag(0, 0, 0, 0), c.Balance.Rules, seed);
         var outcome = PvpTiers.Outcome(result.Won, result.HeroHp);

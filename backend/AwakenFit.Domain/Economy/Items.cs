@@ -256,6 +256,8 @@ public sealed record OfferSpec
     public int DailyLimit { get; init; }
     /// <summary>J8 — shown locked until this level.</summary>
     public int MinLevel { get; init; } = 1;
+    /// <summary>Rank-exclusive: shown locked until the hunter reaches this rank (E = open to everyone).</summary>
+    public string MinRank { get; init; } = "E";
     /// <summary>Market tab: gear, cosmetic, potion, material, chest, companion.</summary>
     public string Category { get; init; } = "gear";
 
@@ -269,6 +271,7 @@ public sealed record OfferSpec
             throw new DomainException("An offer needs a gold or diamond price", "CONTENT_INVALID");
         if (Weight is < 0 or > 1000 || DailyLimit is < 0 or > 99 || MinLevel is < 1 or > 1000)
             throw new DomainException("Weight, limit or level out of range", "CONTENT_INVALID");
+        if (!AwakenFit.Domain.Combat.HunterRanks.IsKnown(MinRank)) throw new DomainException($"Unknown rank '{MinRank}'", "CONTENT_INVALID");
         if (!Categories.Contains(Category)) throw new DomainException($"Unknown category '{Category}'", "CONTENT_INVALID");
     }
 }

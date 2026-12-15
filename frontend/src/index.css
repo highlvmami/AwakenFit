@@ -245,6 +245,18 @@ body {
 .frame-flame, .frame-gold { border: 3px solid; border-image: linear-gradient(135deg, var(--frame-a), var(--frame-b), var(--frame-a)) 1; }
 .frame-gold { box-shadow: 0 0 14px color-mix(in srgb, var(--frame-a) 45%, transparent); }
 .frame-flame { box-shadow: 0 0 20px color-mix(in srgb, var(--frame-a) 60%, transparent); animation: frame-flicker 1.8s ease-in-out infinite; }
+/* Rank frame: more rings with each rank; A and S add slowly turning rays behind the character. */
+.rank-tier-0 { box-shadow: none; }
+.rank-tier-1 { box-shadow: 0 0 10px color-mix(in srgb, var(--frame-a) 45%, transparent); }
+.rank-tier-2 { box-shadow: 0 0 14px color-mix(in srgb, var(--frame-a) 55%, transparent), inset 0 0 0 4px #020617, inset 0 0 0 5px color-mix(in srgb, var(--frame-a) 60%, transparent); }
+.rank-tier-3 { border-width: 3px; box-shadow: 0 0 18px color-mix(in srgb, var(--frame-a) 65%, transparent), inset 0 0 0 4px #020617, inset 0 0 0 6px color-mix(in srgb, var(--frame-a) 70%, transparent); }
+.rank-tier-4 { border-width: 3px; box-shadow: 0 0 24px color-mix(in srgb, var(--frame-a) 75%, transparent), inset 0 0 0 4px #020617, inset 0 0 0 6px var(--frame-a), inset 0 0 28px color-mix(in srgb, var(--frame-a) 30%, transparent); }
+.rank-tier-5 { border: 3px solid; border-image: linear-gradient(135deg, #fde68a, #f59e0b, #fde68a) 1; box-shadow: 0 0 30px color-mix(in srgb, var(--frame-a) 80%, transparent), inset 0 0 0 4px #020617, inset 0 0 0 6px var(--frame-a), inset 0 0 36px color-mix(in srgb, var(--frame-a) 35%, transparent); }
+.rank-rays { position: absolute; left: 50%; top: 45%; width: 190%; aspect-ratio: 1; translate: -50% -50%; opacity: 0.4; animation: rank-spin 60s linear infinite;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rank-c) 55%, transparent) 0 5deg, transparent 5deg 20deg);
+  mask-image: radial-gradient(circle, #000 0, transparent 55%); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); }
+@keyframes rank-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .rank-rays { animation: none; } }
 @keyframes frame-flicker { 0%, 100% { box-shadow: 0 0 14px color-mix(in srgb, var(--frame-a) 50%, transparent); } 50% { box-shadow: 0 0 26px color-mix(in srgb, var(--frame-b) 70%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .frame-flame { animation: none; } }
 

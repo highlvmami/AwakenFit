@@ -270,6 +270,36 @@ public static class EconomySeed
                 D("berserk-helm", 3), D("berserk-plate", 3), D("berserk-gauntlets", 3), D("berserk-greaves", 3), D("gear-blood-axe", 2), D("gear-venom-dagger", 2),
                 D("gear-frost-staff", 2), D("ring-focus", 3), D("pet-ember-cat", 1), D("pet-frost-owl", 1), D("potion-hp-large", 6), D("potion-mp-large", 6)],
         })),
+        // rank chests: one-time gift on promotion, and a market item for the rank and above
+        ("chest-rank-d", Chest("D rütbe sandığı", "Rank D chest", Rarity.Rare, "🧰", 300, new DropTable
+        {
+            Rolls = 2, GoldMin = 100, GoldMax = 250, DiamondsMin = 1, DiamondsMax = 3,
+            Entries = [D("mat-stone", 30, 2, 4), D("potion-xp-small", 15), D("gear-hunter-dagger", 8), D("gear-wind-shoes", 8), D("necklace-sage", 8), D("ring-luck", 8), D("pet-slime", 4)],
+        })),
+        ("chest-rank-c", Chest("C rütbe sandığı", "Rank C chest", Rarity.Epic, "🎁", 700, new DropTable
+        {
+            Rolls = 3, GoldMin = 250, GoldMax = 600, DiamondsMin = 2, DiamondsMax = 5,
+            Entries = [D("mat-stone", 25, 3, 5), D("potion-xp", 12), D("gear-war-axe", 8), D("gear-sage-staff", 8), D("knight-helm", 6), D("knight-plate", 6),
+                D("ring-power", 6), D("pet-owl", 4), D("pet-cat", 4), D("cos-crimson-coat", 4)],
+        })),
+        ("chest-rank-b", Chest("B rütbe sandığı", "Rank B chest", Rarity.Epic, "🎁", 1500, new DropTable
+        {
+            Rolls = 3, GoldMin = 600, GoldMax = 1400, DiamondsMin = 4, DiamondsMax = 9,
+            Entries = [D("mat-stone", 20, 4, 6), D("potion-xp", 12), D("berserk-helm", 6), D("berserk-plate", 6), D("berserk-gauntlets", 6), D("berserk-greaves", 6),
+                D("gear-blood-axe", 5), D("gear-venom-dagger", 5), D("gear-frost-staff", 5), D("ring-focus", 5), D("pet-ember-cat", 3), D("pet-frost-owl", 3)],
+        })),
+        ("chest-rank-a", Chest("A rütbe sandığı", "Rank A chest", Rarity.Legendary, "🎁", 3500, new DropTable
+        {
+            Rolls = 4, GoldMin = 1500, GoldMax = 3500, DiamondsMin = 8, DiamondsMax = 18,
+            Entries = [D("mat-stone", 18, 5, 8), D("potion-hp-large", 10), D("potion-mp-large", 10), D("gear-shadow-blade", 6), D("shadow-hood", 6),
+                D("gear-monarch-sword", 4), D("gear-mithril-sword", 5), D("gear-titan-axe", 5), D("ring-mithril", 5), D("pet-battle-wolf", 3)],
+        })),
+        ("chest-rank-s", Chest("S rütbe sandığı", "Rank S chest", Rarity.Legendary, "👑", 9000, new DropTable
+        {
+            Rolls = 5, GoldMin = 4000, GoldMax = 9000, DiamondsMin = 20, DiamondsMax = 45,
+            Entries = [D("mat-stone", 15, 6, 10), D("potion-hp-huge", 10), D("potion-mp-huge", 10), D("gear-monarch-sword", 8), D("gear-titan-axe", 6),
+                D("ring-dragon", 4), D("necklace-vampire", 4), D("ring-celestial", 2), D("pet-thunder-bear", 2), D("pet-phoenix", 1)],
+        })),
     ];
 
     private static readonly (string Key, SetSpec Spec)[] Sets =
@@ -307,10 +337,10 @@ public static class EconomySeed
     ];
 
     private static OfferSpec O(string item, string category, long gold, long diamonds = 0, OfferKind kind = OfferKind.Permanent, int weight = 10,
-        int level = 1, int quantity = 1, int limit = 0) => new()
+        int level = 1, int quantity = 1, int limit = 0, string rank = "E") => new()
     {
         Item = item, Category = category, PriceGold = gold, PriceDiamonds = diamonds, Kind = kind, Weight = weight, MinLevel = level,
-        Quantity = quantity, DailyLimit = limit,
+        Quantity = quantity, DailyLimit = limit, MinRank = rank,
     };
 
     private static readonly (string Key, OfferSpec Spec)[] Offers =
@@ -406,6 +436,13 @@ public static class EconomySeed
         ("offer-pet-battle-wolf", O("pet-battle-wolf", "companion", 85000, level: 20)),
         ("offer-pet-thunder-bear", O("pet-thunder-bear", "companion", 0, 400, level: 30)),
         ("offer-pet-phoenix", O("pet-phoenix", "companion", 0, 1200, level: 45)),
+        ("offer-rank-d-chest", O("chest-rank-d", "chest", 4000, rank: "D")),
+        ("offer-rank-c-chest", O("chest-rank-c", "chest", 9000, rank: "C")),
+        ("offer-rank-b-chest", O("chest-rank-b", "chest", 0, 120, rank: "B")),
+        ("offer-rank-a-chest", O("chest-rank-a", "chest", 0, 300, rank: "A")),
+        ("offer-rank-s-chest", O("chest-rank-s", "chest", 0, 700, rank: "S")),
+        ("offer-rank-b-potion", O("potion-hp-huge", "potion", 450, rank: "B", level: 25)),
+        ("offer-rank-a-phoenix", O("pet-phoenix", "companion", 0, 1000, rank: "A", level: 45)),
         ("rot-mithril-sword", O("gear-mithril-sword", "gear", 26000, kind: OfferKind.Rotation, weight: 6, level: 20)),
         ("rot-titan-axe", O("gear-titan-axe", "gear", 39000, kind: OfferKind.Rotation, weight: 5, level: 25)),
     ];
