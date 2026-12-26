@@ -3,7 +3,7 @@
 > Bu belge tüm formüllerin ve denge sayılarının tek referansıdır. **Kural:** sayılar koda dağıtılmaz; Domain katmanında
 > tek yerde tanımlanır, veritabanından/yapılandırmadan okunur ve admin panelinden ayarlanır.
 >
-> Durum: **Aşama 7** — 1–7. aşamaların sayıları kodda (Domain) ve yönetim panelinde. Savaş değerleri (bölüm 4) Aşama 8'de kesinleşecek.
+> Durum: 14 aşamanın sayıları kodda (Domain) ve yönetim panelinde.
 
 ## Aşama 1'de yürürlükte olan yapılandırılabilir değerler
 
@@ -13,7 +13,7 @@
 | Refresh token ömrü | 30 gün | `Jwt:RefreshTokenDays` |
 | Hatalı giriş limiti / kilit süresi | 5 deneme / 15 dk | `Auth:MaxFailedAccessAttempts`, `Auth:LockoutMinutes` |
 | Auth / refresh / hata raporu hız limiti | 10 / 30 / 20 istek/dk/IP | `RateLimits:*` |
-| Sürüm yeniden kontrol aralığı | 30 dk | `frontend/src/app/config.ts` |
+| Sürüm yeniden kontrol aralığı | 30 dk | `src/frontend/src/app/config.ts` |
 | Sürüm kuralları | web: sunucu > istemci → yeniden başlat; native: `< min` zorunlu, `< latest` isteğe bağlı | `Domain/Versioning/UpdatePolicy.cs` |
 | Özellik bayrağı kademeli açılış | FNV-1a(anahtar:kullanıcı) mod 100 < yüzde | `Domain/FeatureFlags/FeatureFlag.cs` |
 

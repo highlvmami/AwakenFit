@@ -76,6 +76,18 @@ call GET "/api/workouts/$WID/route" "$A" | jq -e '.points | length > 100' > /dev
 call PUT "/api/body/measurements/$(date -u +%Y-%m-%d)" "$A" '{"weightKg":72.5,"waistCm":81,"note":"smoke"}' > /dev/null && ok "body measurement"
 call POST /api/training/voice "$A" '{"text":"şınav kaydet 20 tekrar","language":"tr"}' | jq -e .recognized > /dev/null && ok "voice command parsed"
 
+# The same offline entry sent twice at the same moment: the unique (UserId, ClientId) index must keep one record.
+DUP="{\"clientId\":\"smoke-dup-$RUN\",\"sportId\":\"$RUNNING\",\"startedAt\":\"$STARTED\",\"durationSeconds\":900,\"intensity\":\"Easy\",\"distanceMeters\":2000}"
+for i in 1 2; do
+  curl -sS -o "/tmp/smoke-dup-$i" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $B" --data "$DUP" "$BASE/api/workouts" > "/tmp/smoke-dup-code-$i" &
+done
+wait
+CODES=$(for i in 1 2; do cat "/tmp/smoke-dup-code-$i"; echo; done | sort | tr '\n' ' ')
+[[ "$CODES" == "200 201 " ]] || fail "parallel duplicate returned '$CODES', expected one 201 and one 200"
+[[ $(jq -r .id /tmp/smoke-dup-1) == $(jq -r .id /tmp/smoke-dup-2) ]] || fail "parallel duplicate created two records"
+[[ $(call GET "/api/workouts?pageSize=10" "$B" | jq -r .totalCount) == 1 ]] || fail "parallel duplicate was stored twice"
+ok "parallel duplicate workout stored once (201 + 200)"
+
 echo "== competition (Stage 10)"
 call GET "/api/leaderboards?category=Xp&period=Week&scope=Global" "$A" | jq -e '.rows | length >= 1' > /dev/null && ok "leaderboard"
 call GET /api/pvp "$A" > /dev/null && ok "pvp overview"

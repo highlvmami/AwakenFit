@@ -17,6 +17,14 @@ public class AdminAndSystemTests : IClassFixture<AwakenFactory>
     private sealed record AuditBody(string Action, string ActorName, string? OldValue, string? NewValue);
 
     [Fact]
+    public async Task Health_endpoint_is_public_and_healthy()
+    {
+        var res = await _factory.CreateClient().GetAsync("/health");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("Healthy", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Version_endpoint_is_public()
     {
         var v = await _factory.CreateClient().GetFromJsonAsync<VersionBody>("/api/version");

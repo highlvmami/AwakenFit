@@ -1,0 +1,5 @@
+# Generated code and 3D assets: left out of repo_bundle.txt so the hand-written code stays readable
+**/Migrations/*.Designer.cs
+**/Migrations/*ModelSnapshot.cs
+**/*.gltf
+src/frontend/android/gradlew*

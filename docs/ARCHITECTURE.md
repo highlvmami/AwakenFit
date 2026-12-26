@@ -1,6 +1,6 @@
 # AwakenFit — Mimari
 
-> Durum: Aşama 1 (temel altyapı). Her aşamada güncellenir; Aşama 14'te tamamlanır.
+> Bütün modüllerin ayrıntılı mimarisi. Kısa özet ve mimari kararlar: [02_ARCHITECTURE.md](02_ARCHITECTURE.md).
 
 ## 1. Genel bakış
 
@@ -14,7 +14,7 @@
 └───────────────┘
 ```
 
-* **Tek origin:** Üretimde API, derlenmiş web arayüzünü (`frontend/dist` → `wwwroot`) kendisi sunar. Android kabuğu
+* **Tek origin:** Üretimde API, derlenmiş web arayüzünü (`src/frontend/dist` → `wwwroot`) kendisi sunar. Android kabuğu
   (`CAP_SERVER_URL`) aynı siteyi yükler. Böylece web ve APK aynı arayüzü gösterir; web güncellemeleri APK'ya da
   kendiliğinden gelir ve HttpOnly refresh çerezi her iki ortamda da çalışır.
 * **Sunucu otoritesi:** Oyun hesapları (XP, stat, savaş, ödül, market) sonraki aşamalarda yalnızca sunucuda yapılır;
@@ -113,7 +113,7 @@ android/        Capacitor Android projesi + ApkUpdaterPlugin.java
 ```
 
 * Sunucu verisi TanStack Query, istemci durumu Zustand.
-* Uygulama adı/kimliği/native sürüm **tek noktada**: `frontend/app.config.json` (Vite, Capacitor ve Gradle buradan okur).
+* Uygulama adı/kimliği/native sürüm **tek noktada**: `src/frontend/app.config.json` (Vite, Capacitor ve Gradle buradan okur).
 
 ## 9. Antrenman kaydı (Aşama 2)
 

@@ -4,16 +4,15 @@
 # ---- frontend ----
 FROM node:24-alpine AS web
 WORKDIR /src/frontend
-COPY frontend/package.json frontend/package-lock.json ./
+COPY src/frontend/package.json src/frontend/package-lock.json ./
 RUN npm ci
-COPY frontend/ ./
+COPY src/frontend/ ./
 RUN npm run build
 
 # ---- backend ----
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS api
 WORKDIR /src
-COPY AwakenFit.sln ./
-COPY backend/ backend/
+COPY src/backend/ backend/
 RUN dotnet publish backend/AwakenFit.Api/AwakenFit.Api.csproj -c Release -o /app
 
 # ---- runtime ----
