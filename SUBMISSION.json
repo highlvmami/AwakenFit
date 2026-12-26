@@ -3,19 +3,50 @@
   "live_url": "https://awakenfit.onrender.com",
   "health_endpoint": "https://awakenfit.onrender.com/health",
   "repo_url": "https://github.com/highlvmami/AwakenFit",
-  "ci_run_url": "TODO",
+  "ci_run_url": "https://github.com/highlvmami/AwakenFit/actions/runs/51939683844",
   "demo_video_url": "TODO",
   "demo_timestamps": {
     "live_product_walkthrough": "TODO",
     "core_logic_and_error_case": "TODO",
     "ci_cd_and_ai_workflow": "TODO"
   },
-  "tech_stack": ["ASP.NET Core 8", "Entity Framework Core", "SignalR", "PostgreSQL", "React", "TypeScript", "Three.js", "Capacitor", "Docker", "GitHub Actions"],
+  "tech_stack": [
+    "ASP.NET Core 8",
+    "Entity Framework Core",
+    "SignalR",
+    "PostgreSQL",
+    "React",
+    "TypeScript",
+    "Three.js",
+    "Capacitor",
+    "Docker",
+    "GitHub Actions"
+  ],
   "ai_tools_used": ["Claude Code", "ChatGPT"],
   "team_members": [
-    { "name": "Muhammet Oruçoğlu", "student_id": "TODO", "github_username": "highlvmami", "role": "TODO" },
-    { "name": "Şahin Temel", "student_id": "TODO", "github_username": "shaintemel", "role": "TODO" },
-    { "name": "Mirat Yıldırım", "student_id": "TODO", "github_username": "miratyldrm", "role": "TODO" },
-    { "name": "Ebubekir Ömer Yeniçağ", "student_id": "TODO", "github_username": "OmerEbubekir", "role": "TODO" }
+    {
+      "name": "Muhammet Oruçoğlu",
+      "student_id": "242804015",
+      "github_username": "highlvmami",
+      "role": "TODO"
+    },
+    {
+      "name": "Şahin Temel",
+      "student_id": "242802078",
+      "github_username": "shaintemel",
+      "role": "TODO"
+    },
+    {
+      "name": "Mirat Yıldırım",
+      "student_id": "242802076",
+      "github_username": "miratyldrm",
+      "role": "TODO"
+    },
+    {
+      "name": "Ebubekir Ömer Yeniçağ",
+      "student_id": "242802080",
+      "github_username": "OmerEbubekir",
+      "role": "TODO"
+    }
   ]
 }
