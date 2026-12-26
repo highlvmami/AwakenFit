@@ -31,7 +31,7 @@ Elle yedek almak için:
 docker compose run --rm backup /usr/local/bin/backup.sh
 ```
 
-**Render gibi barındırılan veritabanlarında:** [Database backup](.github/workflows/db-backup.yml) iş akışı her gece
+**Render gibi barındırılan veritabanlarında:** [Database backup](../.github/workflows/db-backup.yml) iş akışı her gece
 çalışır. Repo ayarlarında iki sır gerekir: `DATABASE_URL` (veritabanının dış bağlantı adresi) ve `BACKUP_PASSPHRASE`
 (en az 20 karakter). Yedek bu parolayla şifrelenip 14 gün saklanan bir artifact olarak yüklenir.
 
