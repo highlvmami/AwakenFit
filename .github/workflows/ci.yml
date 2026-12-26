@@ -17,20 +17,21 @@ jobs:
       - run: dotnet build AwakenFit.sln --no-restore -c Release
       - run: dotnet test AwakenFit.sln --no-build -c Release --logger "console;verbosity=normal"
       # Every model change needs a migration (commit with "[gen-migration:Name]" to have CI write it).
-      - run: dotnet tool restore && dotnet ef migrations has-pending-model-changes -p backend/AwakenFit.Infrastructure -s backend/AwakenFit.Api
+      - run: dotnet tool restore && dotnet ef migrations has-pending-model-changes -p src/backend/AwakenFit.Infrastructure -s src/backend/AwakenFit.Api
 
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: src/frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: src/frontend/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run build

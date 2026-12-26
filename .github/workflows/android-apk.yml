@@ -17,9 +17,9 @@ on:
     tags: ['apk-v*']
     branches: [main]
     paths:
-      - 'frontend/android/**'
-      - 'frontend/app.config.json'
-      - 'frontend/capacitor.config.ts'
+      - 'src/frontend/android/**'
+      - 'src/frontend/app.config.json'
+      - 'src/frontend/capacitor.config.ts'
       - '.github/workflows/android-apk.yml'
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
       contents: write
     defaults:
       run:
-        working-directory: frontend
+        working-directory: src/frontend
     env:
       # Optional override; by default the APK loads app.config.json "serverUrl".
       CAP_SERVER_URL: ${{ vars.CAP_SERVER_URL }}
@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: src/frontend/package-lock.json
 
       - uses: actions/setup-java@v4
         with:
@@ -68,7 +68,7 @@ jobs:
           fi
 
       - name: Build APK
-        working-directory: frontend/android
+        working-directory: src/frontend/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -89,7 +89,7 @@ jobs:
           OUT="AwakenFit-${VERSION}.apk"
           cp "$SRC" "$OUT"
           sha256sum "$OUT" | cut -d' ' -f1 > "$OUT.sha256"
-          echo "file=frontend/$OUT" >> "$GITHUB_OUTPUT"
+          echo "file=src/frontend/$OUT" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           {
             echo "### APK $VERSION (${{ steps.signing.outputs.type }})"

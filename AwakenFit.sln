@@ -5,15 +5,17 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{5291EA76-434F-4762-9805-D485C5CD0E44}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Api", "backend\AwakenFit.Api\AwakenFit.Api.csproj", "{3A55D2F8-C006-4A32-83FE-475CF9BEE031}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{7C0D1C7E-6B1F-4B52-9E37-2F4E3A5D9B10}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Application", "backend\AwakenFit.Application\AwakenFit.Application.csproj", "{DB73563C-5455-4706-BD35-E1D4A4ADFF8A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Api", "src\backend\AwakenFit.Api\AwakenFit.Api.csproj", "{3A55D2F8-C006-4A32-83FE-475CF9BEE031}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Domain", "backend\AwakenFit.Domain\AwakenFit.Domain.csproj", "{4663DD08-89C5-4FE2-A34A-408F44A8EC7A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Application", "src\backend\AwakenFit.Application\AwakenFit.Application.csproj", "{DB73563C-5455-4706-BD35-E1D4A4ADFF8A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Infrastructure", "backend\AwakenFit.Infrastructure\AwakenFit.Infrastructure.csproj", "{4C1A74FC-32A3-4255-9382-328143336AAC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Domain", "src\backend\AwakenFit.Domain\AwakenFit.Domain.csproj", "{4663DD08-89C5-4FE2-A34A-408F44A8EC7A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Tests", "backend\AwakenFit.Tests\AwakenFit.Tests.csproj", "{CBBAB4F2-CB31-434A-A291-AEAAB6055FA6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Infrastructure", "src\backend\AwakenFit.Infrastructure\AwakenFit.Infrastructure.csproj", "{4C1A74FC-32A3-4255-9382-328143336AAC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwakenFit.Tests", "tests\AwakenFit.Tests\AwakenFit.Tests.csproj", "{CBBAB4F2-CB31-434A-A291-AEAAB6055FA6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -50,6 +52,6 @@ Global
 		{DB73563C-5455-4706-BD35-E1D4A4ADFF8A} = {5291EA76-434F-4762-9805-D485C5CD0E44}
 		{4663DD08-89C5-4FE2-A34A-408F44A8EC7A} = {5291EA76-434F-4762-9805-D485C5CD0E44}
 		{4C1A74FC-32A3-4255-9382-328143336AAC} = {5291EA76-434F-4762-9805-D485C5CD0E44}
-		{CBBAB4F2-CB31-434A-A291-AEAAB6055FA6} = {5291EA76-434F-4762-9805-D485C5CD0E44}
+		{CBBAB4F2-CB31-434A-A291-AEAAB6055FA6} = {7C0D1C7E-6B1F-4B52-9E37-2F4E3A5D9B10}
 	EndGlobalSection
 EndGlobal

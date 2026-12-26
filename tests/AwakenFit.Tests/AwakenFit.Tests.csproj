@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AwakenFit.Api\AwakenFit.Api.csproj" />
+    <ProjectReference Include="..\..\src\backend\AwakenFit.Api\AwakenFit.Api.csproj" />
   </ItemGroup>
 
 </Project>

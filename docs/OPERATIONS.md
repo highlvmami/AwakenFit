@@ -13,7 +13,7 @@ kullanımda (birkaç saniyede) oyunun kendi kurallarıyla üretilir; internete i
 
 ```bash
 docker compose run --rm api --reset-demo        # Docker
-dotnet run --project backend/AwakenFit.Api -- --reset-demo   # geliştirme ortamı
+dotnet run --project src/backend/AwakenFit.Api -- --reset-demo   # geliştirme ortamı
 ```
 
 Demo hesabında şifre değiştirme, Google bağlama, veri dışa aktarma ve hesap silme kapalıdır.
@@ -58,6 +58,6 @@ APK, GitHub Actions'ta otomatik derlenir:
 [Actions → Android APK](https://github.com/highlvmami/AwakenFit/actions/workflows/android-apk.yml) → son başarılı
 çalıştırma → Artifacts → `AwakenFit-<sürüm>-apk`.
 
-Uygulamanın açacağı adres `frontend/app.config.json` içindeki `serverUrl` alanından gelir. İmzalı sürüm için
+Uygulamanın açacağı adres `src/frontend/app.config.json` içindeki `serverUrl` alanından gelir. İmzalı sürüm için
 `ANDROID_KEYSTORE_*` sırlarını ekleyip `apk-v<sürüm>` etiketi göndermek yeterli. Android, kullanıcı onayı olmadan APK
 kurulmasına izin vermediği için güncellemede "Yükle" düğmesine bir kez dokunmak gerekiyor.

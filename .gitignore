@@ -14,12 +14,12 @@ coverage/
 *.tsbuildinfo
 
 # Android / Capacitor
-frontend/android/.gradle/
-frontend/android/build/
-frontend/android/app/build/
-frontend/android/local.properties
-frontend/android/app/src/main/assets/public/
-frontend/android/capacitor-cordova-android-plugins/
+src/frontend/android/.gradle/
+src/frontend/android/build/
+src/frontend/android/app/build/
+src/frontend/android/local.properties
+src/frontend/android/app/src/main/assets/public/
+src/frontend/android/capacitor-cordova-android-plugins/
 *.keystore
 *.jks
 *.apk
@@ -36,7 +36,7 @@ appsettings.*.local.json
 .idea/
 .vscode/*
 !.vscode/extensions.json
-backend/AwakenFit.Api/wwwroot/
-backend/AwakenFit.Api/data/
+src/backend/AwakenFit.Api/wwwroot/
+src/backend/AwakenFit.Api/data/
 data/
 /backups/

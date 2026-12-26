@@ -9,7 +9,7 @@
   &nbsp;·&nbsp;
   <a href="#ekran-görüntüleri">Ekran görüntüleri</a>
   &nbsp;·&nbsp;
-  <a href="#kurulum">Kurulum</a>
+  <a href="#kurulum-ve-çalıştırma">Kurulum</a>
   &nbsp;·&nbsp;
   <a href="docs/ARCHITECTURE.md">Mimari</a>
 </p>
@@ -30,6 +30,11 @@ gönderdiği XP'ye güvenilmez. Oyun dengesindeki her sayı yönetim panelinden 
 
 > [!NOTE]
 > Ücretsiz sunucu bir süre kullanılmazsa uyur, ilk açılış 30-50 saniye sürebilir.
+
+## Canlı Erişim
+
+- **Uygulama:** https://awakenfit.onrender.com
+- **Health check:** https://awakenfit.onrender.com/health
 
 ## Ekran görüntüleri
 
@@ -103,7 +108,17 @@ Backend ASP.NET Core 8 (Domain, Application, Infrastructure, Api), frontend Reac
 3D için three.js. Gerçek zamanlı kısım SignalR, mobil kısım Capacitor. Render üzerinde Docker olarak yayınlanır
 (`render.yaml`). Ayrıntılar: [mimari](docs/ARCHITECTURE.md), [oyun tasarımı](docs/GAME_DESIGN.md).
 
-## Kurulum
+```text
+src/backend/     API, uygulama, domain ve altyapı katmanları
+src/frontend/    React arayüzü ve Android kabuğu
+tests/           birim ve entegrasyon testleri
+docs/            proje belgeleri
+```
+
+Proje belgeleri: [PRD](docs/01_PRD.md), [mimari özeti ve kararlar](docs/02_ARCHITECTURE.md),
+[YZ kullanımı](docs/03_AI_WORKFLOW.md), [test raporu](docs/04_TEST_REPORT.md).
+
+## Kurulum ve Çalıştırma
 
 Gerekenler: .NET 8 SDK, Node.js 24, PostgreSQL 16. Docker varsa tek komutla da çalışır.
 
@@ -117,15 +132,15 @@ Geliştirme ortamında:
 ```bash
 createuser -P awakenfit && createdb -O awakenfit awakenfit
 
-cd backend/AwakenFit.Api
+cd src/backend/AwakenFit.Api
 dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)"
 dotnet user-secrets set "Seed:AdminPassword" "Admin12345"
 dotnet run                   # http://localhost:5080
 
-cd frontend && npm install && npm run dev    # http://localhost:5173
+cd src/frontend && npm install && npm run dev    # http://localhost:5173
 ```
 
-Testler: `dotnet test` (387) ve `cd frontend && npm test` (139).
+Testler: `dotnet test` (394) ve `cd src/frontend && npm test` (143). Ayrıntı: [test raporu](docs/04_TEST_REPORT.md).
 
 Demo modu, veritabanı yedekleri ve Android APK için: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
