@@ -103,7 +103,7 @@ Tam liste çalışan sunucuda `/swagger` adresindedir.
 
 ### ADR-03: Ayrı mobil uygulama yerine Capacitor
 
-- **Bağlam:** Dört kişilik ekip hem web hem Android sürümü istiyor.
+- **Bağlam:** Uygulamanın hem web hem Android sürümü olmalı.
 - **Karar:** Android uygulaması aynı web arayüzünü açan bir kabuktur.
 - **Gerekçe:** Tek kod tabanı yeter, web güncellemesi APK'ya kendiliğinden yansır. Bedeli, ağır 3D sahnelerde yerel
   uygulama kadar hızlı olmamasıdır.
