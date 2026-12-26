@@ -11,7 +11,7 @@
     "ci_cd_and_ai_workflow": "TODO"
   },
   "tech_stack": ["ASP.NET Core 8", "Entity Framework Core", "SignalR", "PostgreSQL", "React", "TypeScript", "Three.js", "Capacitor", "Docker", "GitHub Actions"],
-  "ai_tools_used": ["TODO"],
+  "ai_tools_used": ["Claude Code", "ChatGPT"],
   "team_members": [
     { "name": "Muhammet Oruçoğlu", "student_id": "TODO", "github_username": "highlvmami", "role": "TODO" },
     { "name": "Şahin Temel", "student_id": "TODO", "github_username": "TODO", "role": "TODO" },

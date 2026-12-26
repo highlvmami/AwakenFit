@@ -4,9 +4,10 @@
 
 | Araç | Kullanım |
 | --- | --- |
-| **TODO: kullanılan aracın adı** | Kod yazma, test yazma, hata ayıklama, dokümantasyon ve yayın adımları |
+| Claude (Claude Code) | Kod yazma, test yazma, hata ayıklama, dokümantasyon ve yayın adımları |
+| ChatGPT | Fikir alma |
 
-Kodun büyük kısmı YZ aracıyla yazıldı. Ekip şartnameyi hazırladı, aşamaları onayladı, canlıda deneyip geri bildirim verdi.
+Kod Claude ile yazıldı, ChatGPT'den fikir alındı. Ekip şartnameyi hazırladı, aşamaları onayladı, canlıda deneyip geri bildirim verdi.
 
 Çalışma biçimi: Önce ayrıntılı bir şartname yazıldı ve iş 14 aşamaya bölündü. Araç her aşamanın sonunda durdu, yapılanı
 özetledi. Aşama canlı sitede denendi, onay verilince sıradakine geçildi.
