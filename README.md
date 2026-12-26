@@ -21,6 +21,8 @@
   <img alt="Dil" src="https://img.shields.io/badge/aray%C3%BCz-T%C3%BCrk%C3%A7e%20%7C%20English-22c55e" />
 </p>
 
+## Proje Özeti
+
 **AwakenFit**, gerçek antrenmanlarını bir RPG karakterinin gelişimine çeviren bir spor uygulamasıdır.
 Fitness, koşu, bisiklet ya da halı saha kaydettiğinde XP kazanır, seviye atlarsın. Ağır squat Gücü, uzun koşu Dayanıklılığı,
 esneme Esnekliği büyütür. Stat yükseldikçe sonraki puan zorlaşır, yani çalışmadan güçlenemezsin.
@@ -140,7 +142,7 @@ dotnet run                   # http://localhost:5080
 cd src/frontend && npm install && npm run dev    # http://localhost:5173
 ```
 
-Testler: `dotnet test` (394) ve `cd src/frontend && npm test` (143). Ayrıntı: [test raporu](docs/04_TEST_REPORT.md).
+Testler: `dotnet test` (395) ve `cd src/frontend && npm test` (143). Ayrıntı: [test raporu](docs/04_TEST_REPORT.md).
 
 Demo modu, veritabanı yedekleri ve Android APK için: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 

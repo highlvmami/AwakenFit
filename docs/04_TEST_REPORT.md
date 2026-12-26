@@ -13,6 +13,9 @@
 Önce oyunun adil kalmasını sağlayan kurallar test edildi: XP hesabı, günlük sınır, aynı kaydın iki kez gelmesi ve hile
 kontrolü.
 
+Çakışma örneği: Duman testi aynı antrenmanı iki paralel istekle gönderir. Biri `201`, diğeri `200` döner ve veritabanında
+tek kayıt kalır.
+
 Arayüz testleri sınadıkları dosyanın yanında durur. Vitest ve TypeScript ayarları `src/frontend` içindeki paketlere bağlı
 olduğu için bu testler `tests/` altına taşınmadı.
 
@@ -39,9 +42,9 @@ ADMIN_PASSWORD='.env içindeki şifre' bash scripts/smoke-test.sh
 
 | Takım | Geçen | Kalan |
 | --- | ---: | ---: |
-| Backend (xUnit) | 394 | 0 |
+| Backend (xUnit) | 395 | 0 |
 | Arayüz (Vitest, 20 dosya) | 143 | 0 |
-| **Toplam** | **537** | **0** |
+| **Toplam** | **538** | **0** |
 
 oxlint hata vermiyor, uyarılar var (çoğu effect içinde `setState` ve Fast Refresh önerisi). Güncel sonuçlar
 [GitHub Actions](https://github.com/highlvmami/AwakenFit/actions/workflows/ci.yml) sayfasındadır.
