@@ -154,6 +154,20 @@ eşya ve canavar çizimleri, gerçekçi karakter ve kostümler, koleksiyon, rüt
 
 Son eklenenler: gerçek ayakkabı ve eldiven modelleri, kostümle ekipmanın birlikte görünmesi, savaş sesleri ve müzik, savaşta 3B arena ve animasyonlu canavar modelleri.
 
+## Ekip ve Sorumluluklar
+
+Kodun ilk sürümü Claude Code ile, Muhammet'in GitHub hesabından geliştirildi. Yapay zeka kullanımının ayrıntısı:
+[docs/03_AI_WORKFLOW.md](docs/03_AI_WORKFLOW.md).
+
+Tablo, bundan sonraki geliştirmelerde kimin hangi alandan sorumlu olduğunu gösterir.
+
+| Üye | Alan | Kapsam |
+| --- | --- | --- |
+| [Muhammet Oruçoğlu](https://github.com/highlvmami) | Mimari ve backend | Katmanlar, veritabanı, giriş ve oturum, şifreleme, yönetim paneli |
+| [Şahin Temel](https://github.com/shaintemel) | Oyun kuralları | XP ve stat formülleri, görevler, zindan ve savaş motoru, market, hile kontrolü |
+| [Mirat Yıldırım](https://github.com/miratyldrm) | Arayüz ve mobil | React ekranları, 3D karakter, çevrimdışı kayıt, Android APK |
+| [Ebubekir Ömer Yeniçağ](https://github.com/OmerEbubekir) | Test, yayın ve sosyal | Testler, Docker, CI/CD, Render, sohbet ve bildirimler (SignalR) |
+
 ## Güvenlik
 
 Şifreler hash'lenir, giriş denemeleri sınırlandırılır, loglara şifre ve token yazılmaz. Fotoğraflardaki konum bilgisi silinir.
