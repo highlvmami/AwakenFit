@@ -167,7 +167,7 @@ Tablo, bundan sonraki geliştirmelerde kimin hangi alandan sorumlu olduğunu gö
 | [Şahin Temel](https://github.com/shaintemel) | Oyun kuralları | XP ve stat formülleri, görevler, zindan ve savaş motoru, market, hile kontrolü |
 | [Mirat Yıldırım](https://github.com/miratyldrm) | Arayüz ve mobil | React ekranları, 3D karakter, çevrimdışı kayıt, Android APK |
 | [Ebubekir Ömer Yeniçağ](https://github.com/OmerEbubekir) | Test, yayın ve sosyal | Testler, Docker, CI/CD, Render, sohbet ve bildirimler (SignalR) |
-
+yapay zeka desteği ile yaptık, commit ve merge hatalarının olmaması için tek hesaptan push atıldı böyle daha kolay oldu.
 ## Güvenlik
 
 Şifreler hash'lenir, giriş denemeleri sınırlandırılır, loglara şifre ve token yazılmaz. Fotoğraflardaki konum bilgisi silinir.
