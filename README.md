@@ -1,4 +1,4 @@
-<p align="center">
+<p align="center ">
   <img src="docs/images/banner.png" alt="AwakenFit: antrenmanını bir RPG karakterinin gelişimine çeviren spor uygulaması" width="100%" />
 </p>
 
