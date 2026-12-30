@@ -175,3 +175,8 @@ Sohbet mesajları sunucuda şifreli saklanır, yöneticiler yalnızca gerekçe y
 İlerleme fotoğraflarını yalnızca sahibi görür.
 
 AwakenFit tıbbi tavsiye vermez. Ağrı veya rahatsızlık hissedersen antrenmanı bırak.
+
+## Lisans
+
+Projenin kodu [MIT lisansı](LICENSE) ile paylaşılır. 3D modeller [Quaternius](https://quaternius.com) paketlerinden alındı;
+modeller ve üçüncü taraf paketler MIT kapsamında değildir, kendi lisansları geçerlidir.
